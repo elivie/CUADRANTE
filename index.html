@@ -724,6 +724,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     <details class="ajustes-acc"><summary>🌟 Navidad / Fin de Año (especial significación)</summary>
     <div class="info-box" style="margin-bottom:10px">Cada hora dentro de estas ventanas suma <strong>puntos ICRES</strong> (sustituye a los puntos de festivo/nocturno de esas horas). Una ventana por línea: <code>AAAA-MM-DD HH:MM&gt;AAAA-MM-DD HH:MM</code>. Si el año que viene cambian las fechas, edita aquí.</div>
     <div class="ig"><label class="il">Ventanas</label><textarea id="cfgEspSigVentanas" rows="3" style="width:100%;font-size:13px" oninput="saveCfg()"></textarea></div>
+    <div class="ig"><label class="il">Noches con plus automático (día en que empieza la noche, una por línea). Necesita N/D con ≥6 h entre 22:00 y 06:00</label><textarea id="cfgPlusNoche" rows="2" style="width:100%;font-size:13px" oninput="saveCfg()"></textarea></div>
     <div class="ig2">
       <div class="ig"><label class="il">Puntos por hora (ACEX2)</label><input type="number" id="cfgEspSigPts" value="1.5" min="0" max="5" step="0.05" oninput="saveCfg()"></div>
       <div class="ig"><label class="il">€ por servicio ESS / DAS-DF rem. (ACEX3)</label><input type="number" id="cfgImporteEss" value="96" min="0" max="500" step="1" oninput="saveCfg()"></div>
@@ -1562,7 +1563,7 @@ var cfg={
   iniM:'06:30', finM:'14:00', iniT:'14:00', finT:'21:30', iniN:'22:00', finN:'05:30',
   horasTurno:0,
   iniDM:'06:30', finDM:'14:00', iniDN:'22:00', finDN:'05:30',
-  espSigPts:1.5, importeEss:96, espSigVentanas:'2026-12-24 14:00>2026-12-26 06:00\n2026-12-31 14:00>2027-01-02 06:00',
+  espSigPts:1.5, importeEss:96, plusNocheFechas:'2026-12-24\n2026-12-31', espSigVentanas:'2026-12-24 14:00>2026-12-26 06:00\n2026-12-31 14:00>2027-01-02 06:00',
   extraSalario:774.342, extraTrienio:28.2984, extraDestino:463.32, extraEspG:562.338,
   prefYear: new Date().getFullYear(), prefPeriodos:{},
   resHistorial: null, // legacy: histórico antiguo de residencia (versión anterior), se fusiona en tablaHistorial al cargar
@@ -1638,7 +1639,7 @@ function saveCfg(){
   cfg.vacExtra=parseInt((document.getElementById('cfgVacExtra')||{}).value)||0;
   cfg.apExtra=parseInt((document.getElementById('cfgApExtra')||{}).value)||0;
   cfg.horasApEspecial=parseFloat((document.getElementById('cfgHorasApEspecial')||{}).value)||7.5;
-  if(document.getElementById('cfgEspSigVentanas')){ cfg.espSigVentanas=document.getElementById('cfgEspSigVentanas').value; var _p=parseFloat(document.getElementById('cfgEspSigPts').value); cfg.espSigPts=isNaN(_p)?1.5:_p; var _e=parseFloat(document.getElementById('cfgImporteEss').value); cfg.importeEss=isNaN(_e)?96:_e; }
+  if(document.getElementById('cfgEspSigVentanas')){ cfg.espSigVentanas=document.getElementById('cfgEspSigVentanas').value; cfg.plusNocheFechas=document.getElementById('cfgPlusNoche').value; var _p=parseFloat(document.getElementById('cfgEspSigPts').value); cfg.espSigPts=isNaN(_p)?1.5:_p; var _e=parseFloat(document.getElementById('cfgImporteEss').value); cfg.importeEss=isNaN(_e)?96:_e; }
   cfg.dasExtra=parseInt((document.getElementById('cfgDasExtra')||{}).value)||0;
   cfg.horasTurno=parseFloat(document.getElementById('cfgHorasTurno') ? document.getElementById('cfgHorasTurno').value : 0)||0;
   cfg.horasSaliente='0';
@@ -1712,7 +1713,7 @@ function applyConfig(){
   if(document.getElementById('cfgVacExtra')) document.getElementById('cfgVacExtra').value=cfg.vacExtra||0;
   if(document.getElementById('cfgApExtra')) document.getElementById('cfgApExtra').value=cfg.apExtra||0;
   if(document.getElementById('cfgHorasApEspecial')) document.getElementById('cfgHorasApEspecial').value=(cfg.horasApEspecial!=null?cfg.horasApEspecial:7.5);
-  if(document.getElementById('cfgEspSigVentanas')){ document.getElementById('cfgEspSigVentanas').value=cfg.espSigVentanas||''; document.getElementById('cfgEspSigPts').value=(cfg.espSigPts!=null?cfg.espSigPts:1.5); document.getElementById('cfgImporteEss').value=(cfg.importeEss!=null?cfg.importeEss:96); }
+  if(document.getElementById('cfgEspSigVentanas')){ document.getElementById('cfgEspSigVentanas').value=cfg.espSigVentanas||''; document.getElementById('cfgPlusNoche').value=cfg.plusNocheFechas||''; document.getElementById('cfgEspSigPts').value=(cfg.espSigPts!=null?cfg.espSigPts:1.5); document.getElementById('cfgImporteEss').value=(cfg.importeEss!=null?cfg.importeEss:96); }
   if(document.getElementById('cfgDasExtra')) document.getElementById('cfgDasExtra').value=cfg.dasExtra||0;
   if(document.getElementById('cfgHorasTurno')) document.getElementById('cfgHorasTurno').value=cfg.horasTurno||'';
   calcVacTurnoFijo();
@@ -2977,7 +2978,9 @@ function assignToSelection(tKey){
     updateMultiSelectUI();
     renderAll();
     var msg=(TURNOS[tKey]?TURNOS[tKey].label:tKey)+' asignado a '+n+' día'+(n===1?'':'s');
-    if(esTurnoRemunerable(tKey) && remFlag) msg+=' · +'+(96*n).toFixed(2).replace('.',',')+' € en nómina';
+    if(esTurnoRemunerable(tKey) && remFlag) msg+=' · +'+((cfg.importeEss!=null?cfg.importeEss:96)*n).toFixed(2).replace('.',',')+' € en nómina';
+    if(tKey==='ESS' && dias.some(function(x){ return fechasPlusNoche().indexOf(x)>=0; })) alert('⚠️ Nochebuena/Nochevieja: el plus es AUTOMÁTICO. Pon N o D (≥6 h entre 22:00 y 06:00). Con ESS ese día NO se suman los puntos ICRES.');
+    else if((tKey==='N'||tKey==='D') && dias.some(function(x){ return esPlusNocheAuto(x,tKey); })) msg+=' · plus noche automático';
     showToast(msg);
   };
 
@@ -3146,6 +3149,8 @@ function guardarTurnoAsignado(day, tKey, remuneradoFlag, tipoAP){
   
   save(); renderAll();
   var msg = 'Turno asignado con éxito';
+  if(tKey==='ESS' && fechasPlusNoche().indexOf(day)>=0) alert('⚠️ Nochebuena/Nochevieja: el plus es AUTOMÁTICO. Pon N o D (≥6 h entre 22:00 y 06:00). Con ESS ese día NO se suman los puntos ICRES.');
+  if(esPlusNocheAuto(day,tKey)) msg += ' · +'+(cfg.importeEss!=null?cfg.importeEss:96).toFixed(2).replace('.',',')+' € plus noche (automático)';
   if(tKey==='ESS' || (esTurnoRemunerable(tKey) && shifts[day] && shifts[day].remunerado)) msg += ' · +'+(cfg.importeEss!=null?cfg.importeEss:96).toFixed(2).replace('.',',')+' € en nómina';
   if(tKey==='DSJ') msg += ' · Descanso compensatorio';
   if(tKey==='PSS') msg += ' · Permiso S.S. consumido';
@@ -4707,9 +4712,26 @@ function calcCrexMes(){
   return {horas: horasCrex, importe: horasCrex * 12, horasDSJ: horasSobreLimite, pendiente:false, periodoLabel:p.label||'', cierreLabel:''};
 }
 
+function fechasPlusNoche(){
+  return String(cfg.plusNocheFechas||'').split(/[\s,;]+/).filter(function(x){ return /^\d{4}-\d{2}-\d{2}$/.test(x); });
+}
+// Plus automático de noche (Nochebuena/Nochevieja): N o D con >=6 h entre 22:00 y 06:00
+function esPlusNocheAuto(dateStr, turno){
+  if(turno!=='N' && turno!=='D') return false;
+  if(fechasPlusNoche().indexOf(dateStr) < 0) return false;
+  var s = shifts[dateStr] || {}, ini, fin;
+  if(turno==='D'){ ini = cfg.iniDN||'22:00'; fin = cfg.finDN||'05:30'; }
+  else { var def = TURNO_HORAS_DEF.N || {}; ini = s.ini||def.ini||'22:00'; fin = s.fin||def.fin||'05:30'; }
+  function hm(x){ var p=String(x).split(':'); return parseInt(p[0])*60+parseInt(p[1]); }
+  var i = hm(ini), f = hm(fin);
+  if(isNaN(i) || isNaN(f)) return false;
+  if(f <= i) f += 1440;
+  var h = (Math.min(f, 1800) - Math.max(i, 1320)) / 60;
+  return h >= 6;
+}
 function calcServiciosExtraordinariosMes(){
   // Cuenta DAS/DF marcados como remunerados y ESS en el mes actual (mes natural)
-  var nDASR=0, nDFR=0, nESS=0;
+  var nDASR=0, nDFR=0, nESS=0, nPlus=0;
   var firstDay=new Date(year,month,1);
   var lastDay=new Date(year,month+1,0);
   var runner=new Date(firstDay);
@@ -4720,10 +4742,11 @@ function calcServiciosExtraordinariosMes(){
       if((s.t==='DA' && s.remunerado) || s.t==='DASR' || s.origenServicio==='DAS') nDASR++;
       if((s.t==='DF' && s.remunerado) || s.t==='DFR' || s.origenServicio==='DF') nDFR++;
       if(s.t==='ESS') nESS++;
+      if(esPlusNocheAuto(k, s.t)) nPlus++;
     }
     runner.setDate(runner.getDate()+1);
   }
-  return {nDASR:nDASR, nDFR:nDFR, nESS:nESS, importe:(nDASR+nDFR+nESS)*(cfg.importeEss!=null?cfg.importeEss:96)};
+  return {nDASR:nDASR, nDFR:nDFR, nESS:nESS, nPlus:nPlus, importe:(nDASR+nDFR+nESS+nPlus)*(cfg.importeEss!=null?cfg.importeEss:96)};
 }
 
 var nominaMesOffset = 0; // 0 = mismo mes visible en Cuadrante
@@ -5000,7 +5023,7 @@ function calcNomina(noReloadInputs){
     crexRow = '<div class="nom-row" style="color:#aaa"><span>Régimen 40h — sin CREX'+dsjNota+':</span><strong>—</strong></div>';
   }
   
-  var nSextTotal = sExt.nDASR+sExt.nDFR+sExt.nESS;
+  var nSextTotal = sExt.nDASR+sExt.nDFR+sExt.nESS+sExt.nPlus;
   var pagaExtraRow = '';
   if(pagaExtraDetalle){
     var mesExtraLabel = pagoMonth === 5 ? 'Junio' : 'Diciembre';
@@ -5011,7 +5034,7 @@ function calcNomina(noReloadInputs){
     pagaExtraRow += '<div class="nom-row" style="color:#6b7280;font-size:11px"><span>&nbsp;&nbsp;Compl. Esp. Gral. Adicional Extra:</span><strong>'+pagaExtraDetalle.espG.toFixed(3)+' €</strong></div>';
   }
   var sExtRow = sExt.importe > 0
-    ? '<div class="nom-row var" style="color:#be185d"><span>+ SERVICIOS EXTRAORDINARIOS ('+nSextTotal+' serv. × 96,00 €):</span><strong>'+sExt.importe.toFixed(2)+' €</strong></div>'
+    ? '<div class="nom-row var" style="color:#be185d"><span>+ SERVICIOS EXTRAORDINARIOS ('+nSextTotal+' serv. × '+(cfg.importeEss!=null?cfg.importeEss:96).toFixed(2).replace('.',',')+' €):</span><strong>'+sExt.importe.toFixed(2)+' €</strong></div>'
     : '<div class="nom-row" style="color:#aaa"><span>+ Servicios Extraordinarios (DAS/DF rem./ESS):</span><strong>0,00 €</strong></div>';
   var atrasosRow = atrasos !== 0
     ? '<div class="nom-row var" style="color:#059669"><span>+ Atrasos:</span><strong>'+atrasos.toFixed(2)+' €</strong></div>'
@@ -5033,7 +5056,7 @@ function calcNomina(noReloadInputs){
     crexDetalle = '<div class="br"><span>CREX — Horas de exceso del periodo:</span><strong>'+crex.horas+' h</strong></div><div class="br"><span>Importe CREX ('+crex.horas+' × 12,00 €):</span><strong style="color:var(--verde)">'+crex.importe.toFixed(2)+' €</strong></div>';
   }
   var sExtDetalle = sExt.importe > 0
-    ? '<div class="br" style="color:#be185d"><span>Serv. Ext. DAS rem. ('+sExt.nDASR+') + DF rem. ('+sExt.nDFR+') + ESS ('+sExt.nESS+') × '+(cfg.importeEss!=null?cfg.importeEss:96)+' €:</span><strong>'+sExt.importe.toFixed(2)+' €</strong></div>'
+    ? '<div class="br" style="color:#be185d"><span>Serv. Ext. DAS rem. ('+sExt.nDASR+') + DF rem. ('+sExt.nDFR+') + ESS ('+sExt.nESS+') + Plus noche ('+sExt.nPlus+') × '+(cfg.importeEss!=null?cfg.importeEss:96)+' €:</span><strong>'+sExt.importe.toFixed(2)+' €</strong></div>'
     : '';
   det.innerHTML=(esRegimenConICRES()?'<div class="br" style="color:#5eead4;font-size:11px"><span>Calculado sobre: '+refMesLabel+'</span></div><div class="br"><span>Puntos INCENTIVOS / ICRES:</span><strong>'+ptsIncentivos.toFixed(2)+' pts</strong></div><div class="br tot"><span>Retribución INCENTIVOS / ICRES:</span><strong style="color:var(--azul)">'+impIncentivos.toFixed(2)+' €</strong></div>':'<div class="br" style="color:#065f46;font-size:11px"><span>Régimen 40h — productividad estructural fija (EFA/EFM). Introduce el importe manualmente arriba.</span></div><div class="br tot"><span>Productividad estructural:</span><strong style="color:#065f46">'+impIncentivos.toFixed(2)+' €</strong></div>')+modificacionesDetalle+crexDetalle+sExtDetalle;
 }
