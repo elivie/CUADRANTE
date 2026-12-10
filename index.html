@@ -1,5 +1,5 @@
 <!--
-CUADRANTE v2.1
+CUADRANTE v2.3
 Copyright © 2026 elivie. Todos los derechos reservados.
 Uso autorizado únicamente conforme a la licencia incluida en esta aplicación y en LICENSE.txt.
 No se autoriza la eliminación de la atribución, la redistribución, la modificación,
@@ -382,7 +382,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
   <div class="h-top">
     <img class="no-invert" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23f5f5f5'/%3E%3Crect x='24' y='42' width='132' height='96' rx='14' fill='%23c60b1e'/%3E%3Crect x='24' y='66' width='132' height='48' fill='%23ffc400'/%3E%3Cpath d='M90 43 L123 55 L118 112 Q90 136 62 112 L57 55 Z' fill='%23ffffff' stroke='%23c60b1e' stroke-width='5'/%3E%3Cpath d='M68 62 H112 V88 H68 Z' fill='%23ffc400'/%3E%3Cpath d='M72 94 H108 V111 Q90 126 72 111 Z' fill='%23c60b1e'/%3E%3C/svg%3E" style="height:48px;width:auto;object-fit:contain;filter:drop-shadow(0 1px 3px rgba(0,0,0,0.4))" alt="">
     <div style="flex:1">
-      <div class="h-title">CUADRANTE <span style="font-size:11px;font-weight:400;opacity:0.6">v2.1</span></div>
+      <div class="h-title">CUADRANTE <span style="font-size:11px;font-weight:400;opacity:0.6">v2.3</span></div>
       <div class="h-sub" id="hName">Configuración local</div>
     </div>
     <div id="syncBadge" style="display:none;font-size:10px;font-weight:700;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,0.15);color:#fff;white-space:nowrap"></div>
@@ -997,7 +997,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.1</strong> · Todos los derechos reservados ·
+  <strong>© 2026 elivie · CUADRANTE v2.3</strong> · Todos los derechos reservados ·
   <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button>
 </footer>
 
@@ -1089,6 +1089,17 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 </div>
 
 
+<div class="modal-overlay" id="novedadesOverlay">
+  <div class="modal" style="border-radius:20px;max-width:500px;padding:20px 16px 24px;max-height:85vh;overflow-y:auto">
+    <h3>🆕 Novedades · Versión 2.3</h3>
+    <div style="font-size:14px;line-height:1.5">
+      <p><strong>1.</strong> Cuando cae un festivo durante las vacaciones ya no genera DF (había un error). Los festivos son editables correctamente: error subsanado.</p>
+      <p><strong>2.</strong> Añadido en Ajustes un porcentaje de subida salarial, para no tener que editar casilla por casilla de cara a la subida de 2027 y posteriores (si Dios quiere).</p>
+      <p><strong>3.</strong> El Plus de Navidad y Año Nuevo ahora se genera automáticamente: ya no hace falta meterlo en el cuadrante con el botón «Esp. Sing.». Se generan tanto la cuantía por hacer la noche (editable en Ajustes) como los puntos ICRES del periodo de esas fechas (periodo editable por si lo cambian en el futuro).</p>
+    </div>
+    <div class="modal-btns"><button type="button" class="btn-ok" onclick="cerrarNovedades()">Aceptar</button></div>
+  </div>
+</div>
 <div class="modal-overlay" id="vacRangeOverlay" onclick="closeVacRangeOutside(event)">
   <div class="modal" style="border-radius:20px;max-width:500px;padding:20px 16px 24px">
     <h3>🏖️ Aplicar vacaciones por periodo</h3>
@@ -7006,6 +7017,15 @@ function actualizarVisibilidadNomina(){
   box.style.display = esRegimenProductividadEstructural() ? 'flex' : 'none';
 }
 
+var APP_VERSION_NOVEDADES='2.3';
+function mostrarNovedadesSiProcede(){
+  try{ if(localStorage.getItem('cuadrante_novedades_visto')===APP_VERSION_NOVEDADES) return; }catch(e){ return; }
+  var ov=document.getElementById('novedadesOverlay'); if(ov) ov.classList.add('open');
+}
+function cerrarNovedades(){
+  try{ localStorage.setItem('cuadrante_novedades_visto',APP_VERSION_NOVEDADES); }catch(e){}
+  var ov=document.getElementById('novedadesOverlay'); if(ov) ov.classList.remove('open');
+}
 window.onload=function(){
   load();
   loadFestivosExtra();
@@ -7027,6 +7047,7 @@ window.onload=function(){
   // Sincronización automática cifrada al arrancar
   autoSyncGistOnLoad();
   autoSyncPinOnLoad();
+  setTimeout(mostrarNovedadesSiProcede, 500);
 };
 
 try {
