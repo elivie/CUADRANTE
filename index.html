@@ -722,9 +722,9 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     </details>
     <div class="divider"></div>
     <details class="ajustes-acc"><summary>🌟 Navidad / Fin de Año (especial significación)</summary>
-    <div class="info-box" style="margin-bottom:10px">Cada hora dentro de estas ventanas suma <strong>puntos ICRES</strong> (sustituye a los puntos de festivo/nocturno de esas horas). Una ventana por línea: <code>AAAA-MM-DD HH:MM&gt;AAAA-MM-DD HH:MM</code>. Si el año que viene cambian las fechas, edita aquí.</div>
-    <div class="ig"><label class="il">Ventanas</label><textarea id="cfgEspSigVentanas" rows="3" style="width:100%;font-size:13px" oninput="saveCfg()"></textarea></div>
-    <div class="ig"><label class="il">Noches con plus automático (día en que empieza la noche, una por línea). Necesita N/D con ≥6 h entre 22:00 y 06:00</label><textarea id="cfgPlusNoche" rows="2" style="width:100%;font-size:13px" oninput="saveCfg()"></textarea></div>
+    <div class="info-box" style="margin-bottom:10px">Cada hora dentro de estos periodos suma <strong>puntos ICRES</strong> (sustituye a los de festivo/nocturno de esas horas). Se repiten <strong>todos los años</strong>. Si un año cambian las fechas, añade un periodo con ese año concreto (los de "Todos" se ignoran ese año y los demás años no se tocan). Con "Plus noche", la noche que empieza el día de inicio cobra el importe automáticamente (N/D con ≥6 h entre 22:00 y 06:00).</div>
+    <div id="espSigRows"></div>
+    <button type="button" class="btn-import" style="margin-bottom:10px" onclick="espSigAdd()">+ Añadir periodo</button>
     <div class="ig2">
       <div class="ig"><label class="il">Puntos por hora (ACEX2)</label><input type="number" id="cfgEspSigPts" value="1.5" min="0" max="5" step="0.05" oninput="saveCfg()"></div>
       <div class="ig"><label class="il">€ por servicio ESS / DAS-DF rem. (ACEX3)</label><input type="number" id="cfgImporteEss" value="96" min="0" max="500" step="1" oninput="saveCfg()"></div>
@@ -1563,7 +1563,7 @@ var cfg={
   iniM:'06:30', finM:'14:00', iniT:'14:00', finT:'21:30', iniN:'22:00', finN:'05:30',
   horasTurno:0,
   iniDM:'06:30', finDM:'14:00', iniDN:'22:00', finDN:'05:30',
-  espSigPts:1.5, importeEss:96, plusNocheFechas:'2026-12-24\n2026-12-31', espSigVentanas:'2026-12-24 14:00>2026-12-26 06:00\n2026-12-31 14:00>2027-01-02 06:00',
+  espSigPts:1.5, importeEss:96,  espSigVentanas:[{y:'*',im:12,id:24,ih:'14:00',fm:12,fd:26,fh:'06:00',plus:true},{y:'*',im:12,id:31,ih:'14:00',fm:1,fd:2,fh:'06:00',plus:true}],
   extraSalario:774.342, extraTrienio:28.2984, extraDestino:463.32, extraEspG:562.338,
   prefYear: new Date().getFullYear(), prefPeriodos:{},
   resHistorial: null, // legacy: histórico antiguo de residencia (versión anterior), se fusiona en tablaHistorial al cargar
@@ -1639,7 +1639,7 @@ function saveCfg(){
   cfg.vacExtra=parseInt((document.getElementById('cfgVacExtra')||{}).value)||0;
   cfg.apExtra=parseInt((document.getElementById('cfgApExtra')||{}).value)||0;
   cfg.horasApEspecial=parseFloat((document.getElementById('cfgHorasApEspecial')||{}).value)||7.5;
-  if(document.getElementById('cfgEspSigVentanas')){ cfg.espSigVentanas=document.getElementById('cfgEspSigVentanas').value; cfg.plusNocheFechas=document.getElementById('cfgPlusNoche').value; var _p=parseFloat(document.getElementById('cfgEspSigPts').value); cfg.espSigPts=isNaN(_p)?1.5:_p; var _e=parseFloat(document.getElementById('cfgImporteEss').value); cfg.importeEss=isNaN(_e)?96:_e; }
+  if(document.getElementById('cfgEspSigPts')){ var _p=parseFloat(document.getElementById('cfgEspSigPts').value); cfg.espSigPts=isNaN(_p)?1.5:_p; var _e=parseFloat(document.getElementById('cfgImporteEss').value); cfg.importeEss=isNaN(_e)?96:_e; }
   cfg.dasExtra=parseInt((document.getElementById('cfgDasExtra')||{}).value)||0;
   cfg.horasTurno=parseFloat(document.getElementById('cfgHorasTurno') ? document.getElementById('cfgHorasTurno').value : 0)||0;
   cfg.horasSaliente='0';
@@ -1713,7 +1713,7 @@ function applyConfig(){
   if(document.getElementById('cfgVacExtra')) document.getElementById('cfgVacExtra').value=cfg.vacExtra||0;
   if(document.getElementById('cfgApExtra')) document.getElementById('cfgApExtra').value=cfg.apExtra||0;
   if(document.getElementById('cfgHorasApEspecial')) document.getElementById('cfgHorasApEspecial').value=(cfg.horasApEspecial!=null?cfg.horasApEspecial:7.5);
-  if(document.getElementById('cfgEspSigVentanas')){ document.getElementById('cfgEspSigVentanas').value=cfg.espSigVentanas||''; document.getElementById('cfgPlusNoche').value=cfg.plusNocheFechas||''; document.getElementById('cfgEspSigPts').value=(cfg.espSigPts!=null?cfg.espSigPts:1.5); document.getElementById('cfgImporteEss').value=(cfg.importeEss!=null?cfg.importeEss:96); }
+  if(document.getElementById('cfgEspSigPts')){ renderEspSigUI(); document.getElementById('cfgEspSigPts').value=(cfg.espSigPts!=null?cfg.espSigPts:1.5); document.getElementById('cfgImporteEss').value=(cfg.importeEss!=null?cfg.importeEss:96); }
   if(document.getElementById('cfgDasExtra')) document.getElementById('cfgDasExtra').value=cfg.dasExtra||0;
   if(document.getElementById('cfgHorasTurno')) document.getElementById('cfgHorasTurno').value=cfg.horasTurno||'';
   calcVacTurnoFijo();
@@ -2979,7 +2979,7 @@ function assignToSelection(tKey){
     renderAll();
     var msg=(TURNOS[tKey]?TURNOS[tKey].label:tKey)+' asignado a '+n+' día'+(n===1?'':'s');
     if(esTurnoRemunerable(tKey) && remFlag) msg+=' · +'+((cfg.importeEss!=null?cfg.importeEss:96)*n).toFixed(2).replace('.',',')+' € en nómina';
-    if(tKey==='ESS' && dias.some(function(x){ return fechasPlusNoche().indexOf(x)>=0; })) alert('⚠️ Nochebuena/Nochevieja: el plus es AUTOMÁTICO. Pon N o D (≥6 h entre 22:00 y 06:00). Con ESS ese día NO se suman los puntos ICRES.');
+    if(tKey==='ESS' && dias.some(function(x){ return esFechaPlusNoche(x); })) alert('⚠️ Nochebuena/Nochevieja: el plus es AUTOMÁTICO. Pon N o D (≥6 h entre 22:00 y 06:00). Con ESS ese día NO se suman los puntos ICRES.');
     else if((tKey==='N'||tKey==='D') && dias.some(function(x){ return esPlusNocheAuto(x,tKey); })) msg+=' · plus noche automático';
     showToast(msg);
   };
@@ -3149,7 +3149,7 @@ function guardarTurnoAsignado(day, tKey, remuneradoFlag, tipoAP){
   
   save(); renderAll();
   var msg = 'Turno asignado con éxito';
-  if(tKey==='ESS' && fechasPlusNoche().indexOf(day)>=0) alert('⚠️ Nochebuena/Nochevieja: el plus es AUTOMÁTICO. Pon N o D (≥6 h entre 22:00 y 06:00). Con ESS ese día NO se suman los puntos ICRES.');
+  if(tKey==='ESS' && esFechaPlusNoche(day)) alert('⚠️ Nochebuena/Nochevieja: el plus es AUTOMÁTICO. Pon N o D (≥6 h entre 22:00 y 06:00). Con ESS ese día NO se suman los puntos ICRES.');
   if(esPlusNocheAuto(day,tKey)) msg += ' · +'+(cfg.importeEss!=null?cfg.importeEss:96).toFixed(2).replace('.',',')+' € plus noche (automático)';
   if(tKey==='ESS' || (esTurnoRemunerable(tKey) && shifts[day] && shifts[day].remunerado)) msg += ' · +'+(cfg.importeEss!=null?cfg.importeEss:96).toFixed(2).replace('.',',')+' € en nómina';
   if(tKey==='DSJ') msg += ' · Descanso compensatorio';
@@ -4712,13 +4712,10 @@ function calcCrexMes(){
   return {horas: horasCrex, importe: horasCrex * 12, horasDSJ: horasSobreLimite, pendiente:false, periodoLabel:p.label||'', cierreLabel:''};
 }
 
-function fechasPlusNoche(){
-  return String(cfg.plusNocheFechas||'').split(/[\s,;]+/).filter(function(x){ return /^\d{4}-\d{2}-\d{2}$/.test(x); });
-}
 // Plus automático de noche (Nochebuena/Nochevieja): N o D con >=6 h entre 22:00 y 06:00
 function esPlusNocheAuto(dateStr, turno){
   if(turno!=='N' && turno!=='D') return false;
-  if(fechasPlusNoche().indexOf(dateStr) < 0) return false;
+  if(!esFechaPlusNoche(dateStr)) return false;
   var s = shifts[dateStr] || {}, ini, fin;
   if(turno==='D'){ ini = cfg.iniDN||'22:00'; fin = cfg.finDN||'05:30'; }
   else { var def = TURNO_HORAS_DEF.N || {}; ini = s.ini||def.ini||'22:00'; fin = s.fin||def.fin||'05:30'; }
@@ -5390,21 +5387,60 @@ function puntosIncentivosDelDia(dateStr, turno){
   return pts;
 }
 
-// Ventanas de especial significación configurables en Ajustes
-function ventanasEspSig(){
-  var out = [];
-  String(cfg.espSigVentanas||'').split('\n').forEach(function(l){
-    var m = l.trim().match(/^(\d{4}-\d{2}-\d{2})[ T](\d{1,2}:\d{2})\s*>\s*(\d{4}-\d{2}-\d{2})[ T](\d{1,2}:\d{2})$/);
-    if(!m) return;
-    var a = new Date(m[1]+'T'+(m[2].length<5?'0':'')+m[2]+':00').getTime();
-    var b = new Date(m[3]+'T'+(m[4].length<5?'0':'')+m[4]+':00').getTime();
-    if(!isNaN(a) && !isNaN(b) && b > a) out.push([a,b]);
+// Periodos de especial significación (se repiten cada año; y='*' = todos los años, o un año concreto que los sustituye)
+function espSigRows(){
+  if(!Array.isArray(cfg.espSigVentanas)) cfg.espSigVentanas=[{y:'*',im:12,id:24,ih:'14:00',fm:12,fd:26,fh:'06:00',plus:true},{y:'*',im:12,id:31,ih:'14:00',fm:1,fd:2,fh:'06:00',plus:true}];
+  return cfg.espSigVentanas;
+}
+function espSigRowsParaAnio(y){
+  var v=espSigRows(), esp=v.filter(function(r){return r.y===y;});
+  return esp.length ? esp : v.filter(function(r){return r.y==='*'||r.y==null||r.y==='';});
+}
+function ventanasEspSig(yr){
+  var out=[];
+  [yr-1,yr].forEach(function(Y){
+    espSigRowsParaAnio(Y).forEach(function(r){
+      var ih=String(r.ih||'14:00').split(':'), fh=String(r.fh||'06:00').split(':');
+      var a=new Date(Y,r.im-1,r.id,parseInt(ih[0]),parseInt(ih[1])||0).getTime();
+      var b=new Date(Y,r.fm-1,r.fd,parseInt(fh[0]),parseInt(fh[1])||0).getTime();
+      if(b<=a) b=new Date(Y+1,r.fm-1,r.fd,parseInt(fh[0]),parseInt(fh[1])||0).getTime();
+      if(!isNaN(a)&&!isNaN(b)) out.push([a,b]);
+    });
   });
   return out;
 }
+function esFechaPlusNoche(dateStr){
+  var p=String(dateStr).split('-'), Y=parseInt(p[0]), m=parseInt(p[1]), d=parseInt(p[2]);
+  return espSigRowsParaAnio(Y).some(function(r){ return r.plus && r.im===m && r.id===d; });
+}
+function renderEspSigUI(){
+  var box=document.getElementById('espSigRows'); if(!box) return;
+  var M=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  function dia(i,k,v){ return '<input type="number" min="1" max="31" value="'+v+'" style="width:60px" onchange="espSigEdit('+i+',\''+k+'\',this.value)">'; }
+  function mes(i,k,v){ var h='<select onchange="espSigEdit('+i+',\''+k+'\',this.value)">'; M.forEach(function(n,x){ h+='<option value="'+(x+1)+'"'+(x+1===v?' selected':'')+'>'+n+'</option>'; }); return h+'</select>'; }
+  function hora(i,k,v){ return '<input type="time" value="'+v+'" onchange="espSigEdit('+i+',\''+k+'\',this.value)">'; }
+  box.innerHTML = espSigRows().map(function(r,i){
+    return '<div style="border:1px solid #334155;border-radius:10px;padding:8px;margin-bottom:8px">'
+      +'<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><span style="width:50px">Desde</span>'+dia(i,'id',r.id)+mes(i,'im',r.im)+hora(i,'ih',r.ih)+'</div>'
+      +'<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><span style="width:50px">Hasta</span>'+dia(i,'fd',r.fd)+mes(i,'fm',r.fm)+hora(i,'fh',r.fh)+'</div>'
+      +'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>Año</span><input type="number" placeholder="Todos" value="'+(r.y==='*'?'':r.y)+'" style="width:90px" onchange="espSigEdit('+i+',\'y\',this.value)">'
+      +'<label style="display:flex;gap:4px;align-items:center"><input type="checkbox"'+(r.plus?' checked':'')+' onchange="espSigEdit('+i+',\'plus\',this.checked)"> Plus noche</label>'
+      +'<button type="button" class="btn-cancel" style="margin-left:auto" onclick="espSigDel('+i+')">🗑</button></div></div>';
+  }).join('');
+}
+function espSigEdit(i,k,val){
+  var r=espSigRows()[i]; if(!r) return;
+  if(k==='plus') r.plus=!!val;
+  else if(k==='y') r.y = (val===''||isNaN(parseInt(val))) ? '*' : parseInt(val);
+  else if(k==='ih'||k==='fh') r[k]=val||(k==='ih'?'14:00':'06:00');
+  else r[k]=Math.max(1,Math.min(k==='im'||k==='fm'?12:31,parseInt(val)||1));
+  saveCfg(); if(typeof renderAll==='function') renderAll();
+}
+function espSigAdd(){ espSigRows().push({y:'*',im:12,id:24,ih:'14:00',fm:12,fd:26,fh:'06:00',plus:false}); saveCfg(); renderEspSigUI(); }
+function espSigDel(i){ if(!confirm('¿Eliminar este periodo?')) return; espSigRows().splice(i,1); saveCfg(); renderEspSigUI(); if(typeof renderAll==='function') renderAll(); }
 // Horas del turno que caen dentro de alguna ventana + horas totales del turno
 function solapeEspSig(dateStr, turno){
-  var v = ventanasEspSig();
+  var v = ventanasEspSig(parseInt(String(dateStr).slice(0,4)));
   if(!v.length) return {h:0,total:0};
   var s = shifts[dateStr] || {}, iv = [];
   if(turno==='D'){
