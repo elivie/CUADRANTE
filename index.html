@@ -617,6 +617,9 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
         </div>
       </div>
     </div>
+    <div class="sec-title" style="font-size:13px;margin-top:6px">🔀 Variantes de horario</div>
+    <div class="info-box" style="margin-bottom:8px">Si un turno (Mañana, Tarde o Noche) tiene <strong>2 o más variantes</strong>, al asignarlo te pregunta cuál. La casilla del cuadrante muestra la etiqueta y la hora de inicio. Etiqueta: máx. 3 caracteres. Con 0 o 1 variante todo funciona como siempre (con el horario de arriba).</div>
+    <div id="variantesRows" style="margin-bottom:10px"></div>
     <div class="rule-card">
       <div class="rule-row"><span>🌅 Mañana</span><strong>Según horario configurado arriba</strong></div>
       <div class="rule-row"><span>🌆 Tarde</span><strong>Según horario configurado arriba</strong></div>
@@ -719,11 +722,6 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <button type="button" id="cfgThemeDark" class="theme-btn" onclick="setTheme('dark')" style="border:2px solid #ddd;border-radius:9px;padding:10px 4px;background:#fff;cursor:pointer;font-size:12px;font-weight:700">🌙<br>Oscuro</button>
       <button type="button" id="cfgThemeAuto" class="theme-btn" onclick="setTheme('auto')" style="border:2px solid #ddd;border-radius:9px;padding:10px 4px;background:#fff;cursor:pointer;font-size:12px;font-weight:700">⚙️<br>Auto</button>
     </div>
-    </details>
-    <div class="divider"></div>
-    <details class="ajustes-acc" id="variantesDetails"><summary>🧭 Variantes de horario (puerto, patrulla…)</summary>
-    <div class="info-box" style="margin-bottom:10px">Si un turno (Mañana, Tarde o Noche) tiene <strong>2 o más variantes</strong>, al asignarlo te pregunta cuál. La casilla del cuadrante muestra la etiqueta y la hora de inicio. Etiqueta: máx. 3 caracteres. Con 0 o 1 variante todo funciona como siempre (horario de "Horarios por defecto").</div>
-    <div id="variantesRows"></div>
     </details>
     <div class="divider"></div>
     <details class="ajustes-acc"><summary>🌟 Navidad / Fin de Año (especial significación)</summary>
@@ -1109,7 +1107,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <p><strong>1.</strong> Cuando cae un festivo durante las vacaciones ya no genera DF (había un error). Los festivos son editables correctamente: error subsanado.</p>
       <p><strong>2.</strong> Añadido en Ajustes un porcentaje de subida salarial, para no tener que editar casilla por casilla de cara a la subida de 2027 y posteriores (si Dios quiere).</p>
       <p><strong>3.</strong> El Plus de Navidad y Año Nuevo ahora se genera automáticamente: ya no hace falta meterlo en el cuadrante con el botón «Esp. Sing.». Se generan tanto la cuantía por hacer la noche (editable en Ajustes) como los puntos ICRES del periodo de esas fechas (periodo editable por si lo cambian en el futuro).</p>
-      <p><strong>4.</strong> Nuevas <strong>variantes de horario</strong> para Mañana, Tarde y Noche (por ejemplo, servicio en el puerto o patrulla fiscal). Se configuran en Ajustes con nombre, etiqueta corta y horas. Al asignar un turno que tenga varias variantes, te pregunta cuál, y en la casilla del día se ve la etiqueta y la hora de inicio.</p>
+      <p><strong>4.</strong> Nuevas <strong>variantes de horario</strong> para Mañana, Tarde y Noche (distintos horarios dentro del mismo turno). Se configuran en Ajustes con nombre, etiqueta corta y horas. Al asignar un turno que tenga varias variantes, te pregunta cuál, y en la casilla del día se ve la etiqueta y la hora de inicio.</p>
     </div>
     <div class="modal-btns"><button type="button" class="btn-ok" onclick="cerrarNovedades()">Aceptar</button></div>
   </div>
@@ -7050,7 +7048,7 @@ function actualizarVisibilidadNomina(){
   box.style.display = esRegimenProductividadEstructural() ? 'flex' : 'none';
 }
 
-// ===== Variantes de horario (puerto / patrulla…) =====
+// ===== Variantes de horario =====
 var varPend=null;
 function variantesDe(t){
   var v=cfg.variantes&&cfg.variantes[t];
