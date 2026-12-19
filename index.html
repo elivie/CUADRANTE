@@ -721,6 +721,11 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     </div>
     </details>
     <div class="divider"></div>
+    <details class="ajustes-acc" id="variantesDetails"><summary>🧭 Variantes de horario (puerto, patrulla…)</summary>
+    <div class="info-box" style="margin-bottom:10px">Si un turno (Mañana, Tarde o Noche) tiene <strong>2 o más variantes</strong>, al asignarlo te pregunta cuál. La casilla del cuadrante muestra la etiqueta y la hora de inicio. Etiqueta: máx. 3 caracteres. Con 0 o 1 variante todo funciona como siempre (horario de "Horarios por defecto").</div>
+    <div id="variantesRows"></div>
+    </details>
+    <div class="divider"></div>
     <details class="ajustes-acc"><summary>🌟 Navidad / Fin de Año (especial significación)</summary>
     <div class="info-box" style="margin-bottom:10px">Cada hora dentro de estos periodos suma <strong>puntos ICRES</strong> (sustituye a los de festivo/nocturno de esas horas). Se repiten <strong>todos los años</strong>. Si un año cambian las fechas, añade un periodo con ese año concreto (los de "Todos" se ignoran ese año y los demás años no se tocan). Con "Plus noche", la noche que empieza el día de inicio cobra el importe automáticamente (N/D con ≥6 h entre 22:00 y 06:00).</div>
     <div id="espSigRows"></div>
@@ -1033,6 +1038,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
         <div class="ig"><label class="il">Hora inicio</label><input type="time" id="modalInicio"></div>
         <div class="ig"><label class="il">Hora fin</label><input type="time" id="modalFin"></div>
       </div>
+      <div id="modalVarBar" style="display:none;gap:6px;flex-wrap:wrap;margin:-2px 0 8px"></div>
     </div>
     <div id="modalHorasD" style="display:none">
       <div style="font-size:11px;font-weight:700;color:#92400e;background:#fde68a;border-radius:7px;padding:5px 9px;margin-bottom:6px">🌅 Franja Mañana</div>
@@ -1089,6 +1095,13 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 </div>
 
 
+<div class="modal-overlay" id="varOverlay" onclick="if(event.target.id==='varOverlay') cerrarVarOverlay()">
+  <div class="modal" style="border-radius:20px;max-width:420px;padding:20px 16px 20px">
+    <h3 id="varTitulo">¿Qué horario?</h3>
+    <div id="varBtns" style="display:flex;flex-direction:column;gap:8px;margin:10px 0"></div>
+    <div class="modal-btns"><button type="button" class="btn-cancel" onclick="cerrarVarOverlay()">Cancelar</button></div>
+  </div>
+</div>
 <div class="modal-overlay" id="novedadesOverlay">
   <div class="modal" style="border-radius:20px;max-width:500px;padding:20px 16px 24px;max-height:85vh;overflow-y:auto">
     <h3>🆕 Novedades · Versión 2.3</h3>
@@ -1096,6 +1109,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <p><strong>1.</strong> Cuando cae un festivo durante las vacaciones ya no genera DF (había un error). Los festivos son editables correctamente: error subsanado.</p>
       <p><strong>2.</strong> Añadido en Ajustes un porcentaje de subida salarial, para no tener que editar casilla por casilla de cara a la subida de 2027 y posteriores (si Dios quiere).</p>
       <p><strong>3.</strong> El Plus de Navidad y Año Nuevo ahora se genera automáticamente: ya no hace falta meterlo en el cuadrante con el botón «Esp. Sing.». Se generan tanto la cuantía por hacer la noche (editable en Ajustes) como los puntos ICRES del periodo de esas fechas (periodo editable por si lo cambian en el futuro).</p>
+      <p><strong>4.</strong> Nuevas <strong>variantes de horario</strong> para Mañana, Tarde y Noche (por ejemplo, servicio en el puerto o patrulla fiscal). Se configuran en Ajustes con nombre, etiqueta corta y horas. Al asignar un turno que tenga varias variantes, te pregunta cuál, y en la casilla del día se ve la etiqueta y la hora de inicio.</p>
     </div>
     <div class="modal-btns"><button type="button" class="btn-ok" onclick="cerrarNovedades()">Aceptar</button></div>
   </div>
@@ -1574,6 +1588,7 @@ var cfg={
   iniM:'06:30', finM:'14:00', iniT:'14:00', finT:'21:30', iniN:'22:00', finN:'05:30',
   horasTurno:0,
   iniDM:'06:30', finDM:'14:00', iniDN:'22:00', finDN:'05:30',
+  variantes:{M:[{id:'v1',n:'Puerto',e:'P',ini:'06:30',fin:'14:00'},{id:'v2',n:'Patrulla fiscal',e:'PF',ini:'07:30',fin:'15:00'}],T:[],N:[]},
   espSigPts:1.5, importeEss:96,  espSigVentanas:[{y:'*',im:12,id:24,ih:'14:00',fm:12,fd:26,fh:'06:00',plus:true},{y:'*',im:12,id:31,ih:'14:00',fm:1,fd:2,fh:'06:00',plus:true}],
   extraSalario:774.342, extraTrienio:28.2984, extraDestino:463.32, extraEspG:562.338,
   prefYear: new Date().getFullYear(), prefPeriodos:{},
@@ -1724,7 +1739,7 @@ function applyConfig(){
   if(document.getElementById('cfgVacExtra')) document.getElementById('cfgVacExtra').value=cfg.vacExtra||0;
   if(document.getElementById('cfgApExtra')) document.getElementById('cfgApExtra').value=cfg.apExtra||0;
   if(document.getElementById('cfgHorasApEspecial')) document.getElementById('cfgHorasApEspecial').value=(cfg.horasApEspecial!=null?cfg.horasApEspecial:7.5);
-  if(document.getElementById('cfgEspSigPts')){ renderEspSigUI(); document.getElementById('cfgEspSigPts').value=(cfg.espSigPts!=null?cfg.espSigPts:1.5); document.getElementById('cfgImporteEss').value=(cfg.importeEss!=null?cfg.importeEss:96); }
+  if(document.getElementById('cfgEspSigPts')){ renderEspSigUI(); renderVariantesUI(); document.getElementById('cfgEspSigPts').value=(cfg.espSigPts!=null?cfg.espSigPts:1.5); document.getElementById('cfgImporteEss').value=(cfg.importeEss!=null?cfg.importeEss:96); }
   if(document.getElementById('cfgDasExtra')) document.getElementById('cfgDasExtra').value=cfg.dasExtra||0;
   if(document.getElementById('cfgHorasTurno')) document.getElementById('cfgHorasTurno').value=cfg.horasTurno||'';
   calcVacTurnoFijo();
@@ -2698,6 +2713,11 @@ function renderCalendar(){
       } else {
         var hVal = getHorasServicioRegistro(key, s);
         ch.innerText=hVal+'h';
+        if((s.t==='M'||s.t==='T'||s.t==='N') && s.ini && variantesDe(s.t).length>0){
+          var vm=varDeTurno(s.t,s);
+          ch.innerText=hVal+'h\n'+(vm&&vm.e?vm.e+' ':'')+s.ini;
+          ch.style.whiteSpace='pre';
+        }
       }
       cell.appendChild(ch);
     }
@@ -2927,6 +2947,11 @@ function updateMultiSelectUI(){
 // "¿remunerado?" y confirmaciones de saldo (DF/vacaciones/AP/etc.) UNA sola vez para todo el lote.
 function assignToSelection(tKey){
   if(selectedDays.size===0){ alert('Marca primero uno o varios días en el calendario'); return; }
+  if(!assignToSelection._v && (tKey==='M'||tKey==='T'||tKey==='N') && variantesDe(tKey).length>1){
+    pedirVariante(tKey,function(v){ varPend={t:tKey,v:v}; assignToSelection._v=true; try{ assignToSelection(tKey); } finally { assignToSelection._v=false; } });
+    return;
+  }
+  if(!assignToSelection._v) varPend=null;
   var dias=Array.from(selectedDays);
 
   if(tKey==='AP'){ openApTipoModal('bulk'); return; }
@@ -2967,6 +2992,7 @@ function assignToSelection(tKey){
       }
       if(tKey==='V' && isWeekend(d) && (cfg.regimen||'general')!=='fijo') hDef=0;
       shifts[d].h=hDef;
+      if(varPend && varPend.t===tKey && varPend.v && (tKey==='M'||tKey==='T'||tKey==='N')){ shifts[d].ini=varPend.v.ini; shifts[d].fin=varPend.v.fin; shifts[d].h=calcHoras(varPend.v.ini,varPend.v.fin); }
       if(tKey==='D'){
         shifts[d].iniM=shifts[d].iniM||cfg.iniDM||'06:30';
         shifts[d].finM=shifts[d].finM||cfg.finDM||'14:00';
@@ -3000,6 +3026,11 @@ function assignToSelection(tKey){
 
 function assignSelected(tKey){
   if(isReadOnly()){ alert('👁️ Modo solo lectura: no se puede editar.'); return; }
+  if(!assignSelected._v && selectedDay && (tKey==='M'||tKey==='T'||tKey==='N') && variantesDe(tKey).length>1){
+    pedirVariante(tKey,function(v){ varPend={t:tKey,v:v}; assignSelected._v=true; try{ assignSelected(tKey); } finally { assignSelected._v=false; } });
+    return;
+  }
+  if(!assignSelected._v) varPend=null;
   if(tKey==='V'){ openVacRangeModal(selectedDay); return; }
   if(tKey==='CS'){ openCsRangeModal(selectedDay); return; }
   if(!selectedDay){ alert('Selecciona primero un día en el calendario'); return; }
@@ -3131,6 +3162,7 @@ function guardarTurnoAsignado(day, tKey, remuneradoFlag, tipoAP){
   var hDef = (tKey==='M'||tKey==='T'||tKey==='N') ? calcHoras(def.ini, def.fin) : (def ? def.h : 7.5);
   if(tKey==='V' && isWeekend(day) && (cfg.regimen||'general') !== 'fijo') hDef = 0;
   shifts[day].h = hDef;
+  if(varPend && varPend.t===tKey && varPend.v && (tKey==='M'||tKey==='T'||tKey==='N')){ shifts[day].ini=varPend.v.ini; shifts[day].fin=varPend.v.fin; shifts[day].h=calcHoras(varPend.v.ini,varPend.v.fin); }
   if(tKey==='D'){
     shifts[day].iniM = shifts[day].iniM || cfg.iniDM || '06:30';
     shifts[day].finM = shifts[day].finM || cfg.finDM || '14:00';
@@ -4166,6 +4198,7 @@ function recalcDobleH(){
 
 function onModalTurnoChange(){
   var tKey=document.getElementById('modalTurno').value;
+  renderModalVarBar(tKey);
   var box=document.getElementById('modalHoras');
   var boxD=document.getElementById('modalHorasD');
   var compNormal=document.getElementById('modalCompBlock');
@@ -7017,7 +7050,67 @@ function actualizarVisibilidadNomina(){
   box.style.display = esRegimenProductividadEstructural() ? 'flex' : 'none';
 }
 
-var APP_VERSION_NOVEDADES='2.3';
+// ===== Variantes de horario (puerto / patrulla…) =====
+var varPend=null;
+function variantesDe(t){
+  var v=cfg.variantes&&cfg.variantes[t];
+  return Array.isArray(v)?v.filter(function(x){return x&&x.ini&&x.fin;}):[];
+}
+function varDeTurno(t,sh){
+  var r=null; variantesDe(t).forEach(function(v){ if(!r && v.ini===sh.ini && v.fin===sh.fin) r=v; });
+  return r;
+}
+function pedirVariante(tKey,cb){
+  var vs=variantesDe(tKey);
+  if(vs.length<2){ cb(null); return; }
+  document.getElementById('varTitulo').innerText='¿Qué horario? · '+(TURNOS[tKey]?TURNOS[tKey].label:tKey);
+  var box=document.getElementById('varBtns'); box.innerHTML='';
+  vs.forEach(function(v){
+    var b=document.createElement('button'); b.type='button';
+    b.style.cssText='padding:12px;border-radius:12px;border:2px solid #94a3b8;background:transparent;color:inherit;font-size:15px;font-weight:700;text-align:left;cursor:pointer';
+    b.innerHTML=(v.e?'<span style="display:inline-block;min-width:34px">'+v.e+'</span>':'')+(v.n||'')+' <span style="font-weight:400;opacity:.7">· '+v.ini+'–'+v.fin+'</span>';
+    b.onclick=function(){ cerrarVarOverlay(); cb(v); };
+    box.appendChild(b);
+  });
+  document.getElementById('varOverlay').classList.add('open');
+}
+function cerrarVarOverlay(){ var o=document.getElementById('varOverlay'); if(o) o.classList.remove('open'); }
+function renderModalVarBar(tKey){
+  var bar=document.getElementById('modalVarBar'); if(!bar) return;
+  var vs=(tKey==='M'||tKey==='T'||tKey==='N')?variantesDe(tKey):[];
+  bar.innerHTML=''; bar.style.display=vs.length>1?'flex':'none';
+  vs.forEach(function(v){
+    var b=document.createElement('button'); b.type='button';
+    b.style.cssText='padding:6px 10px;border-radius:10px;border:1.5px solid #94a3b8;background:transparent;color:inherit;font-size:12px;font-weight:700;cursor:pointer';
+    b.innerText=(v.e||v.n)+' '+v.ini+'–'+v.fin;
+    b.onclick=function(){ document.getElementById('modalInicio').value=v.ini; document.getElementById('modalFin').value=v.fin; };
+    bar.appendChild(b);
+  });
+}
+function renderVariantesUI(){
+  var box=document.getElementById('variantesRows'); if(!box) return;
+  var nombres={M:'🌅 Mañana',T:'🌆 Tarde',N:'🌙 Noche'}, h='';
+  ['M','T','N'].forEach(function(t){
+    var arr=(cfg.variantes&&Array.isArray(cfg.variantes[t]))?cfg.variantes[t]:[];
+    h+='<div style="font-size:12px;font-weight:700;margin:8px 0 4px">'+nombres[t]+'</div>';
+    arr.forEach(function(v,i){
+      h+='<div style="border:1px solid #334155;border-radius:10px;padding:8px;margin-bottom:6px">'
+       +'<div style="display:flex;gap:6px;margin-bottom:6px"><input type="text" placeholder="Nombre" value="'+String(v.n||'').replace(/"/g,'&quot;')+'" style="flex:1;min-width:0" onchange="varEdit(\''+t+'\','+i+',\'n\',this.value)">'
+       +'<input type="text" placeholder="Etiq." maxlength="3" value="'+String(v.e||'').replace(/"/g,'&quot;')+'" style="width:64px" onchange="varEdit(\''+t+'\','+i+',\'e\',this.value)"></div>'
+       +'<div style="display:flex;gap:6px;align-items:center"><input type="time" value="'+(v.ini||'')+'" onchange="varEdit(\''+t+'\','+i+',\'ini\',this.value)"><span>→</span>'
+       +'<input type="time" value="'+(v.fin||'')+'" onchange="varEdit(\''+t+'\','+i+',\'fin\',this.value)">'
+       +'<button type="button" class="btn-cancel" style="margin-left:auto" onclick="varDel(\''+t+'\','+i+')">🗑</button></div></div>';
+    });
+    h+='<button type="button" class="btn-import" style="margin-bottom:6px" onclick="varAdd(\''+t+'\')">+ Añadir variante</button>';
+  });
+  box.innerHTML=h;
+}
+function varArr(t){ if(!cfg.variantes||typeof cfg.variantes!=='object') cfg.variantes={M:[],T:[],N:[]}; if(!Array.isArray(cfg.variantes[t])) cfg.variantes[t]=[]; return cfg.variantes[t]; }
+function varEdit(t,i,k,val){ var v=varArr(t)[i]; if(!v) return; v[k]=(k==='e')?String(val).slice(0,3):val; saveCfg(); if(typeof renderAll==='function') renderAll(); }
+function varAdd(t){ var d=TURNO_HORAS_DEF[t]||{}; varArr(t).push({id:'v'+Date.now(),n:'',e:'',ini:d.ini||'07:00',fin:d.fin||'14:30'}); saveCfg(); renderVariantesUI(); }
+function varDel(t,i){ if(!confirm('¿Eliminar esta variante? Los días ya grabados conservan su horario.')) return; varArr(t).splice(i,1); saveCfg(); renderVariantesUI(); if(typeof renderAll==='function') renderAll(); }
+
+var APP_VERSION_NOVEDADES='2.3b';
 function mostrarNovedadesSiProcede(){
   try{ if(localStorage.getItem('cuadrante_novedades_visto')===APP_VERSION_NOVEDADES) return; }catch(e){ return; }
   var ov=document.getElementById('novedadesOverlay'); if(ov) ov.classList.add('open');
