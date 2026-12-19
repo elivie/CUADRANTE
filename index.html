@@ -722,6 +722,10 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <button type="button" id="cfgThemeDark" class="theme-btn" onclick="setTheme('dark')" style="border:2px solid #ddd;border-radius:9px;padding:10px 4px;background:#fff;cursor:pointer;font-size:12px;font-weight:700">🌙<br>Oscuro</button>
       <button type="button" id="cfgThemeAuto" class="theme-btn" onclick="setTheme('auto')" style="border:2px solid #ddd;border-radius:9px;padding:10px 4px;background:#fff;cursor:pointer;font-size:12px;font-weight:700">⚙️<br>Auto</button>
     </div>
+    <div class="sec-title" style="font-size:13px;margin-top:14px">🎨 Colores de los turnos</div>
+    <div class="leg" id="legendBox"></div>
+    <div style="font-size:10px;color:#777;margin:-6px 0 6px">Toca un turno para cambiar su <strong>relleno</strong> y su <strong>borde y texto</strong>.</div>
+    <button type="button" class="btn-export" onclick="resetTurnColorsAll()" style="margin-bottom:12px">↺ Restaurar colores originales</button>
     </details>
     <div class="divider"></div>
     <details class="ajustes-acc"><summary>🌟 Navidad / Fin de Año (especial significación)</summary>
@@ -887,8 +891,6 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       CUADRANTE es una herramienta personal e independiente de apoyo para organizar turnos y realizar cálculos orientativos. <strong>No es una aplicación oficial</strong> ni está vinculada, avalada o supervisada por ninguna Administración u organismo público. Los resultados sobre jornada, descansos, incentivos y nómina son estimaciones y deben comprobarse con la normativa vigente, las instrucciones aplicables y la documentación oficial.
     </div>
 
-    <div class="sec-title" style="font-size:14px">🎨 Leyenda de turnos</div>
-    <div class="leg" id="legendBox"></div>
 
     <div class="sec-title" style="font-size:14px">📅 Cuadrante</div>
     <div class="rule-card" style="margin-bottom:10px">
@@ -1338,6 +1340,70 @@ var TURNOS = {
 
 // Orden de botones: 15 botones en 3 filas de 5. DAS/DF rem. quedan como compatibilidad interna,
 // pero ahora se gestionan como DAS/DF + marca de remunerado.
+
+// ---- Colores personalizados por turno (cfg.turnColors = {K:{c:'#hex',b:'#hex'}}) ----
+var TURNOS_DEF = {};
+Object.keys(TURNOS).forEach(function(k){ TURNOS_DEF[k]={color:TURNOS[k].color,bg:TURNOS[k].bg}; });
+var TURNOS_NO_EDIT = {ESS:1,PSSNAV:1}; // ESS tiene aspecto rojo fijo; PSSNAV es botón compuesto
+var _tcSig = null;
+function _hexMix(h1,h2,p){ // p = peso de h1 (0..1)
+  var a=parseInt(h1.slice(1),16), b=parseInt(h2.slice(1),16), r='#';
+  [16,8,0].forEach(function(sh){
+    var x=Math.round(((a>>sh)&255)*p+((b>>sh)&255)*(1-p));
+    r+=('0'+x.toString(16)).slice(-2);
+  });
+  return r;
+}
+function aplicarColoresTurnos(){
+  var tc=(typeof cfg==='object' && cfg && cfg.turnColors) || {};
+  var sig=JSON.stringify(tc);
+  if(sig===_tcSig) return;
+  _tcSig=sig;
+  var css='';
+  Object.keys(TURNOS_DEF).forEach(function(k){
+    var t=TURNOS[k], o=tc[k]; if(!t) return;
+    t.color=(o&&o.c)||TURNOS_DEF[k].color;
+    t.bg=(o&&o.b)||TURNOS_DEF[k].bg;
+    if(o && (o.c||o.b) && !TURNOS_NO_EDIT[k]){
+      // Modo oscuro (sus reglas usan !important): fondo elegido = tal cual; si no, derivado del color
+      var hb=!!(o&&o.b);
+      css+='body.dark-mode .turn-'+k+'{background:'+(hb?t.bg:_hexMix(t.color,'#111720',.22))+'!important;border-color:'+t.color+'!important;}'
+         + 'body.dark-mode .turn-'+k+' .ck{color:'+(hb?t.color:_hexMix(t.color,'#ffffff',.65))+'!important;}';
+    }
+  });
+  var st=document.getElementById('turnColorsStyle');
+  if(!st){ st=document.createElement('style'); st.id='turnColorsStyle'; document.head.appendChild(st); }
+  st.textContent=css;
+}
+function persistTurnColors(){
+  if(typeof isReadOnly==='function' && isReadOnly()) return;
+  try{ localStorage.setItem('cuadrante_cfg',JSON.stringify(cfg)); }catch(e){}
+  scheduleGistPush(); schedulePinPush();
+}
+function setTurnColor(k,campo,val,fin){
+  if(typeof isReadOnly==='function' && isReadOnly()) return;
+  if(!cfg.turnColors) cfg.turnColors={};
+  var o=cfg.turnColors[k]||(cfg.turnColors[k]={});
+  o[campo]=val;
+  if(o.c===TURNOS_DEF[k].color) delete o.c;
+  if(o.b===TURNOS_DEF[k].bg) delete o.b;
+  if(!o.c && !o.b) delete cfg.turnColors[k];
+  aplicarColoresTurnos();
+  var dot=document.getElementById('legDot_'+k);
+  if(dot){ dot.style.background=TURNOS[k].bg; dot.style.borderColor=TURNOS[k].color; dot.style.color=TURNOS[k].color; }
+  renderCalendar(); if(typeof renderTurnoBar==='function') renderTurnoBar();
+  if(fin){ persistTurnColors(); renderAll(); }
+}
+function resetTurnColor(k){
+  if(cfg.turnColors) delete cfg.turnColors[k];
+  aplicarColoresTurnos(); persistTurnColors(); buildLegend(); renderAll();
+}
+function resetTurnColorsAll(){
+  if(!confirm('¿Restaurar los colores originales de todos los turnos?')) return;
+  cfg.turnColors={};
+  aplicarColoresTurnos(); persistTurnColors(); buildLegend(); renderAll();
+}
+
 var TURNO_BAR_ORDER = ['M','T','N','D','ESS','AP','DA','DF','DSJ','CS','PSSNAV','V','L','B','PU'];
 var MODAL_TURNOS_ORDER = ['M','T','N','D','ESS','AP','DA','DF','DSJ','CS','PSS','PNV','PU','V','L','B','S'];
 
@@ -2555,6 +2621,7 @@ function renderTurnoBar(){
 }
 
 function renderCalendar(){
+  aplicarColoresTurnos();
   document.getElementById('monthLabel').innerText=MESES[month]+' '+year;
   var p=getPeriodForMonth(year,month);
   
@@ -5606,8 +5673,30 @@ function buildLegend(){
     var t=TURNOS[k]; if(!t) return;
     var r=document.createElement('div'); r.className='leg-row';
     var extra = esTurnoRemunerable(k) ? ' · puede marcarse como remunerado (R)' : '';
-    r.innerHTML='<div class="leg-dot" style="background:'+t.bg+';border-color:'+t.color+';color:'+t.color+'">'+t.icon+'</div><div><strong>'+t.label+'</strong><div style="font-size:10px;color:#777">Puntos INCENTIVOS: Noche: '+t.pts_n+' | Festivo: '+t.pts_f+extra+'</div></div>';
-    box.appendChild(r);
+    r.innerHTML='<div class="leg-dot" id="legDot_'+k+'" style="background:'+t.bg+';border-color:'+t.color+';color:'+t.color+'">'+t.icon+'</div><div><strong>'+t.label+'</strong><div style="font-size:10px;color:#777">Puntos INCENTIVOS: Noche: '+t.pts_n+' | Festivo: '+t.pts_f+extra+'</div></div>';
+    if(!TURNOS_NO_EDIT[k]){
+      var pn=document.createElement('div');
+      pn.style.cssText='display:none;grid-column:1/-1;margin:-2px 0 8px;padding:10px;border:2px solid #cbd5e1;border-radius:12px;gap:8px;flex-wrap:wrap';
+      var mk=function(campo,val,txt){
+        var l=document.createElement('label');
+        l.style.cssText='flex:1;min-width:130px;display:flex;align-items:center;gap:8px;border:2px solid #cbd5e1;border-radius:10px;padding:8px;cursor:pointer;font-size:12px;font-weight:800';
+        var i=document.createElement('input'); i.type='color'; i.value=val;
+        i.style.cssText='width:44px;height:44px;padding:0;border:none;background:none;flex-shrink:0;cursor:pointer';
+        i.oninput=function(){ setTurnColor(k,campo,i.value,false); };
+        i.onchange=function(){ setTurnColor(k,campo,i.value,true); };
+        l.appendChild(i); l.appendChild(document.createTextNode(txt)); return l;
+      };
+      pn.appendChild(mk('b',t.bg,'Relleno'));
+      pn.appendChild(mk('c',t.color,'Borde y texto'));
+      var rb=document.createElement('button'); rb.type='button'; rb.textContent='↺ Restaurar este turno';
+      rb.style.cssText='flex-basis:100%;border:none;background:none;font-size:12px;font-weight:700;color:#64748b;cursor:pointer;padding:4px';
+      rb.onclick=function(e){ e.stopPropagation(); resetTurnColor(k); };
+      pn.appendChild(rb);
+      var ed=document.createElement('div'); ed.textContent='✏️'; ed.style.cssText='margin-left:auto;font-size:16px;flex-shrink:0';
+      r.appendChild(ed); r.style.cursor='pointer'; r._pn=pn;
+      r.onclick=function(){ pn.style.display=(pn.style.display==='none'?'flex':'none'); };
+    }
+    box.appendChild(r); if(r._pn) box.appendChild(r._pn);
   });
 }
 
@@ -7110,8 +7199,9 @@ function renderVariantesUI(){
        +'<input type="text" placeholder="Etiq." maxlength="3" value="'+String(v.e||'').replace(/"/g,'&quot;')+'" style="width:64px" onchange="varEdit(\''+t+'\','+i+',\'e\',this.value)"></div>'
        +'<div style="display:flex;gap:6px;align-items:center"><input type="time" value="'+(v.ini||'')+'" onchange="varEdit(\''+t+'\','+i+',\'ini\',this.value)"><span>→</span>'
        +'<input type="time" value="'+(v.fin||'')+'" onchange="varEdit(\''+t+'\','+i+',\'fin\',this.value)">'
-       +'<input type="color" title="Color de la etiqueta" value="'+(v.c||'#64748b')+'" style="width:42px;height:34px;padding:0;border-radius:8px" onchange="varEdit(\''+t+'\','+i+',\'c\',this.value)">'
-       +'<button type="button" class="btn-cancel" title="Sin color" onclick="varEdit(\''+t+'\','+i+',\'c\',\'\')">∅</button>'
+       +'<label title="Color de la variante" style="position:relative;display:flex;flex-shrink:0;cursor:pointer"><span style="width:46px;height:46px;border-radius:50%;box-sizing:border-box;border:3px '+(v.c?'solid':'dashed')+' '+(v.c||'#64748b')+';background:'+(v.c||'transparent')+';display:flex;align-items:center;justify-content:center;font-size:'+(v.c?'14':'10')+'px;font-weight:800;color:'+(v.c?'#fff':'#64748b')+'">'+(v.c?String(v.e||'●').replace(/</g,''):'Color')+'</span>'
+       +'<input type="color" value="'+(v.c||'#64748b')+'" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer" onchange="varEdit(\''+t+'\','+i+',\'c\',this.value)"></label>'
+       +(v.c?'<button type="button" class="btn-cancel" title="Quitar color" onclick="varEdit(\''+t+'\','+i+',\'c\',\'\')">✕</button>':'')
        +'<button type="button" class="btn-cancel" style="margin-left:auto" onclick="varDel(\''+t+'\','+i+')">🗑</button></div></div>';
     });
     h+='<button type="button" class="btn-import" style="margin-bottom:6px" onclick="varAdd(\''+t+'\')">+ Añadir variante</button>';
