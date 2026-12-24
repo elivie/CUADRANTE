@@ -481,6 +481,11 @@ body.pro .cal-tools .edit-toggle{letter-spacing:.04em;}
 a.license-link{text-decoration:underline;}
 body.dark-mode .app-footer strong{color:#b6c2d2;}
 body.dark-mode .license-link{color:#93c5fd;}
+
+/* Etiquetas largas: versión corta en móvil */
+.cal-cell .ck .ls{display:none;}
+@media(max-width:520px){ .cal-cell .ck .lf{display:none;} .cal-cell .ck .ls{display:inline;} }
+@media(max-width:520px){ .cal-cell .ch.ch-d,body.pro .cal-cell .ch.ch-d{font-size:6.2px;letter-spacing:-.3px;} }
 </style>
 <meta name="theme-color" content="#1e3a6e">
 <script>
@@ -2919,6 +2924,8 @@ function renderTurnoBar(){
   });
 }
 
+// Etiquetas cortas solo para las casillas del calendario en móvil
+var CAL_SHORT={V:'Vac.',PNV:'P. Nav.',PU:'P. Urg.',PSS:'P. S.S.'};
 function renderCalendar(){
   aplicarColoresTurnos(); aplicarEstiloPro();
   document.getElementById('monthLabel').innerText=MESES[month]+' '+year;
@@ -3065,7 +3072,14 @@ function renderCalendar(){
       ck.style.color = '#94a3b8';
       ck.style.fontStyle = 'italic';
     }
-    ck.innerText = tObj ? tObj.label : (esSaliente ? 'Saliente' : (esFestivoReal ? 'Festivo' : ''));
+    var _corto = tObj ? CAL_SHORT[s.t] : null;
+    if(_corto){
+      var lf=document.createElement('span'); lf.className='lf'; lf.textContent=tObj.label;
+      var ls=document.createElement('span'); ls.className='ls'; ls.textContent=_corto; ls.setAttribute('aria-hidden','true');
+      ck.appendChild(lf); ck.appendChild(ls);
+    } else {
+      ck.innerText = tObj ? tObj.label : (esSaliente ? 'Saliente' : (esFestivoReal ? 'Festivo' : ''));
+    }
     cell.appendChild(ck);
     
     if(s.t && tObj && tObj.compHoras && !(s.t==='V' && isWeekend(key) && (cfg.regimen||'general') !== 'fijo')){
@@ -3075,7 +3089,7 @@ function renderCalendar(){
         var iniM=s.iniM||'07:00', finM=s.finM||'14:30';
         var iniN=s.iniN||'22:30', finN=s.finN||'06:00';
         ch.innerText=iniM+'-'+finM+'\n'+iniN+'-'+finN;
-        ch.style.whiteSpace='pre';
+        ch.style.whiteSpace='pre'; ch.classList.add('ch-d');
       } else {
         var hVal = getHorasServicioRegistro(key, s);
         ch.innerText=hVal+'h';
