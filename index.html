@@ -414,13 +414,9 @@ body.dark-mode .g-nav button.g-p{background:#1e3a6e;border-color:#3b82f6;color:#
 
 /* Etiqueta "Saliente": tamaño propio para que quepa en la casilla */
 .cal-cell.turn-S .ck{font-size:10px;}
-body.pro .cal-cell.turn-S .ck{font-size:8.5px;letter-spacing:.02em;white-space:nowrap;}
-@media(max-width:520px){
-  .cal-cell.turn-S .ck{font-size:9px;}
-  body.pro .cal-cell.turn-S .ck{font-size:7px;letter-spacing:0;}
-}
+body.pro .cal-cell.turn-S .ck{letter-spacing:.02em;white-space:nowrap;}
+@media(min-width:521px){ body.pro .cal-cell.turn-S .ck{font-size:8.5px;} }
 @media(min-width:768px){ body.pro .cal-cell.turn-S .ck{font-size:10px;} }
-@media(max-width:340px){ body.pro .cal-cell.turn-S .ck{font-size:6px;} }
 
 /* ===== Hoy / Deshacer / aviso de copia / toast ===== */
 .cal-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-2px 0 6px;}
@@ -3082,7 +3078,11 @@ function renderCalendar(){
       var ls=document.createElement('span'); ls.className='ls'; ls.textContent=_corto; ls.setAttribute('aria-hidden','true');
       ck.appendChild(lf); ck.appendChild(ls);
     } else {
-      ck.innerText = tObj ? tObj.label : (esSaliente ? 'Saliente' : (esFestivoReal ? 'Festivo' : ''));
+      if(!tObj && esSaliente){
+        var sf=document.createElement('span'); sf.className='lf'; sf.textContent='Saliente';
+        var ss=document.createElement('span'); ss.className='ls'; ss.textContent='Sal.'; ss.setAttribute('aria-hidden','true');
+        ck.appendChild(sf); ck.appendChild(ss);
+      } else ck.innerText = tObj ? tObj.label : (esFestivoReal ? 'Festivo' : '');
     }
     cell.appendChild(ck);
     
