@@ -1,5 +1,5 @@
 <!--
-CUADRANTE v2.3
+CUADRANTE v2.4
 Copyright © 2026 elivie. Todos los derechos reservados.
 Uso autorizado únicamente conforme a la licencia incluida en esta aplicación y en LICENSE.txt.
 No se autoriza la eliminación de la atribución, la redistribución, la modificación,
@@ -243,6 +243,244 @@ input:focus,select:focus{border-color:var(--verde);}
   .arr{width:27px;height:30px;font-size:18px;flex-basis:27px;}
   .msel-toggle-icon,.month-action-btn{box-sizing:border-box;min-width:62px;width:62px;height:30px;font-size:9px;padding:0 3px;border-radius:8px;gap:1px;}
 }
+
+/* ===== Estilo profesional (prueba): solo calendario, se activa con body.pro ===== */
+body.pro .cal-head{font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#64748b;}
+body.pro .cal-cell{border:1px solid #e2e8f0!important;border-radius:5px;background:#fff!important;box-shadow:none;padding:4px 3px 3px;align-items:stretch;}
+body.pro .cal-cell[data-t]{border-top:3px solid var(--tc)!important;background:var(--tb)!important;background:color-mix(in srgb,var(--tb) 45%,#fff)!important;}
+body.pro .cal-cell .ci{display:none;}
+body.pro .cal-cell .dn{font-size:11px;font-weight:600;color:#64748b;align-self:flex-start;margin:0 0 2px 2px;}
+body.pro .cal-cell .ck{font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;text-align:center;margin-top:3px;}
+body.pro:not(.dark-mode) .cal-cell .ck{color:var(--tc)!important;}
+body.pro .cal-cell .ch{font-size:8px;color:#64748b;font-variant-numeric:tabular-nums;}
+body.pro .cal-cell.sel{box-shadow:0 0 0 2px var(--azul);transform:none;}
+body.pro .cal-cell .sirena-nota[style*="opacity"]{display:none;}
+body.pro.dark-mode .cal-cell{background:#111720!important;border-color:#27303d!important;}
+body.pro.dark-mode .cal-cell[data-t]{background:#111720!important;background:color-mix(in srgb,var(--tc) 16%,#111720)!important;border-top-color:var(--tc)!important;}
+body.pro.dark-mode .cal-cell .dn{color:#94a3b8;}
+
+/* ===== Estilo profesional: botones, pestañas, tarjetas y avisos ===== */
+body.pro header{background:var(--azul);box-shadow:0 1px 0 rgba(0,0,0,.25);}
+body.pro.dark-mode header{background:#0f1a2e;}
+body.pro nav button{background:rgba(255,255,255,.07);border-radius:6px 6px 0 0;font-weight:600;letter-spacing:.02em;}
+body.pro nav button.active{background:var(--gris);}
+body.pro .tb{border:1px solid #e2e8f0!important;border-top:3px solid var(--tc)!important;border-radius:5px;padding:7px 3px;background:#fff!important;}
+body.pro .tb .ti{display:none;}
+body.pro .tb .tk{font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;}
+body.pro.dark-mode .tb{background:#111720!important;border-color:#27303d!important;border-top-color:var(--tc)!important;}
+body.pro.dark-mode .tb .tk{color:#cbd5e1!important;}
+body.pro .chip{background:#fff!important;border:1px solid #e2e8f0!important;border-left:3px solid var(--tc)!important;border-radius:5px;box-shadow:none;}
+body.pro .chip .ci2{display:none;}
+body.pro .chip .cl{font-size:8.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#64748b;}
+body.pro .chip .cv{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--tc);}
+body.pro.dark-mode .chip{background:#111720!important;border-color:#27303d!important;border-left-color:var(--tc)!important;}
+body.pro.dark-mode .chip .cv{color:#e2e8f0;}
+body.pro .edit-toggle{border:1px solid var(--azul);color:var(--azul);border-radius:5px;font-weight:700;letter-spacing:.08em;}
+body.pro .edit-toggle.active{background:var(--azul);color:#fff;}
+body.pro .msel-toggle-icon{border-width:1px;border-radius:5px;font-weight:700;}
+body.pro #btnLimpiarMes{background:#fff!important;color:#b91c1c!important;border:1px solid #fca5a5!important;border-radius:5px!important;font-weight:600!important;}
+body.pro #btnExportPdf{background:var(--azul)!important;border-radius:5px!important;font-weight:600!important;}
+body.pro .period-banner,body.pro .sel-hint{background:#f8fafc;border:1px solid #e2e8f0;border-left:3px solid #d97706;color:#475569;border-radius:4px;text-align:left;font-weight:600;}
+body.pro .sel-hint{border-left-color:var(--azul);}
+body.pro .btn-ok,body.pro .btn-del,body.pro .btn-cancel,body.pro .btn-export,body.pro .btn-import{border-radius:6px;}
+body.pro.dark-mode .edit-toggle{color:#93c5fd;border-color:#3b5b8f;background:#111720;}
+body.pro.dark-mode .edit-toggle.active{background:#1e3a6e;color:#fff;}
+body.pro.dark-mode .msel-toggle-icon{color:#93c5fd;border-color:#3b5b8f;}
+body.pro.dark-mode #btnLimpiarMes{background:#111720!important;color:#fca5a5!important;border-color:#7f1d1d!important;}
+body.pro.dark-mode .period-banner,body.pro.dark-mode .sel-hint{background:#111720;border-color:#27303d;color:#cbd5e1;border-left-color:#d97706;}
+body.pro.dark-mode .sel-hint{border-left-color:#3b82f6;}
+body.pro .cal-cell .dn-ic{display:none;}
+
+/* ===== Estilo profesional: Resumen y Nómina ===== */
+body.pro .info-card,body.pro .bal-card,body.pro .rule-card,body.pro .leg{border:1px solid #e2e8f0;border-radius:5px;box-shadow:none;}
+body.pro .info-card{display:flex;flex-direction:column;text-align:left;padding:9px 10px;border-left:3px solid var(--tc,#cbd5e1);}
+body.pro .info-card .ic-i{display:none;}
+body.pro .info-card .ic-l{order:-1;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#64748b;margin:0 0 2px;}
+body.pro .info-card .ic-v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;margin:0;}
+body.pro .info-card .ic-s{color:#94a3b8;}
+body.pro .bal-card h3{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#334155;padding-bottom:7px;border-bottom:1px solid #e2e8f0;margin-bottom:6px;}
+body.pro .sec-title{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#334155;}
+body.pro .br,body.pro .nom-row,body.pro .rule-row{font-variant-numeric:tabular-nums;}
+body.pro .nom-card{background:#1e293b;border-radius:5px;box-shadow:none;border-top:3px solid #3b82f6;}
+body.pro .nom-card h3{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85;}
+body.pro .nom-tot{border-radius:4px;background:rgba(255,255,255,.08);}
+body.pro .nom-tot .ntv{font-weight:700;font-variant-numeric:tabular-nums;}
+body.pro.dark-mode .info-card,body.pro.dark-mode .bal-card,body.pro.dark-mode .rule-card,body.pro.dark-mode .leg{border-color:#27303d;}
+body.pro.dark-mode .info-card{border-left-color:var(--tc,#475569);}
+body.pro.dark-mode .bal-card h3,body.pro.dark-mode .sec-title{color:#cbd5e1;border-color:#27303d;}
+body.pro.dark-mode .nom-card{background:#111720;border:1px solid #27303d;border-top:3px solid #3b82f6;}
+
+/* Barras "Disponibles": legibles en modo oscuro */
+body.dark-mode .saldo-disponible strong{color:#86efac!important;}
+body.dark-mode .saldo-disponible strong[style*="--rojo"]{color:#fca5a5!important;}
+body.dark-mode .saldo-permiso .saldo-disponible[style*="#fee2e2"]{background:#3b1219!important;}
+body.pro .saldo-disponible{border-radius:4px!important;}
+
+/* ===== Ajustes: grupos y subtítulos (todos los modos) ===== */
+.ajustes-grupo{margin:20px 0 4px;}
+.ajustes-grupo b{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--azul);}
+.ajustes-grupo span{font-size:11px;color:#64748b;line-height:1.3;}
+.ajustes-acc>summary .acc-t{flex:1;min-width:0;}
+.acc-sub{display:block;font-size:11px;font-weight:500;color:#64748b;margin-top:2px;line-height:1.3;}
+body.dark-mode .acc-sub,body.dark-mode .ajustes-grupo span{color:#94a3b8;}
+body.dark-mode .ajustes-grupo b{color:#93c5fd;}
+/* ===== Ajustes: estilo profesional ===== */
+body.pro .ajustes-acc{border:1px solid #e2e8f0;border-radius:6px;box-shadow:none;}
+body.pro .ajustes-acc>summary{background:#f8fafc;color:#1e293b;font-size:13px;font-weight:600;}
+body.pro .ajustes-acc>summary::after{color:#64748b;}
+body.pro .ajustes-acc[open]>summary{border-bottom:1px solid #e2e8f0;}
+body.pro input[type=number],body.pro input[type=text],body.pro input[type=time],body.pro input[type=date],body.pro select{border:1px solid #cbd5e1;border-radius:5px;font-weight:600;}
+body.pro input:focus,body.pro select:focus{border-color:var(--azul);}
+body.pro .info-box{background:#f8fafc;border-left:3px solid var(--azul);border-radius:3px;color:#475569;}
+body.pro .il{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#64748b;}
+body.pro .divider{opacity:.5;}
+body.pro.dark-mode .ajustes-acc{border-color:#27303d;}
+body.pro.dark-mode .ajustes-acc>summary{background:#151c27;color:#e2e8f0;}
+body.pro.dark-mode .ajustes-acc[open]>summary{border-bottom-color:#27303d;}
+body.pro.dark-mode input[type=number],body.pro.dark-mode input[type=text],body.pro.dark-mode input[type=time],body.pro.dark-mode input[type=date],body.pro.dark-mode select{border-color:#334155;}
+body.pro.dark-mode .info-box{background:#111720;color:#cbd5e1;}
+body.pro.dark-mode .il{color:#94a3b8;}
+
+/* ===== Régimen de jornada: opciones (estilo profesional) ===== */
+body.pro .reg-opt{border:1px solid #e2e8f0!important;border-radius:5px!important;background:#fff!important;padding:9px 12px!important;}
+body.pro .reg-opt.on{border-color:var(--azul)!important;background:#f8fafc!important;box-shadow:inset 3px 0 0 var(--azul);}
+body.pro .reg-ic{display:none!important;}
+body.pro .reg-opt.on .reg-t{color:var(--azul)!important;}
+body.pro .reg-r{border-color:#94a3b8!important;}
+body.pro .reg-opt.on .reg-r{border-color:var(--azul)!important;}
+body.pro .reg-opt.on .reg-r div{background:var(--azul)!important;}
+body.pro.dark-mode .reg-opt{background:#111720!important;border-color:#27303d!important;}
+body.pro.dark-mode .reg-opt.on{background:#151c27!important;border-color:#3b82f6!important;box-shadow:inset 3px 0 0 #3b82f6;}
+body.pro.dark-mode .reg-t{color:#e2e8f0!important;}
+body.pro.dark-mode .reg-opt.on .reg-t{color:#93c5fd!important;}
+body.pro.dark-mode .reg-h{color:#94a3b8!important;}
+body.pro.dark-mode .reg-opt.on .reg-r{border-color:#3b82f6!important;}
+body.pro.dark-mode .reg-opt.on .reg-r div{background:#3b82f6!important;}
+
+/* ===== Pantallas grandes (iPad, Mac): aprovechar el ancho ===== */
+@media(min-width:768px){
+  main,.app-footer{max-width:1100px;}
+  .cal-cell{height:104px;}
+  .cal-cell .dn{font-size:13px;}
+  .cal-cell .ci{font-size:19px;}
+  .cal-cell .ck,body.pro .cal-cell .ck{font-size:10px;}
+  .cal-cell .ch,.cal-cell .cp,.cal-cell .ccomp{font-size:9px;}
+  .cal-head{font-size:11px;}
+  .turno-bar{gap:6px;}
+  .tb .tk,body.pro .tb .tk{font-size:10.5px;}
+  .modal{max-width:560px;}
+}
+@media(min-width:1280px){ main,.app-footer{max-width:1240px;} }
+
+/* ===== Guía de inicio (asistente de 3 pasos) ===== */
+#guiaOverlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:900;align-items:center;justify-content:center;padding:14px;}
+#guiaOverlay.open{display:flex;}
+.guia-box{background:#fff;color:#1e293b;border-radius:10px;width:100%;max-width:520px;max-height:92vh;max-height:92dvh;overflow-y:auto;padding:20px 18px 16px;box-shadow:0 18px 60px rgba(0,0,0,.35);}
+.guia-dots{display:flex;gap:6px;margin-bottom:14px;}
+.guia-dots i{flex:1;height:4px;border-radius:2px;background:#e2e8f0;}
+.guia-dots i.on{background:var(--azul);}
+.guia-box h2{font-size:18px;font-weight:800;margin-bottom:4px;color:var(--azul);}
+.guia-box .g-sub{font-size:13px;color:#64748b;margin-bottom:14px;line-height:1.4;}
+.g-opt{border:1px solid #cbd5e1;border-radius:6px;padding:11px 12px;margin-bottom:8px;cursor:pointer;}
+.g-opt b{display:block;font-size:14px;}
+.g-opt span{display:block;font-size:12px;color:#64748b;margin-top:2px;line-height:1.35;}
+.g-opt.on{border-color:var(--azul);box-shadow:inset 3px 0 0 var(--azul);background:#f8fafc;}
+.g-opt.on b{color:var(--azul);}
+.g-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.g-row label{width:74px;font-size:13px;font-weight:700;}
+.g-row input[type=time]{flex:1;}
+.g-field{margin-bottom:12px;}
+.g-field label{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#64748b;margin-bottom:4px;}
+.g-nav{display:flex;gap:8px;margin-top:16px;align-items:center;}
+.g-nav .g-skip{background:none;border:none;color:#64748b;font-size:13px;text-decoration:underline;cursor:pointer;padding:8px 4px;margin-right:auto;font-family:inherit;}
+.g-nav button.g-b{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:6px;padding:11px 16px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;}
+.g-nav button.g-p{background:var(--azul);border-color:var(--azul);color:#fff;}
+body.dark-mode .guia-box{background:#151c27;color:#e2e8f0;border:1px solid #27303d;}
+body.dark-mode .guia-box h2{color:#93c5fd;}
+body.dark-mode .guia-box .g-sub,body.dark-mode .g-opt span,body.dark-mode .g-field label{color:#94a3b8;}
+body.dark-mode .g-opt{border-color:#334155;}
+body.dark-mode .g-opt.on{border-color:#3b82f6;background:#111720;box-shadow:inset 3px 0 0 #3b82f6;}
+body.dark-mode .g-opt.on b{color:#93c5fd;}
+body.dark-mode .guia-dots i{background:#27303d;}
+body.dark-mode .guia-dots i.on{background:#3b82f6;}
+body.dark-mode .g-nav button.g-b{background:#111720;border-color:#334155;color:#e2e8f0;}
+body.dark-mode .g-nav button.g-p{background:#1e3a6e;border-color:#3b82f6;color:#fff;}
+#novedadesOverlay p{margin:0 0 10px;}
+@media(max-width:520px){.cal-cell .ch{letter-spacing:-.2px;}}
+@media(max-width:520px){.cal-cell .ch span{font-size:6.5px;letter-spacing:-.3px;}}
+
+/* Etiqueta "Saliente": tamaño propio para que quepa en la casilla */
+.cal-cell.turn-S .ck{font-size:10px;}
+body.pro .cal-cell.turn-S .ck{font-size:8.5px;letter-spacing:.02em;white-space:nowrap;}
+@media(max-width:520px){
+  .cal-cell.turn-S .ck{font-size:9px;}
+  body.pro .cal-cell.turn-S .ck{font-size:7px;letter-spacing:0;}
+}
+@media(min-width:768px){ body.pro .cal-cell.turn-S .ck{font-size:10px;} }
+@media(max-width:340px){ body.pro .cal-cell.turn-S .ck{font-size:6px;} }
+
+/* ===== Hoy / Deshacer / aviso de copia / toast ===== */
+.cal-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-2px 0 6px;}
+.cal-tools button{border:1px solid var(--azul);background:#fff;color:var(--azul);border-radius:8px;height:30px;padding:0 14px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;}
+.cal-tools button:disabled{opacity:.35;cursor:default;}
+.cal-tools button.sutil{border-color:#cbd5e1;color:#64748b;}
+body.pro .cal-tools button{border-radius:5px;font-weight:700;letter-spacing:.03em;}
+body.dark-mode .cal-tools button{background:#111720;color:#93c5fd;border-color:#3b5b8f;}
+body.dark-mode .cal-tools button.sutil{color:#94a3b8;border-color:#334155;}
+.cal-cell.today .dn{background:var(--azul);color:#fff!important;border-radius:10px;padding:0 6px;min-width:20px;text-align:center;}
+body.dark-mode .cal-cell.today .dn{background:#3b82f6;}
+#avisoCopia{display:none;background:#f8fafc;border:1px solid #e2e8f0;border-left:3px solid #d97706;border-radius:4px;padding:9px 11px;margin-bottom:8px;font-size:12px;color:#475569;line-height:1.4;}
+#avisoCopia .ac-btns{display:flex;gap:8px;margin-top:8px;}
+#avisoCopia button{border:1px solid var(--azul);background:var(--azul);color:#fff;border-radius:6px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;}
+#avisoCopia button.ac-later{background:none;color:#64748b;border-color:#cbd5e1;}
+body.dark-mode #avisoCopia{background:#111720;border-color:#27303d;border-left-color:#d97706;color:#cbd5e1;}
+#undoToast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);width:max-content;white-space:nowrap;background:#1e293b;color:#fff;border-radius:8px;padding:10px 14px;font-size:13px;display:none;align-items:center;gap:14px;z-index:700;box-shadow:0 6px 24px rgba(0,0,0,.35);max-width:92vw;}
+#undoToast.on{display:flex;}
+#undoToast button{background:none;border:none;color:#93c5fd;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;padding:2px 4px;}
+#calendar{touch-action:pan-y;}
+
+/* Fila única: Hoy · Editar cuadrante · Deshacer */
+.cal-tools{margin:-2px 0 8px;}
+.cal-tools .edit-toggle{flex:1;min-width:0;width:auto;height:30px;margin:0;padding:0 6px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:clip;}
+body.pro .cal-tools .edit-toggle{letter-spacing:.04em;}
+@media(max-width:400px){
+  .cal-tools{gap:6px;}
+  .cal-tools button{padding:0 9px;font-size:11px;}
+  .cal-tools .edit-toggle{font-size:11px;letter-spacing:.02em;}
+  body.pro .cal-tools .edit-toggle{letter-spacing:.02em;}
+}
+
+/* ===== Pestañas en una sola línea (móvil) ===== */
+@media(max-width:520px){
+  nav{display:flex;grid-template-columns:none;gap:2px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;}
+  nav button{flex:1 0 auto;width:auto;min-width:0;white-space:nowrap;border-radius:7px 7px 0 0;padding:9px 6px;font-size:10.5px;line-height:1.1;letter-spacing:0;}
+  nav button.active{box-shadow:none;}
+  body.pro nav button.nav-cap{text-transform:lowercase;}
+  body.pro nav button.nav-cap::first-letter{text-transform:uppercase;}
+  nav.nav-scroll{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);}
+  nav.nav-scroll.nav-end{-webkit-mask-image:none;mask-image:none;}
+}
+@media(max-width:380px){ nav button{padding:9px 4px;font-size:10px;} }
+@media(max-width:340px){ nav button{padding:9px 3px;font-size:9.5px;} }
+@media(max-width:360px){ body.pro .cal-cell .ck{font-size:8px;letter-spacing:0;} }
+@media(max-width:400px){ body.pro .cal-cell .ck{font-size:8.5px;letter-spacing:.02em;} }
+@media(max-width:340px){ body.pro .cal-cell .ck{font-size:7px;} }
+@media(max-width:380px){ body.pro .cal-cell .ck{font-size:8px;letter-spacing:.01em;} }
+@media(max-width:340px){ body.pro .cal-cell .ck{font-size:7px;letter-spacing:0;} }
+
+/* Fila Hoy · Editar · Deshacer: botón central siempre en el centro de la pantalla */
+.cal-tools{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;}
+.cal-tools #btnHoy{grid-column:1;justify-self:start;}
+.cal-tools #editToggleBtn{grid-column:2;flex:none;width:auto;min-width:152px;padding:0 14px;}
+.cal-tools #btnDeshacer{grid-column:3;justify-self:end;}
+@media(max-width:400px){
+  .cal-tools{gap:6px;}
+  .cal-tools #editToggleBtn{min-width:140px;padding:0 10px;}
+}
+
+a.license-link{text-decoration:underline;}
+body.dark-mode .app-footer strong{color:#b6c2d2;}
+body.dark-mode .license-link{color:#93c5fd;}
 </style>
 <meta name="theme-color" content="#1e3a6e">
 <script>
@@ -380,9 +618,9 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 <header>
   <div class="h-top">
-    <img class="no-invert" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23f5f5f5'/%3E%3Crect x='24' y='42' width='132' height='96' rx='14' fill='%23c60b1e'/%3E%3Crect x='24' y='66' width='132' height='48' fill='%23ffc400'/%3E%3Cpath d='M90 43 L123 55 L118 112 Q90 136 62 112 L57 55 Z' fill='%23ffffff' stroke='%23c60b1e' stroke-width='5'/%3E%3Cpath d='M68 62 H112 V88 H68 Z' fill='%23ffc400'/%3E%3Cpath d='M72 94 H108 V111 Q90 126 72 111 Z' fill='%23c60b1e'/%3E%3C/svg%3E" style="height:48px;width:auto;object-fit:contain;filter:drop-shadow(0 1px 3px rgba(0,0,0,0.4))" alt="">
+    <img class="no-invert" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='22 40 136 100'%3E%3Crect x='24' y='42' width='132' height='96' rx='14' fill='%23c60b1e'/%3E%3Crect x='24' y='66' width='132' height='48' fill='%23ffc400'/%3E%3Cpath d='M90 43 L123 55 L118 112 Q90 136 62 112 L57 55 Z' fill='%23ffffff' stroke='%23c60b1e' stroke-width='5'/%3E%3Cpath d='M68 62 H112 V88 H68 Z' fill='%23ffc400'/%3E%3Cpath d='M72 94 H108 V111 Q90 126 72 111 Z' fill='%23c60b1e'/%3E%3C/svg%3E" style="height:40px;width:auto;object-fit:contain;filter:drop-shadow(0 1px 3px rgba(0,0,0,0.4))" alt="">
     <div style="flex:1">
-      <div class="h-title">CUADRANTE <span style="font-size:11px;font-weight:400;opacity:0.6">v2.3</span></div>
+      <div class="h-title">CUADRANTE <span style="font-size:11px;font-weight:400;opacity:0.6">v2.4</span></div>
       <div class="h-sub" id="hName">Configuración local</div>
     </div>
     <div id="syncBadge" style="display:none;font-size:10px;font-weight:700;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,0.15);color:#fff;white-space:nowrap"></div>
@@ -407,7 +645,8 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <button class="arr" onclick="changeMonth(1)">›</button>
       <button class="msel-toggle-icon" id="mselToggleBtn" onclick="toggleMultiSelect()" title="Seleccionar varios días" aria-label="Seleccionar varios días">☑️ Varios</button>
     </div>
-    <button class="edit-toggle" id="editToggleBtn" onclick="toggleEditMode()">✏️ EDITAR CUADRANTE</button>
+    <div id="avisoCopia"></div>
+    <div class="cal-tools"><button type="button" id="btnHoy" onclick="irAHoy()">Hoy</button><button class="edit-toggle" id="editToggleBtn" onclick="toggleEditMode()">✏️ EDITAR CUADRANTE</button><button type="button" id="btnDeshacer" onclick="deshacer()" disabled>↶ Deshacer</button></div>
     <div class="turno-bar" id="turnoBar"></div>
     <div class="delete-actions" id="deleteActions" style="display:none">🗑️ <span id="deleteCount">0 días seleccionados</span><button class="delete-cancel" onclick="cancelDeleteMode()">Cancelar</button><button class="delete-confirm" onclick="confirmDeleteSelected()">Eliminar</button></div>
     <div class="sel-hint" id="selHint">Selecciona un día en el calendario para asignarle un turno</div>
@@ -555,7 +794,9 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <input type="text" id="cfgCompaneros" placeholder="Pérez, Gómez, Rodríguez, Martínez" oninput="saveCompaneros()">
     </div>
     <div class="divider"></div>
-    <details class="ajustes-acc"><summary>⏱️ Régimen de jornada y cadencia de turno fijo</summary>
+        <button type="button" class="btn-import" style="margin:14px 0 0" onclick="abrirGuiaInicio(true)">Ver guía de inicio (3 pasos)</button>
+    <div class="ajustes-grupo"><b>Empieza por aquí</b><span>Con esto la app ya funciona: tu jornada, tus horarios y tus días libres.</span></div>
+    <details class="ajustes-acc"><summary><span class="acc-t">⏱️ Régimen de jornada y cadencia de turno fijo<small class="acc-sub">Cuántas horas trabajas y si rotas o tienes turno fijo.</small></span></summary>
     <div class="ig">
       <label class="il">Modalidad de servicio<br><span style="font-size:10px;color:#888">Determina la jornada de referencia, el CREX y el cómputo de DSJ</span></label>
       <select id="cfgRegimen" style="display:none" onchange="renderRegimenCards(); syncBloquesRegimen(true); renderAll(); actualizarVisibilidadNomina(); loadProdEstructural(); if(document.getElementById('vNomina').style.display!=='none') calcNomina();">
@@ -568,8 +809,31 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     </div>
     <div id="regimenInfo" style="background:#f0f9ff;border-radius:8px;padding:8px 10px;font-size:11px;color:#0369a1;margin-bottom:4px"></div>
 
-    <div class="divider"></div>
-    <details class="ajustes-acc" id="horariosDefectoDetails"><summary>🕐 Horarios por defecto de tus turnos</summary>
+    <div class="divider" id="dividerPreCadencia" style="margin:14px 0 10px"></div>
+    <div id="cadenciaBlock">
+    <div class="sec-title" style="font-size:14px">🔁 Cadencia de turno fijo</div>
+    <div class="info-box" style="margin-bottom:8px">Define tu patrón rotativo (ej. <strong>M-M-M-T-T-N-S-L-L-L-L</strong>) y la fecha en la que empieza. El botón rellenará el cuadrante repitiendo el patrón desde esa fecha, usando el horario de cada turno (Mañana/Tarde/Noche) que hayas puesto arriba, en "Horarios por defecto de tus turnos". <strong>Solo rellena días vacíos</strong>: si un día ya tiene un turno asignado (vacaciones, AP, baja, Saliente manual...) no lo toca. En esta modalidad <strong>no se generan DAS ni DF</strong>, sea cual sea el turno trabajado. El <strong>Saliente (S)</strong> mantiene la cadencia, pero se computa a <strong>0 h</strong>.</div>
+    <div class="ig"><label class="il">Patrón (códigos separados por guion)</label><input type="text" id="cfgCadenciaPatron" placeholder="M-M-M-T-T-N-S-L-L-L-L" oninput="saveCfg()" style="text-transform:uppercase"></div>
+    <div class="ig2">
+      <div class="ig"><label class="il">Fecha de inicio del patrón</label><input type="date" id="cfgCadenciaInicio" oninput="saveCfg()"></div>
+      <div class="ig"><label class="il">Aplicar hasta</label><input type="date" id="cfgCadenciaHasta" oninput="saveCfg()"></div>
+    </div>
+    <button class="btn-ok" style="width:100%;margin-top:4px" onclick="aplicarCadencia()">🔁 Generar cuadrante con esta cadencia</button>
+    </div>
+    <div class="divider" id="dividerMidCadencia" style="margin:14px 0 10px"></div>
+    <div id="cadenciaBlock2">
+
+    <div class="sec-title" style="font-size:13px;margin-bottom:6px">🏖️ Vacaciones en turno fijo</div>
+    <div class="info-box" style="margin-bottom:8px">Los días de crédito son los mismos que tienes calculados en Ajustes (por <strong>antigüedad</strong> si pusiste tu fecha de incorporación, o el valor manual si no). Aquí no hay que volver a introducirlos.</div>
+    <div class="ig">
+      <label class="il">Horas de referencia por servicio<br><span style="font-size:10px;color:#888">Solo para orientarte de a cuántos días de servicio equivalen tus vacaciones (no afecta a la generación del cuadrante, que usa los horarios reales de arriba).</span></label>
+      <input type="number" id="cfgHorasTurno" step="0.5" min="4" max="12" placeholder="8 o 8.5" oninput="saveCfg(); calcVacTurnoFijo()">
+    </div>
+    <div class="info-box" style="margin-top:4px">✅ <strong>Saliente (S) y Libres (L):</strong> pueden quedar incluidos dentro del periodo vacacional, pero no consumen crédito. En turno fijo la solicitud debe empezar y terminar en días con servicio planificado, y el crédito se consume por las horas de esos servicios.</div>
+    <div id="vacTurnoFijoResult" style="display:none;background:#eafaf1;border-left:4px solid var(--verde);border-radius:0 8px 8px 0;padding:10px 12px;font-size:12px;color:#1a3a2a;margin-top:4px"></div>
+    </div>
+    </details>
+    <details class="ajustes-acc" id="horariosDefectoDetails"><summary><span class="acc-t">🕐 Horarios por defecto de tus turnos<small class="acc-sub">A qué hora empieza y acaba cada turno.</small></span></summary>
     <div id="horariosDefectoBlock">
     <div class="divider"></div>
 
@@ -635,32 +899,33 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     </div>
     </div><!-- /horariosDefectoBlock -->
     </details>
-    <div class="divider" id="dividerPreCadencia" style="margin:14px 0 10px"></div>
-    <div id="cadenciaBlock">
-    <div class="sec-title" style="font-size:14px">🔁 Cadencia de turno fijo</div>
-    <div class="info-box" style="margin-bottom:8px">Define tu patrón rotativo (ej. <strong>M-M-M-T-T-N-S-L-L-L-L</strong>) y la fecha en la que empieza. El botón rellenará el cuadrante repitiendo el patrón desde esa fecha, usando el horario de cada turno (Mañana/Tarde/Noche) que hayas puesto arriba, en "Horarios por defecto de tus turnos". <strong>Solo rellena días vacíos</strong>: si un día ya tiene un turno asignado (vacaciones, AP, baja, Saliente manual...) no lo toca. En esta modalidad <strong>no se generan DAS ni DF</strong>, sea cual sea el turno trabajado. El <strong>Saliente (S)</strong> mantiene la cadencia, pero se computa a <strong>0 h</strong>.</div>
-    <div class="ig"><label class="il">Patrón (códigos separados por guion)</label><input type="text" id="cfgCadenciaPatron" placeholder="M-M-M-T-T-N-S-L-L-L-L" oninput="saveCfg()" style="text-transform:uppercase"></div>
+    <details class="ajustes-acc"><summary><span class="acc-t">📅 Días libres, permisos y saldo actual<small class="acc-sub">Vacaciones, asuntos propios y permisos que te quedan.</small></span></summary>
+    <div class="info-box" style="margin-bottom:10px">El periodo de disfrute va del <strong>1 de febrero al 31 de enero</strong> del año siguiente. En régimen general no consumen crédito los fines de semana y festivos; en turno fijo/cadencia las vacaciones se llevan por horas.<br><br>
+    <span id="vacApAutoNote"></span></div>
     <div class="ig2">
-      <div class="ig"><label class="il">Fecha de inicio del patrón</label><input type="date" id="cfgCadenciaInicio" oninput="saveCfg()"></div>
-      <div class="ig"><label class="il">Aplicar hasta</label><input type="date" id="cfgCadenciaHasta" oninput="saveCfg()"></div>
+      <div class="ig"><label class="il" style="min-height:28px">🏖️ Vacaciones — base manual (sin fecha ingreso)</label><input type="number" id="cfgVacTotales" value="22" min="0" max="60" oninput="saveCfg()"></div>
+      <div class="ig"><label class="il" style="min-height:28px">📋 AP — base manual (sin fecha ingreso)</label><input type="number" id="cfgApTotales" value="6" min="0" max="20" oninput="saveCfg()"></div>
     </div>
-    <button class="btn-ok" style="width:100%;margin-top:4px" onclick="aplicarCadencia()">🔁 Generar cuadrante con esta cadencia</button>
+    <div class="ig2">
+      <div class="ig"><label class="il" style="min-height:28px">➕ Vacaciones extra (bajas, etc.)</label><input type="number" id="cfgVacExtra" value="0" min="-10" max="30" oninput="saveCfg()"></div>
+      <div class="ig"><label class="il" style="min-height:28px">➕ AP extra (bajas, etc.)</label><input type="number" id="cfgApExtra" value="0" min="-10" max="30" oninput="saveCfg()"></div>
     </div>
-    <div class="divider" id="dividerMidCadencia" style="margin:14px 0 10px"></div>
-    <div id="cadenciaBlock2">
-
-    <div class="sec-title" style="font-size:13px;margin-bottom:6px">🏖️ Vacaciones en turno fijo</div>
-    <div class="info-box" style="margin-bottom:8px">Los días de crédito son los mismos que tienes calculados en Ajustes (por <strong>antigüedad</strong> si pusiste tu fecha de incorporación, o el valor manual si no). Aquí no hay que volver a introducirlos.</div>
-    <div class="ig">
-      <label class="il">Horas de referencia por servicio<br><span style="font-size:10px;color:#888">Solo para orientarte de a cuántos días de servicio equivalen tus vacaciones (no afecta a la generación del cuadrante, que usa los horarios reales de arriba).</span></label>
-      <input type="number" id="cfgHorasTurno" step="0.5" min="4" max="12" placeholder="8 o 8.5" oninput="saveCfg(); calcVacTurnoFijo()">
+    <div class="ig"><label class="il" style="min-height:28px">📋 Horas que computan los "Otro AP" (mudanza, examen, deber inexcusable... — no descuentan crédito)</label><input type="number" id="cfgHorasApEspecial" value="7.5" min="0" max="24" step="0.5" oninput="saveCfg()"></div>
+    <div class="ig2">
+      <div class="ig"><label class="il">✝️ Permiso S.S. (días/año)</label><input type="number" id="cfgPssTotales" value="3" min="0" max="10" oninput="saveCfg()"></div>
+      <div class="ig"><label class="il">🎄 Permiso Nav. (días/año)</label><input type="number" id="cfgPnavTotales" value="3" min="0" max="10" oninput="saveCfg()"></div>
     </div>
-    <div class="info-box" style="margin-top:4px">✅ <strong>Saliente (S) y Libres (L):</strong> pueden quedar incluidos dentro del periodo vacacional, pero no consumen crédito. En turno fijo la solicitud debe empezar y terminar en días con servicio planificado, y el crédito se consume por las horas de esos servicios.</div>
-    <div id="vacTurnoFijoResult" style="display:none;background:#eafaf1;border-left:4px solid var(--verde);border-radius:0 8px 8px 0;padding:10px 12px;font-size:12px;color:#1a3a2a;margin-top:4px"></div>
-    </div>
+    <div class="ig"><label class="il" style="min-height:28px">📄 DAS — ajuste manual (ej. cambio de destino)</label><input type="number" id="cfgDasExtra" value="0" min="-50" max="50" oninput="saveCfg()"></div>
+    <div class="info-box" style="margin-top:4px;font-size:10px">Los DAS no caducan por año, se acumulan siempre. Usa este ajuste solo si cambias de destino y debes corregir manualmente el saldo acumulado.</div>
     </details>
-    <div class="divider"></div>
-    <details class="ajustes-acc"><summary>💶 Conceptos fijos de nómina y pagas extra</summary>
+    <details class="ajustes-acc"><summary><span class="acc-t">📅 Gestión de Festivos por Año<small class="acc-sub">Añade o quita festivos locales y autonómicos.</small></span></summary>
+    <div class="info-box" style="margin-bottom:10px">Aquí puedes ver, añadir o eliminar festivos para cualquier año. Los festivos afectan al contador de DF y al marcado del calendario. Para años nuevos, añade los festivos cuando se publique el calendario oficial.</div>
+    <div id="festPanel" style="margin-bottom:6px"></div>
+
+
+    </details>
+    <div class="ajustes-grupo"><b>Tu nómina</b><span>Opcional: solo si quieres calcular la nómina estimada.</span></div>
+    <details class="ajustes-acc"><summary><span class="acc-t">💶 Conceptos fijos de nómina y pagas extra<small class="acc-sub">Importes fijos de tu nómina y las pagas extra.</small></span></summary>
     <div style="border:2px solid #7c3aed;border-radius:12px;padding:10px;margin-bottom:12px">
       <div style="font-size:14px;font-weight:800;margin-bottom:4px">📈 ¿Te han subido el sueldo?</div>
       <div style="font-size:12px;margin-bottom:8px"><strong>No cambies los importes de abajo a mano</strong>: afectaría a nóminas anteriores. Indica el % y el mes de la primera nómina con la subida: se aplica a <strong>todos los conceptos y pagas extra</strong> solo desde ese mes.</div>
@@ -706,8 +971,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     <div class="ig"><label class="il">Compl. Esp. General Adicional Extra (€)</label><input type="number" id="cfgExtraEspG" value="562.338" step="0.001" oninput="saveCfg()"></div>
 
     </details>
-    <div class="divider"></div>
-    <details class="ajustes-acc" id="detHistSubidas"><summary>📅 Histórico de subidas (tramos por fecha)</summary>
+    <details class="ajustes-acc" id="detHistSubidas"><summary><span class="acc-t">📅 Histórico de subidas (tramos por fecha)<small class="acc-sub">Si te han subido el sueldo, indica desde qué fecha.</small></span></summary>
     <div class="info-box" style="margin-bottom:10px"><strong>Si la subida es un % para todo, usa la tarjeta 📈 de «Conceptos fijos».</strong> Para cambios sueltos: cuando te suban algún concepto (sueldo, destino, específicos, <strong>residencia</strong>, vestuario, trienio, ERG3, O3 o pagas extra), <strong>no edites directamente</strong> los campos de arriba sin más. Hazlo así: 1) cambia arriba, en "Conceptos fijos", los importes a los nuevos valores; 2) elige aquí el mes desde el que aplica; 3) guarda. Las nóminas anteriores a ese mes conservan los importes antiguos automáticamente.</div>
     <div class="ig2">
       <div class="ig"><label class="il">Aplicar desde (mes)</label><input type="month" id="tablaTramoDesde"></div>
@@ -715,20 +979,20 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     <button class="btn-ok" type="button" style="width:100%;margin-bottom:8px;background:#7c3aed" onclick="guardarTramoTabla()">📌 Guardar tabla desde este mes</button>
     <div id="tablaHistorialList" style="margin-bottom:4px"></div>
     </details>
-    <div class="divider"></div>
-    <details class="ajustes-acc"><summary>🎨 Apariencia</summary>
+    <div class="ajustes-grupo"><b>Personalizar</b><span>A tu gusto: aspecto de la app y preferencias.</span></div>
+    <details class="ajustes-acc"><summary><span class="acc-t">🎨 Apariencia<small class="acc-sub">Modo claro u oscuro, estilo y colores de los turnos.</small></span></summary>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
       <button type="button" id="cfgThemeLight" class="theme-btn" onclick="setTheme('light')" style="border:2px solid #ddd;border-radius:9px;padding:10px 4px;background:#fff;cursor:pointer;font-size:12px;font-weight:700">☀️<br>Claro</button>
       <button type="button" id="cfgThemeDark" class="theme-btn" onclick="setTheme('dark')" style="border:2px solid #ddd;border-radius:9px;padding:10px 4px;background:#fff;cursor:pointer;font-size:12px;font-weight:700">🌙<br>Oscuro</button>
       <button type="button" id="cfgThemeAuto" class="theme-btn" onclick="setTheme('auto')" style="border:2px solid #ddd;border-radius:9px;padding:10px 4px;background:#fff;cursor:pointer;font-size:12px;font-weight:700">⚙️<br>Auto</button>
     </div>
+    <label style="display:flex;align-items:center;gap:10px;margin-top:14px;font-size:13px;font-weight:700;cursor:pointer"><input type="checkbox" id="chkEstiloPro" style="width:22px;height:22px" onchange="setEstiloPro(this.checked)"> Estilo profesional del calendario</label>
     <div class="sec-title" style="font-size:13px;margin-top:14px">🎨 Colores de los turnos</div>
     <div class="leg" id="legendBox"></div>
     <div style="font-size:10px;color:#777;margin:-6px 0 6px">Toca un turno para cambiar su <strong>relleno</strong> y su <strong>borde y texto</strong>.</div>
     <button type="button" class="btn-export" onclick="resetTurnColorsAll()" style="margin-bottom:12px">↺ Restaurar colores originales</button>
     </details>
-    <div class="divider"></div>
-    <details class="ajustes-acc"><summary>🌟 Navidad / Fin de Año (especial significación)</summary>
+    <details class="ajustes-acc"><summary><span class="acc-t">🌟 Navidad / Fin de Año (especial significación)<small class="acc-sub">Cómo se tratan los días de Navidad y Fin de Año.</small></span></summary>
     <div class="info-box" style="margin-bottom:10px">Cada hora dentro de estos periodos suma <strong>puntos ICRES</strong> (sustituye a los de festivo/nocturno de esas horas). Se repiten <strong>todos los años</strong>. Si un año cambian las fechas, añade un periodo con ese año concreto (los de "Todos" se ignoran ese año y los demás años no se tocan). Con "Plus noche", la noche que empieza el día de inicio cobra el importe automáticamente (N/D con ≥6 h entre 22:00 y 06:00).</div>
     <div id="espSigRows"></div>
     <button type="button" class="btn-import" style="margin-bottom:10px" onclick="espSigAdd()">+ Añadir periodo</button>
@@ -737,28 +1001,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <div class="ig"><label class="il">€ por servicio ESS / DAS-DF rem. (ACEX3)</label><input type="number" id="cfgImporteEss" value="96" min="0" max="500" step="1" oninput="saveCfg()"></div>
     </div>
     </details>
-    <div class="divider"></div>
-    <details class="ajustes-acc"><summary>📅 Días libres, permisos y saldo actual</summary>
-    <div class="info-box" style="margin-bottom:10px">El periodo de disfrute va del <strong>1 de febrero al 31 de enero</strong> del año siguiente. En régimen general no consumen crédito los fines de semana y festivos; en turno fijo/cadencia las vacaciones se llevan por horas.<br><br>
-    <span id="vacApAutoNote"></span></div>
-    <div class="ig2">
-      <div class="ig"><label class="il" style="min-height:28px">🏖️ Vacaciones — base manual (sin fecha ingreso)</label><input type="number" id="cfgVacTotales" value="22" min="0" max="60" oninput="saveCfg()"></div>
-      <div class="ig"><label class="il" style="min-height:28px">📋 AP — base manual (sin fecha ingreso)</label><input type="number" id="cfgApTotales" value="6" min="0" max="20" oninput="saveCfg()"></div>
-    </div>
-    <div class="ig2">
-      <div class="ig"><label class="il" style="min-height:28px">➕ Vacaciones extra (bajas, etc.)</label><input type="number" id="cfgVacExtra" value="0" min="-10" max="30" oninput="saveCfg()"></div>
-      <div class="ig"><label class="il" style="min-height:28px">➕ AP extra (bajas, etc.)</label><input type="number" id="cfgApExtra" value="0" min="-10" max="30" oninput="saveCfg()"></div>
-    </div>
-    <div class="ig"><label class="il" style="min-height:28px">📋 Horas que computan los "Otro AP" (mudanza, examen, deber inexcusable... — no descuentan crédito)</label><input type="number" id="cfgHorasApEspecial" value="7.5" min="0" max="24" step="0.5" oninput="saveCfg()"></div>
-    <div class="ig2">
-      <div class="ig"><label class="il">✝️ Permiso S.S. (días/año)</label><input type="number" id="cfgPssTotales" value="3" min="0" max="10" oninput="saveCfg()"></div>
-      <div class="ig"><label class="il">🎄 Permiso Nav. (días/año)</label><input type="number" id="cfgPnavTotales" value="3" min="0" max="10" oninput="saveCfg()"></div>
-    </div>
-    <div class="ig"><label class="il" style="min-height:28px">📄 DAS — ajuste manual (ej. cambio de destino)</label><input type="number" id="cfgDasExtra" value="0" min="-50" max="50" oninput="saveCfg()"></div>
-    <div class="info-box" style="margin-top:4px;font-size:10px">Los DAS no caducan por año, se acumulan siempre. Usa este ajuste solo si cambias de destino y debes corregir manualmente el saldo acumulado.</div>
-    </details>
-    <div class="divider"></div>
-    <details class="ajustes-acc"><summary>🧭 Turnos de preferencia — vacaciones y fechas señaladas</summary>
+    <details class="ajustes-acc"><summary><span class="acc-t">🧭 Turnos de preferencia — vacaciones y fechas señaladas<small class="acc-sub">Qué turnos prefieres en vacaciones y fechas señaladas.</small></span></summary>
     <div class="info-box">La app detecta automáticamente el turno disfrutado según las vacaciones/permisos grabados. Los turnos de verano vienen por defecto según la OG; Semana Santa y Navidad pueden variar cada año, por eso quedan editables.</div>
     <div class="ig"><label class="il">Año de referencia</label><input type="number" id="cfgPrefYear" min="2020" max="2099" oninput="loadPreferenciasEditor()"></div>
     <div id="preferenciasPeriodosEditor"></div>
@@ -766,16 +1009,8 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     <div id="contadorDF" style="margin-bottom:8px"></div>
 
     </details>
-
-    <div class="divider"></div>
-    <details class="ajustes-acc"><summary>📅 Gestión de Festivos por Año</summary>
-    <div class="info-box" style="margin-bottom:10px">Aquí puedes ver, añadir o eliminar festivos para cualquier año. Los festivos afectan al contador de DF y al marcado del calendario. Para años nuevos, añade los festivos cuando se publique el calendario oficial.</div>
-    <div id="festPanel" style="margin-bottom:6px"></div>
-
-
-    </details>
-    <div class="divider"></div>
-    <details class="ajustes-acc"><summary>📱 Sincronizar con mis otros dispositivos (PIN)</summary>
+    <div class="ajustes-grupo"><b>Tus datos</b><span>Copias de seguridad y uso en varios dispositivos.</span></div>
+    <details class="ajustes-acc"><summary><span class="acc-t">📱 Sincronizar con mis otros dispositivos (PIN)<small class="acc-sub">Usa tus datos en el móvil y la tablet con un PIN.</small></span></summary>
     <div class="info-box" style="margin-bottom:10px">Es totalmente <strong>opcional</strong>. Si no lo activas, tus datos se quedan solo en este dispositivo. Tus datos van siempre <strong>cifrados</strong> antes de subirse — sin tu contraseña, nadie puede leerlos.</div>
     <label style="display:flex;align-items:center;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:9px 10px;margin-bottom:10px;cursor:pointer">
       <input type="checkbox" id="cfgPinEnabled" onchange="togglePinSync()" style="width:18px;height:18px;accent-color:var(--verde)">
@@ -813,8 +1048,34 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     </div>
     <div id="pinStatus" style="display:none;margin-top:4px;padding:9px 12px;border-radius:9px;font-size:12px;font-weight:700;text-align:center"></div>
     </details>
+    <details class="ajustes-acc"><summary><span class="acc-t">📦 Copia de seguridad local (JSON) y borrado<small class="acc-sub">Guarda o recupera una copia de tus datos.</small></span></summary>
+    <div class="rule-card" style="margin-bottom:8px">
+      <div class="rule-row" style="flex-direction:column;align-items:flex-start;gap:4px">
+        <span style="font-size:11px;color:#555">Exporta todos tus turnos y configuración a un fichero <strong>.json</strong> que puedes guardar o compartir con otro dispositivo.</span>
+        <div style="background:#fef3c7;border-radius:8px;padding:8px 10px;margin-top:6px;font-size:11px;color:#92400e">
+          <strong>📱 Cambio de dispositivo:</strong> exporta el JSON en el móvil actual → compártelo al nuevo por AirDrop, WhatsApp o iCloud Drive → abre la app en el nuevo móvil → Ajustes → Importar datos JSON.
+        </div>
+      </div>
+    </div>
+    <button class="btn-export" onclick="exportarDatos()">📤 Exportar datos (descargar JSON)</button>
+    <div style="margin-top:10px">
+      <label class="il" style="font-size:11px;color:#555;display:block;margin-bottom:6px">Importar datos desde un fichero JSON exportado previamente:</label>
+      <label class="btn-import" for="importFile">📥 Importar datos (cargar JSON)</label>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importarDatos(event)">
+    </div>
+    <div id="importMsg" style="display:none;margin-top:8px;padding:9px 12px;border-radius:9px;font-size:12px;font-weight:700;text-align:center"></div>
+
+    <div style="margin-top:10px">
+      <button class="btn-export" id="btnExportHTML" style="background:#1e3a6e;color:#fff;border:none;border-radius:10px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:8px">
+        💾 Guardar copia completa (HTML con datos)
+      </button>
+      <div style="font-size:10px;color:#888;margin-top:5px;text-align:center">Genera un fichero HTML con todos tus datos ya incluidos. Ábrelo en cualquier dispositivo sin necesidad de cuenta.</div>
+    </div>
+
     <div class="divider"></div>
-    <details class="ajustes-acc"><summary>☁️ Sincronización GitHub Gist cifrada (avanzado)</summary>
+    <button class="danger-btn" onclick="borrarAnio()">🗑️ Borrar datos del año actual</button>
+    </details>
+    <details class="ajustes-acc"><summary><span class="acc-t">☁️ Sincronización GitHub Gist cifrada (avanzado)<small class="acc-sub">Avanzado: copia cifrada en la nube. Si dudas, no lo toques.</small></span></summary>
     <div class="rule-card" style="margin-bottom:8px">
       <div class="rule-row" style="flex-direction:column;align-items:flex-start;gap:6px;border:none">
         <span style="font-size:11px;color:#555">Antes de subirlos, la app cifra tus turnos y ajustes en el propio dispositivo mediante <strong>AES-256-GCM</strong>. En el Gist solo se guarda contenido cifrado.</span>
@@ -850,37 +1111,10 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     <p style="font-size:10px;color:#aaa;margin-top:6px;text-align:center">El Gist secreto no aparece en búsquedas, pero el cifrado es lo que impide leer los datos sin tu contraseña.</p>
 
     </details>
-    <div class="divider"></div>
-    <details class="ajustes-acc"><summary>📦 Copia de seguridad local (JSON) y borrado</summary>
-    <div class="rule-card" style="margin-bottom:8px">
-      <div class="rule-row" style="flex-direction:column;align-items:flex-start;gap:4px">
-        <span style="font-size:11px;color:#555">Exporta todos tus turnos y configuración a un fichero <strong>.json</strong> que puedes guardar o compartir con otro dispositivo.</span>
-        <div style="background:#fef3c7;border-radius:8px;padding:8px 10px;margin-top:6px;font-size:11px;color:#92400e">
-          <strong>📱 Cambio de dispositivo:</strong> exporta el JSON en el móvil actual → compártelo al nuevo por AirDrop, WhatsApp o iCloud Drive → abre la app en el nuevo móvil → Ajustes → Importar datos JSON.
-        </div>
-      </div>
-    </div>
-    <button class="btn-export" onclick="exportarDatos()">📤 Exportar datos (descargar JSON)</button>
-    <div style="margin-top:10px">
-      <label class="il" style="font-size:11px;color:#555;display:block;margin-bottom:6px">Importar datos desde un fichero JSON exportado previamente:</label>
-      <label class="btn-import" for="importFile">📥 Importar datos (cargar JSON)</label>
-      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importarDatos(event)">
-    </div>
-    <div id="importMsg" style="display:none;margin-top:8px;padding:9px 12px;border-radius:9px;font-size:12px;font-weight:700;text-align:center"></div>
-
-    <div style="margin-top:10px">
-      <button class="btn-export" id="btnExportHTML" style="background:#1e3a6e;color:#fff;border:none;border-radius:10px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:8px">
-        💾 Guardar copia completa (HTML con datos)
-      </button>
-      <div style="font-size:10px;color:#888;margin-top:5px;text-align:center">Genera un fichero HTML con todos tus datos ya incluidos. Ábrelo en cualquier dispositivo sin necesidad de cuenta.</div>
-    </div>
-
-    <div class="divider"></div>
-    <button class="danger-btn" onclick="borrarAnio()">🗑️ Borrar datos del año actual</button>
-    </details>
   </div>
   <div id="vAyuda" style="display:none">
     <div class="sec-title">❓ Ayuda y Guía de uso</div>
+    <button type="button" class="btn-import" style="margin-bottom:12px" onclick="abrirGuiaInicio(true)">Ver guía de inicio (3 pasos)</button>
 
     <div class="info-box" style="margin-bottom:12px">
       Esta app te permite gestionar tu cuadrante de servicio, calcular el INCENTIVOS, estimar la nómina y controlar tus descansos. Todos los datos se guardan en tu dispositivo.
@@ -1002,8 +1236,9 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.3</strong> · Todos los derechos reservados ·
-  <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button>
+  <strong>© 2026 elivie · CUADRANTE v2.4</strong> · Todos los derechos reservados ·
+  <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button> ·
+  <a class="license-link" href="mailto:elivie@outlook.es">Contacto: elivie@outlook.es</a>
 </footer>
 
 <div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
@@ -1102,14 +1337,19 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     <div class="modal-btns"><button type="button" class="btn-cancel" onclick="cerrarVarOverlay()">Cancelar</button></div>
   </div>
 </div>
+<div id="guiaOverlay"><div class="guia-box" id="guiaBox"></div></div>
+<div id="undoToast"><span id="undoMsg"></span><button type="button" id="undoToastBtn" onclick="deshacer()">Deshacer</button></div>
 <div class="modal-overlay" id="novedadesOverlay">
   <div class="modal" style="border-radius:20px;max-width:500px;padding:20px 16px 24px;max-height:85vh;overflow-y:auto">
-    <h3>🆕 Novedades · Versión 2.3</h3>
+    <h3>🆕 Novedades · Versión 2.4</h3>
     <div style="font-size:14px;line-height:1.5">
-      <p><strong>1.</strong> Cuando cae un festivo durante las vacaciones ya no genera DF (había un error). Los festivos son editables correctamente: error subsanado.</p>
-      <p><strong>2.</strong> Añadido en Ajustes un porcentaje de subida salarial, para no tener que editar casilla por casilla de cara a la subida de 2027 y posteriores (si Dios quiere).</p>
-      <p><strong>3.</strong> El Plus de Navidad y Año Nuevo ahora se genera automáticamente: ya no hace falta meterlo en el cuadrante con el botón «Esp. Sing.». Se generan tanto la cuantía por hacer la noche (editable en Ajustes) como los puntos ICRES del periodo de esas fechas (periodo editable por si lo cambian en el futuro).</p>
-      <p><strong>4.</strong> Nuevas <strong>variantes de horario</strong> para Mañana, Tarde y Noche (distintos horarios dentro del mismo turno). Se configuran en Ajustes con nombre, etiqueta corta y horas. Al asignar un turno que tenga varias variantes, te pregunta cuál, y en la casilla del día se ve la etiqueta y la hora de inicio.</p>
+      <p><strong>1.</strong> <strong>Nuevo aspecto profesional.</strong> Calendario, botones, Resumen, Nómina y Ajustes se ven más limpios y sobrios, sin tantos iconos, y también en modo oscuro. Viene activado por defecto; si prefieres el aspecto anterior, desactívalo en Ajustes → Apariencia.</p>
+      <p><strong>2.</strong> <strong>Colores personalizados por turno.</strong> En Ajustes → Apariencia puedes elegir el relleno y el color de borde y texto de cada turno, y restaurarlos cuando quieras. También hay un color más visible para las variantes de horario.</p>
+      <p><strong>3.</strong> <strong>Ajustes más fácil.</strong> Ahora está ordenado en cuatro grupos (Empieza por aquí, Tu nómina, Personalizar y Tus datos), y cada apartado explica en una línea para qué sirve.</p>
+      <p><strong>4.</strong> <strong>Guía de inicio de 3 pasos</strong> para quien usa la app por primera vez (régimen, horarios y datos). Puedes repetirla cuando quieras desde Ajustes o Ayuda.</p>
+      <p><strong>5.</strong> <strong>Aprovecha la pantalla del iPad y del Mac:</strong> el cuadrante ya no sale pequeño y centrado, sino a todo el ancho disponible. En el iPhone se ve igual que antes.</p>
+      <p><strong>6.</strong> <strong>Más comodidad:</strong> botón «Hoy» y día actual marcado en el calendario; botón «Deshacer» para volver atrás el último cambio (también tras Limpiar mes, vacaciones por periodo o generar la cadencia); desliza el dedo a izquierda o derecha para cambiar de mes; y un aviso cuando llevas tiempo sin hacer copia de seguridad.</p>
+      <p><strong>7.</strong> Mejoras menores: el horario completo (inicio–fin) se ve ahora en cada casilla, el logo de la cabecera va sin fondo blanco y las barras de «Disponibles» se leen bien en modo oscuro.</p>
     </div>
     <div class="modal-btns"><button type="button" class="btn-ok" onclick="cerrarNovedades()">Aceptar</button></div>
   </div>
@@ -1404,6 +1644,62 @@ function resetTurnColorsAll(){
   aplicarColoresTurnos(); persistTurnColors(); buildLegend(); renderAll();
 }
 
+var _RE_EMO=/^[\s\u200d\ufe0f]*(?:(?![\u00a9\u00ae\u2122])\p{Extended_Pictographic}[\ufe0f\u200d]*)+\s*/u;
+var _EMO_G=/(?:(?![\u00a9\u00ae\u2122])\p{Extended_Pictographic}[\ufe0f\u200d]*)+\s*/gu;
+var _EMO_LEAD=/^\s*(?![\u00a9\u00ae\u2122])\p{Extended_Pictographic}/u;
+var _emoOrig=new Map();
+var _EMO_SKIP=/^(SCRIPT|STYLE|TEXTAREA|TITLE|NOSCRIPT)$/;
+var _EMO_SKIPCLS=/(^|\s)(cal-cell|tb|leg-dot|ci|ti|ic-i|ci2)(\s|$)/;
+var _EMO_HOST='button,a,summary,label,[onclick],.chip,.info-card';
+function _emoOnly(t){ return t.replace(_EMO_G,'').trim()===''; }
+function proEmojisTexto(){
+  var on=document.body.classList.contains('pro');
+  if(!on){ _emoOrig.forEach(function(o,n){ n.nodeValue=o; }); _emoOrig.clear(); return; }
+  if(_emoOrig.size>4000) _emoOrig.forEach(function(o,n){ if(!n.isConnected) _emoOrig.delete(n); });
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+    if(n.nodeType===1){
+      if(_EMO_SKIP.test(n.tagName) || _EMO_SKIPCLS.test(n.className||'')) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_SKIP;
+    }
+    return NodeFilter.FILTER_ACCEPT;
+  }}), n;
+  while((n=w.nextNode())){
+    var t=n.nodeValue;
+    if(t.length<1 || t.indexOf('\u26a0')>=0 || t.indexOf('\ud83d\udea8')>=0) continue; // avisos: se conservan
+    var r=t.replace(_EMO_G,'');
+    if(r===t) continue;
+    if(r.trim()===''){ // solo emoji: se conserva si es un botón/icono sin más texto
+      var par=n.parentElement; if(!par) continue;
+      var host=par.closest(_EMO_HOST), ctx=host||par.parentElement||par;
+      if(_emoOnly(ctx.textContent)) continue;
+    }
+    _emoOrig.set(n,t);
+    n.nodeValue=_EMO_LEAD.test(t)?r.replace(/^\s+/,''):r;
+  }
+}
+function proEmojis(){
+  var on=document.body.classList.contains('pro');
+  proEmojisTexto();
+  document.querySelectorAll('nav button,#editToggleBtn,#mselToggleBtn,#btnLimpiarMes,#btnExportPdf,.bal-card h3,.nom-card h3,.sec-title,.ajustes-acc>summary>.acc-t').forEach(function(el){
+    var h=el.innerHTML, m=h.match(_RE_EMO);
+    if(on && m){ el.dataset.pre=m[0]; el.innerHTML=h.slice(m[0].length); }
+    else if(!on && !m && el.dataset.pre){ el.innerHTML=el.dataset.pre+h; delete el.dataset.pre; }
+  });
+}
+(function(){
+  var q=0;
+  function go(){ new MutationObserver(function(){ if(q) return; q=requestAnimationFrame(function(){ q=0; if(document.body.classList.contains('pro')) proEmojis(); }); }).observe(document.body,{childList:true,subtree:true}); }
+  if(document.body) go(); else document.addEventListener('DOMContentLoaded',go);
+})();
+function aplicarEstiloPro(){
+  var on=!(typeof cfg==='object' && cfg && cfg.estiloPro===false); // activado por defecto
+  document.body.classList.toggle('pro',on);
+  var c=document.getElementById('chkEstiloPro'); if(c) c.checked=on;
+  proEmojis();
+}
+function setEstiloPro(v){
+  cfg.estiloPro=!!v; aplicarEstiloPro(); persistTurnColors(); renderCalendar();
+}
 var TURNO_BAR_ORDER = ['M','T','N','D','ESS','AP','DA','DF','DSJ','CS','PSSNAV','V','L','B','PU'];
 var MODAL_TURNOS_ORDER = ['M','T','N','D','ESS','AP','DA','DF','DSJ','CS','PSS','PNV','PU','V','L','B','S'];
 
@@ -1698,6 +1994,7 @@ function load(){
 }
 
 function save(){
+  if(typeof _undoCapture==='function') _undoCapture();
   try{
     localStorage.setItem('cuadrante_shifts',JSON.stringify(shifts));
     localStorage.setItem('cuadrante_lastSave', Date.now().toString());
@@ -1859,10 +2156,10 @@ function renderRegimenCards(){
   var actual = (document.getElementById('cfgRegimen')||{}).value || cfg.regimen || 'general';
   cont.innerHTML = REGIMEN_DEFS.map(function(r){
     var on = (r.v === actual);
-    return '<div onclick="setRegimen(\''+r.v+'\')" style="cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:2px solid '+(on?'var(--verde)':'#e5e5e5')+';background:'+(on?'#eafaf1':'#fff')+';transition:all .15s">'
-      + '<div style="font-size:20px;line-height:1">'+r.icon+'</div>'
-      + '<div style="flex:1"><div style="font-weight:'+(on?'800':'600')+';color:'+(on?'var(--verde)':'var(--texto)')+';font-size:13px">'+r.t+'</div><div style="font-size:11px;color:#888">'+r.h+'</div></div>'
-      + '<div style="width:18px;height:18px;border-radius:50%;border:2px solid '+(on?'var(--verde)':'#ccc')+';display:flex;align-items:center;justify-content:center">'+(on?'<div style="width:9px;height:9px;border-radius:50%;background:var(--verde)"></div>':'')+'</div>'
+    return '<div class="reg-opt'+(on?' on':'')+'" onclick="setRegimen(\''+r.v+'\')" style="cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:2px solid '+(on?'var(--verde)':'#e5e5e5')+';background:'+(on?'#eafaf1':'#fff')+';transition:all .15s">'
+      + '<div class="reg-ic" style="font-size:20px;line-height:1">'+r.icon+'</div>'
+      + '<div style="flex:1"><div class="reg-t" style="font-weight:'+(on?'800':'600')+';color:'+(on?'var(--verde)':'var(--texto)')+';font-size:13px">'+r.t+'</div><div class="reg-h" style="font-size:11px;color:#888">'+r.h+'</div></div>'
+      + '<div class="reg-r" style="width:18px;height:18px;border-radius:50%;border:2px solid '+(on?'var(--verde)':'#ccc')+';display:flex;align-items:center;justify-content:center">'+(on?'<div style="width:9px;height:9px;border-radius:50%;background:var(--verde)"></div>':'')+'</div>'
       + '</div>';
   }).join('');
   syncBloquesRegimen();
@@ -2163,6 +2460,7 @@ function buildGistPayload(){
 function applyGistPayload(parsed, remoteTs){
   if(!parsed || typeof parsed !== 'object') throw new Error('La copia no contiene datos válidos');
   if(parsed.shifts && typeof parsed.shifts === 'object') shifts = parsed.shifts;
+  if(typeof _undoReset==='function') _undoReset();
   if(parsed.cfg && typeof parsed.cfg === 'object') cfg = Object.assign(cfg, parsed.cfg);
   if(parsed.festivosExtra && typeof parsed.festivosExtra === 'object') festivosExtra = parsed.festivosExtra;
   if(parsed.incentivosManual && typeof parsed.incentivosManual === 'object') incentivosManual = parsed.incentivosManual;
@@ -2607,6 +2905,7 @@ function renderTurnoBar(){
     div.className='tb';
     div.style.borderColor=t.color;
     div.style.color=t.color;
+    div.style.setProperty('--tc',t.color);
     div.onclick=function(){
       if(multiSelectMode){ assignToSelection(k); return; }
       if(k==='V'){ openVacRangeModal(selectedDay); }
@@ -2621,8 +2920,9 @@ function renderTurnoBar(){
 }
 
 function renderCalendar(){
-  aplicarColoresTurnos();
+  aplicarColoresTurnos(); aplicarEstiloPro();
   document.getElementById('monthLabel').innerText=MESES[month]+' '+year;
+  if(typeof _calToolsUI==='function') _calToolsUI();
   var p=getPeriodForMonth(year,month);
   
   var banner=document.getElementById('periodBanner');
@@ -2692,8 +2992,9 @@ function renderCalendar(){
     // Highlight festivos laborables (potential DF) in teal if not assigned
     var esFestLab = isFestNac(key) && !isWeekend(key);
     dn.style.color=(fest||esp)?'var(--rojo)':(esFestLab&&!s.t?'#0f766e':'var(--texto)');
-    dn.innerText=cur.getDate()+(esp?' 🎄':'')+(esFestLab&&!s.t?' 🏛️':'');
+    dn.innerHTML=cur.getDate()+(esp?' <span class="dn-ic">🎄</span>':'')+(esFestLab&&!s.t?' <span class="dn-ic">🏛️</span>':'');
     cell.appendChild(dn);
+    if(key===_hoyKey()) cell.classList.add('today');
 
     // Marca fija de "festivo" (nacional/autonómico/local, dado de alta en Ajustes),
     // visible SIEMPRE, tenga o no turno asignado ese día.
@@ -2743,6 +3044,7 @@ function renderCalendar(){
     ci.className='ci';
     ci.innerText=tObj?tObj.icon:'';
     cell.appendChild(ci);
+    if(tObj){ cell.dataset.t=s.t; cell.style.setProperty('--tc',tObj.color); cell.style.setProperty('--tb',tObj.bg); }
     
     var ck=document.createElement('div');
     ck.className='ck';
@@ -2762,7 +3064,6 @@ function renderCalendar(){
       cell.style.borderColor = '#94a3b8';
       ck.style.color = '#94a3b8';
       ck.style.fontStyle = 'italic';
-      ck.style.fontSize = '11px';
     }
     ck.innerText = tObj ? tObj.label : (esSaliente ? 'Saliente' : (esFestivoReal ? 'Festivo' : ''));
     cell.appendChild(ck);
@@ -2778,12 +3079,12 @@ function renderCalendar(){
       } else {
         var hVal = getHorasServicioRegistro(key, s);
         ch.innerText=hVal+'h';
-        if((s.t==='M'||s.t==='T'||s.t==='N') && s.ini && variantesDe(s.t).length>0){
+        if((s.t==='M'||s.t==='T'||s.t==='N') && s.ini){
           var vm=varDeTurno(s.t,s);
           ch.innerText=hVal+'h';
           ch.appendChild(document.createElement('br'));
           var vsp=document.createElement('span');
-          vsp.innerText=(vm&&vm.e?vm.e+' ':'')+s.ini;
+          vsp.innerText=(vm&&vm.e?vm.e+'\n':'')+s.ini+(s.fin?'–'+s.fin:''); vsp.style.whiteSpace='pre';
           if(vm&&vm.c){ vsp.style.color=vm.c; vsp.style.fontWeight='700'; }
           if(vm&&vm.c&&/^#[0-9a-f]{6}$/i.test(vm.c)){
             var oscuro=document.body.classList.contains('dark-mode');
@@ -2905,6 +3206,7 @@ function updateEditUI(){
   btn.innerHTML = editMode ? '✖️ CERRAR EDICIÓN' : '✏️ EDITAR CUADRANTE';
   btn.setAttribute('aria-label', editMode ? 'Cerrar edición del cuadrante' : 'Editar cuadrante');
   btn.setAttribute('title', editMode ? 'Cerrar edición' : 'Editar cuadrante');
+  if(typeof proEmojis==='function') proEmojis();
   var hint=document.getElementById('selHint');
   if(hint && !multiSelectMode && !deleteMode){
     hint.style.display = editMode ? 'block' : 'none';
@@ -4150,7 +4452,7 @@ function calcQuickStats(){
   sStrip.innerHTML='';
   
   function addChip(icon, val, lbl, col, bg){
-    var c=document.createElement('div'); c.className='chip'; c.style.borderColor=col; c.style.color=col; if(bg) c.style.background=bg;
+    var c=document.createElement('div'); c.className='chip'; c.style.borderColor=col; c.style.color=col; c.style.setProperty('--tc',col); if(bg) c.style.background=bg;
     c.innerHTML='<span class="ci2">'+icon+'</span><div><div class="cl">'+lbl+'</div><div class="cv">'+val+'</div></div>';
     sStrip.appendChild(c);
   }
@@ -4562,7 +4864,7 @@ function calcResumen(){
   var rGrid=document.getElementById('resCards'); rGrid.innerHTML='';
   function addResCard(icon, val, lbl, col){
     var c=document.createElement('div'); c.className='info-card';
-    c.innerHTML='<div class="ic-i">'+icon+'</div><div class="ic-v" style="color:'+col+'">'+val+'</div><div class="ic-l">'+lbl+'</div>';
+    c.innerHTML='<div class="ic-i">'+icon+'</div><div class="ic-v" style="color:'+col+'">'+val+'</div><div class="ic-l">'+lbl+'</div>'; c.style.setProperty('--tc',col);
     rGrid.appendChild(c);
   }
   
@@ -4639,7 +4941,7 @@ function calcResumen(){
   var aGrid=document.getElementById('annCards'); aGrid.innerHTML='';
   function addAnnCard(icon, val, lbl, col){
     var c=document.createElement('div'); c.className='info-card';
-    c.innerHTML='<div class="ic-i">'+icon+'</div><div class="ic-v" style="color:'+col+'">'+val+'</div><div class="ic-l">'+lbl+'</div>';
+    c.innerHTML='<div class="ic-i">'+icon+'</div><div class="ic-v" style="color:'+col+'">'+val+'</div><div class="ic-l">'+lbl+'</div>'; c.style.setProperty('--tc',col);
     aGrid.appendChild(c);
   }
   addAnnCard('⏱️', annH+'h', 'Horas Año', 'var(--verde)');
@@ -4750,7 +5052,7 @@ function calcResumen(){
   var cGrid = document.getElementById('cuatrimCards'); cGrid.innerHTML = '';
   function addCCard(icon, val, lbl, col){
     var c = document.createElement('div'); c.className = 'info-card';
-    c.innerHTML = '<div class="ic-i">'+icon+'</div><div class="ic-v" style="color:'+col+'">'+val+'</div><div class="ic-l">'+lbl+'</div>';
+    c.innerHTML = '<div class="ic-i">'+icon+'</div><div class="ic-v" style="color:'+col+'">'+val+'</div><div class="ic-l">'+lbl+'</div>'; c.style.setProperty('--tc',col);
     cGrid.appendChild(c);
   }
   addCCard('⏱️', qH+'h', 'Horas acumuladas', 'var(--verde)');
@@ -5710,6 +6012,8 @@ function exportarDatos(){
   a.href = url; a.download = 'cuadrante_backup_'+year+'_'+(month+1)+'.json';
   document.body.appendChild(a); a.click();
   document.body.removeChild(a); URL.revokeObjectURL(url);
+  try{ localStorage.setItem('cuadrante_ultima_copia',String(Date.now())); }catch(e){}
+  var ac=document.getElementById('avisoCopia'); if(ac) ac.style.display='none';
 }
 
 function importarDatos(e){
@@ -7213,7 +7517,7 @@ function varEdit(t,i,k,val){ var v=varArr(t)[i]; if(!v) return; v[k]=(k==='e')?S
 function varAdd(t){ var d=TURNO_HORAS_DEF[t]||{}; varArr(t).push({id:'v'+Date.now(),n:'',e:'',ini:d.ini||'07:00',fin:d.fin||'14:30'}); saveCfg(); renderVariantesUI(); }
 function varDel(t,i){ if(!confirm('¿Eliminar esta variante? Los días ya grabados conservan su horario.')) return; varArr(t).splice(i,1); saveCfg(); renderVariantesUI(); if(typeof renderAll==='function') renderAll(); }
 
-var APP_VERSION_NOVEDADES='2.3b';
+var APP_VERSION_NOVEDADES='2.4b';
 function mostrarNovedadesSiProcede(){
   try{ if(localStorage.getItem('cuadrante_novedades_visto')===APP_VERSION_NOVEDADES) return; }catch(e){ /* sin almacenamiento: se muestra igualmente */ }
   var ov=document.getElementById('novedadesOverlay'); if(ov) ov.classList.add('open');
@@ -7222,13 +7526,195 @@ function cerrarNovedades(){
   try{ localStorage.setItem('cuadrante_novedades_visto',APP_VERSION_NOVEDADES); }catch(e){}
   var ov=document.getElementById('novedadesOverlay'); if(ov) ov.classList.remove('open');
 }
+
+// ===== Guía de inicio: asistente de 3 pasos =====
+var GUIA_REG=[
+  {v:'general',t:'General – Turnos',d:'Trabajas por turnos (mañana, tarde y noche) con 37,5 horas semanales.'},
+  {v:'admin',t:'Administrativo / Específico',d:'Servicio administrativo o específico, con 40 horas semanales.'},
+  {v:'especial',t:'Mando / Especial',d:'Mando o régimen especial, con 40 horas semanales.'},
+  {v:'fijo',t:'Turno fijo (cadencia)',d:'Repites siempre el mismo patrón de turnos (por ejemplo M-M-T-T-N-L). Sin DAS ni DF.'}
+];
+var _g={paso:1,reg:'general',ini:{},nombre:'',fecha:'',manual:false};
+function _gv(id,def){ var e=document.getElementById(id); return (e&&e.value)||def||''; }
+function abrirGuiaInicio(manual){
+  if(isReadOnly()){ alert('Este dispositivo está en modo solo lectura: no se puede modificar la configuración.'); return; }
+  _g={paso:1,manual:!!manual,
+    reg:_gv('cfgRegimen',cfg.regimen||'general')||'general',
+    ini:{M:_gv('cfgIniM','06:30'),fM:_gv('cfgFinM','14:00'),T:_gv('cfgIniT','14:00'),fT:_gv('cfgFinT','21:30'),N:_gv('cfgIniN','22:00'),fN:_gv('cfgFinN','05:30')},
+    nombre:_gv('cfgNombre',''),fecha:_gv('cfgFechaIngreso','')};
+  document.getElementById('guiaOverlay').classList.add('open');
+  guiaRender();
+}
+function guiaCerrar(marcar){
+  document.getElementById('guiaOverlay').classList.remove('open');
+  if(marcar){ try{ localStorage.setItem('cuadrante_guia_vista','1'); }catch(e){} }
+}
+function guiaLeer(){
+  if(_g.paso===2){
+    ['M','T','N'].forEach(function(k){
+      var a=document.getElementById('gIni'+k), b=document.getElementById('gFin'+k);
+      if(a&&a.value) _g.ini[k]=a.value; if(b&&b.value) _g.ini['f'+k]=b.value;
+    });
+  }
+  if(_g.paso===3){
+    var n=document.getElementById('gNombre'), f=document.getElementById('gFecha');
+    if(n) _g.nombre=n.value; if(f) _g.fecha=f.value;
+  }
+}
+function guiaIr(d){ guiaLeer(); _g.paso=Math.max(1,Math.min(3,_g.paso+d)); guiaRender(); }
+function guiaElegir(v){ _g.reg=v; guiaRender(); }
+function guiaRender(){
+  var b=document.getElementById('guiaBox'), h='';
+  h+='<div class="guia-dots">'+[1,2,3].map(function(i){return '<i'+(i<=_g.paso?' class="on"':'')+'></i>';}).join('')+'</div>';
+  if(_g.paso===1){
+    h+='<h2>¿Cómo trabajas?</h2><div class="g-sub">Elige tu régimen de jornada. Si no estás seguro, deja el que está marcado: se puede cambiar después en Ajustes.</div>';
+    GUIA_REG.forEach(function(r){
+      h+='<div class="g-opt'+(r.v===_g.reg?' on':'')+'" onclick="guiaElegir(\''+r.v+'\')"><b>'+r.t+'</b><span>'+r.d+'</span></div>';
+    });
+  } else if(_g.paso===2){
+    h+='<h2>¿A qué hora son tus turnos?</h2><div class="g-sub">Con estos horarios se rellenan los días al asignar un turno. Si tu unidad usa los habituales, no hace falta tocar nada.</div>';
+    [['M','Mañana'],['T','Tarde'],['N','Noche']].forEach(function(t){
+      h+='<div class="g-row"><label>'+t[1]+'</label><input type="time" id="gIni'+t[0]+'" value="'+_g.ini[t[0]]+'"><span>→</span><input type="time" id="gFin'+t[0]+'" value="'+_g.ini['f'+t[0]]+'"></div>';
+    });
+  } else {
+    h+='<h2>Tus datos</h2><div class="g-sub">Son opcionales. La fecha de incorporación sirve para calcular tus vacaciones y asuntos propios.</div>';
+    h+='<div class="g-field"><label>Tu nombre / Unidad</label><input type="text" id="gNombre" placeholder="Nombre · Unidad" value="'+String(_g.nombre).replace(/"/g,'&quot;')+'"></div>';
+    h+='<div class="g-field"><label>Fecha de incorporación</label><input type="date" id="gFecha" value="'+_g.fecha+'"></div>';
+  }
+  h+='<div class="g-nav"><button type="button" class="g-skip" onclick="guiaCerrar(true)">'+(_g.manual?'Cerrar sin guardar':'Saltar')+'</button>';
+  if(_g.paso>1) h+='<button type="button" class="g-b" onclick="guiaIr(-1)">Atrás</button>';
+  h+= _g.paso<3 ? '<button type="button" class="g-b g-p" onclick="guiaIr(1)">Siguiente</button>' : '<button type="button" class="g-b g-p" onclick="guiaTerminar()">Terminar</button>';
+  h+='</div>';
+  b.innerHTML=h;
+  if(typeof proEmojisTexto==='function') proEmojisTexto();
+}
+function guiaTerminar(){
+  guiaLeer();
+  var set=function(id,v){ var e=document.getElementById(id); if(e) e.value=v; };
+  set('cfgIniM',_g.ini.M); set('cfgFinM',_g.ini.fM);
+  set('cfgIniT',_g.ini.T); set('cfgFinT',_g.ini.fT);
+  set('cfgIniN',_g.ini.N); set('cfgFinN',_g.ini.fN);
+  set('cfgFechaIngreso',_g.fecha); set('cfgNombre',_g.nombre);
+  var cambiaReg=(_gv('cfgRegimen',cfg.regimen||'general')!==_g.reg);
+  if(cambiaReg) setRegimen(_g.reg); else saveCfg();
+  saveCfg(); saveName();
+  guiaCerrar(true);
+  renderAll();
+  var hint=document.getElementById('selHint');
+  alert('Listo. Para empezar, ve a Cuadrante y toca «Editar cuadrante» para poner tus turnos.');
+}
+
+// ===== Hoy · Deshacer · Aviso de copia · Deslizar =====
+function _hoyKey(){ var n=new Date(); return dStr(n.getFullYear(),n.getMonth(),n.getDate()); }
+function _calToolsUI(){
+  var n=new Date(), enHoy=(year===n.getFullYear()&&month===n.getMonth());
+  var b=document.getElementById('btnHoy'); if(b){ b.classList.toggle('sutil',enHoy); }
+  var d=document.getElementById('btnDeshacer'); if(d){ d.disabled=!_undo.length||isReadOnly(); }
+}
+function irAHoy(){
+  var n=new Date();
+  if(year!==n.getFullYear()||month!==n.getMonth()){
+    year=n.getFullYear(); month=n.getMonth();
+    selectedDay=null; selectedDays.clear(); deleteSelectedDays.clear(); deleteMode=false;
+    updateDeleteUI(); renderAll();
+    if(document.getElementById('vIncentivos').style.display==='block') initIncentivosTab();
+  }
+  var c=document.querySelector('.cal-cell.today'); if(c&&c.scrollIntoView) c.scrollIntoView({block:'center',behavior:'smooth'});
+}
+var _undo=[], _undoLast=null, _undoStart=0, _toastT=null;
+function _undoReset(){ _undo.length=0; _undoLast=JSON.stringify(shifts); _calToolsUI(); }
+function _undoCapture(){
+  try{
+    var cur=JSON.stringify(shifts);
+    if(_undoLast===null){ _undoLast=cur; return; }
+    if(cur===_undoLast) return;
+    var now=Date.now();
+    if(now-_undoStart>1000||!_undo.length){ _undo.push(_undoLast); if(_undo.length>25) _undo.shift(); _undoStart=now; }
+    // ¿cambio grande? (varios días a la vez) -> aviso con Deshacer
+    var pv=JSON.parse(_undoLast), n=0, k;
+    for(k in shifts){ if(JSON.stringify(shifts[k])!==JSON.stringify(pv[k])) n++; }
+    for(k in pv){ if(!(k in shifts)) n++; }
+    _undoLast=cur;
+    _calToolsUI();
+    if(n>=3 && !isReadOnly()) mostrarToastDeshacer('Se han cambiado '+n+' días');
+  }catch(e){}
+}
+function mostrarToastDeshacer(msg){
+  var t=document.getElementById('undoToast'); if(!t) return;
+  document.getElementById('undoMsg').textContent=msg;
+  t.classList.add('on'); clearTimeout(_toastT); _toastT=setTimeout(function(){ t.classList.remove('on'); },7000);
+}
+function deshacer(){
+  if(isReadOnly()||!_undo.length) return;
+  var prev=_undo.pop();
+  try{ shifts=JSON.parse(prev); }catch(e){ return; }
+  _undoLast=prev; _undoStart=0;
+  save(); renderAll();
+  var t=document.getElementById('undoToast'); if(t){ clearTimeout(_toastT); document.getElementById('undoMsg').textContent='Cambio deshecho'; t.classList.add('on'); _toastT=setTimeout(function(){ t.classList.remove('on'); },2500); }
+  _calToolsUI();
+}
+function avisoCopiaSiProcede(){
+  try{
+    var box=document.getElementById('avisoCopia'); if(!box||isReadOnly()) return;
+    var conCuenta=0; for(var k in shifts){ if(shifts[k]&&shifts[k].t) conCuenta++; }
+    if(conCuenta<7) return;
+    if((pinCfg&&pinCfg.enabled)||(gistCfg&&gistCfg.token&&gistCfg.gistId)) return; // ya tiene copia en la nube
+    var DIA=86400000, now=Date.now();
+    var ult=parseInt(localStorage.getItem('cuadrante_ultima_copia')||'0',10);
+    var pos=parseInt(localStorage.getItem('cuadrante_aviso_copia')||'0',10);
+    if(ult && now-ult<30*DIA) return;
+    if(pos && now-pos<7*DIA) return;
+    var dias=ult?Math.floor((now-ult)/DIA):0;
+    box.innerHTML=(ult?'Hace '+dias+' días que no guardas una copia de seguridad de tus datos.':'Todavía no has guardado ninguna copia de seguridad de tus datos.')+' Tus turnos solo están en este dispositivo.'
+      +'<div class="ac-btns"><button type="button" onclick="exportarDatos()">Hacer copia ahora</button><button type="button" class="ac-later" onclick="aplazarAvisoCopia()">Más tarde</button></div>';
+    box.style.display='block';
+  }catch(e){}
+}
+function aplazarAvisoCopia(){
+  try{ localStorage.setItem('cuadrante_aviso_copia',String(Date.now())); }catch(e){}
+  var b=document.getElementById('avisoCopia'); if(b) b.style.display='none';
+}
+(function(){
+  function go(){
+    var cal=document.getElementById('calendar'); if(!cal) return;
+    var x0=0,y0=0,t0=0;
+    cal.addEventListener('touchstart',function(e){ if(e.touches.length!==1) return; x0=e.touches[0].clientX; y0=e.touches[0].clientY; t0=Date.now(); },{passive:true});
+    cal.addEventListener('touchend',function(e){
+      var t=e.changedTouches[0], dx=t.clientX-x0, dy=t.clientY-y0;
+      if(Date.now()-t0<700 && Math.abs(dx)>70 && Math.abs(dy)<45 && Math.abs(dx)>Math.abs(dy)*2) changeMonth(dx<0?1:-1);
+    },{passive:true});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
+})();
+
+function navPistas(act){
+  var n=document.querySelector('nav'); if(!n) return;
+  var sc=n.scrollWidth>n.clientWidth+2;
+  n.classList.toggle('nav-scroll',sc);
+  n.classList.toggle('nav-end',!sc||n.scrollLeft+n.clientWidth>=n.scrollWidth-2);
+  if(act&&sc){ var b=act; n.scrollLeft=Math.max(0,b.offsetLeft-(n.clientWidth-b.offsetWidth)/2); }
+}
+(function(){
+  function go(){
+    var n=document.querySelector('nav'); if(!n) return;
+    var bs=n.querySelectorAll('button'); for(var i=0;i<bs.length;i++){ var t=bs[i].textContent.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g,''); if(t.length>=4&&t===t.toUpperCase()) bs[i].classList.add('nav-cap'); }
+    n.addEventListener('scroll',function(){ navPistas(); },{passive:true});
+    window.addEventListener('resize',function(){ navPistas(); });
+    setTimeout(function(){ navPistas(n.querySelector('button.active')); },60);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
+})();
+
 window.onload=function(){
+  var _esNuevo=false;
+  try{ _esNuevo=!localStorage.getItem('cuadrante_cfg') && !localStorage.getItem('cuadrante_shifts') && !localStorage.getItem('cuadrante_guia_vista') && localStorage.getItem('cuadrante_readonly')!=='1'; }catch(e){}
   load();
   loadFestivosExtra();
   loadGistCfg();
   loadPinCfg();
   loadReadOnlyMode();
   loadTheme();
+  _undoReset();
   buildLegend();
   renderAll();
   renderRegimenCards();
@@ -7243,7 +7729,9 @@ window.onload=function(){
   // Sincronización automática cifrada al arrancar
   autoSyncGistOnLoad();
   autoSyncPinOnLoad();
-  setTimeout(mostrarNovedadesSiProcede, 500);
+  if(!_esNuevo) setTimeout(avisoCopiaSiProcede,1200);
+  if(_esNuevo){ try{ localStorage.setItem('cuadrante_novedades_visto',APP_VERSION_NOVEDADES); }catch(e){} setTimeout(function(){ abrirGuiaInicio(false); },400); }
+  else setTimeout(mostrarNovedadesSiProcede, 500);
 };
 
 try {
