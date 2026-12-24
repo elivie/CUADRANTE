@@ -485,7 +485,8 @@ body.dark-mode .license-link{color:#93c5fd;}
 /* Etiquetas largas: versión corta en móvil */
 .cal-cell .ck .ls{display:none;}
 @media(max-width:520px){ .cal-cell .ck .lf{display:none;} .cal-cell .ck .ls{display:inline;} }
-@media(max-width:520px){ .cal-cell .ch.ch-d,body.pro .cal-cell .ch.ch-d{font-size:6.2px;letter-spacing:-.3px;} }
+@media(max-width:520px){ .cal-cell .ch.ch-d,body.pro .cal-cell .ch.ch-d{font-size:7.2px;letter-spacing:-.2px;} }
+@media(max-width:385px){ .cal-cell .ch.ch-d,body.pro .cal-cell .ch.ch-d{font-size:6.2px;letter-spacing:-.3px;} }
 </style>
 <meta name="theme-color" content="#1e3a6e">
 <script>
@@ -3088,7 +3089,7 @@ function renderCalendar(){
       if(s.t==='D'){
         var iniM=s.iniM||'07:00', finM=s.finM||'14:30';
         var iniN=s.iniN||'22:30', finN=s.finN||'06:00';
-        ch.innerText=iniM+'-'+finM+'\n'+iniN+'-'+finN;
+        ch.innerText=getHorasServicioRegistro(key, s)+'h\n'+iniM+'-'+finM+'\n'+iniN+'-'+finN;
         ch.style.whiteSpace='pre'; ch.classList.add('ch-d');
       } else {
         var hVal = getHorasServicioRegistro(key, s);
