@@ -703,6 +703,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     <div class="sec-title" id="resTit"></div>
     <div class="card-grid" id="resCards"></div>
     <div class="bal-card" id="balHoras"><h3>⏱️ Balance de jornada</h3><div id="balContent"></div></div>
+    <div class="bal-card" id="irpfHistCard"><h3>📈 IRPF por mes</h3><div id="irpfHistContent"></div></div>
     <div id="resCuatrimBlock" style="display:none">
       <div class="divider"></div>
       <div class="sec-title" id="cuatrimTit"></div>
@@ -728,7 +729,8 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     <div style="display:flex;align-items:center;gap:8px;background:#f0f4ff;border-radius:10px;padding:8px 12px;margin-bottom:10px;flex-wrap:wrap">
       <label style="font-size:12px;font-weight:700;color:#1e3a6e;white-space:nowrap">IRPF este mes (%):</label>
       <input type="text" inputmode="decimal" id="irpfMesInput" style="width:80px;padding:5px 8px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;font-weight:700" oninput="saveIrpfMes()">
-      <span style="font-size:11px;color:#888">Guardado por mes. El % base está en Ajustes.</span>
+      <span style="font-size:11px;color:#888">Guardado por mes. Si no lo cambias, se mantiene el último.</span>
+      <div id="irpfPrevHint" style="width:100%;font-size:12px;font-weight:600;color:#1e3a6e"></div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;background:#fff7ed;border-radius:10px;padding:8px 12px;margin-bottom:10px;flex-wrap:wrap">
       <label style="font-size:12px;font-weight:700;color:#9a3412;white-space:nowrap">Asociación Socorros Mutuos este mes (€):</label>
@@ -7530,12 +7532,44 @@ function formatNumeroInput(v){
 // ===========================================================================
 function getIrpfKey(){ var p=actualizarPeriodoNominaPago(); return 'irpf_'+p.year+'_'+p.month; }
 
-function getIrpfMes(){
-  // Returns IRPF for current month: per-month value if set, else cfg.irpf
-  var key = getIrpfKey();
-  if(shifts[key] !== undefined) return shifts[key];
-  return cfg.irpf;
+function irpfDeMes(y,m){
+  // Valor de IRPF de un mes: el que se puso ese mes, o el último anterior (hasta 36 meses); si no hay, el de Ajustes
+  for(var i=0;i<36;i++){
+    var v=shifts['irpf_'+y+'_'+m];
+    if(v!==undefined&&v!==null&&!isNaN(v)) return {val:Number(v),exp:i===0};
+    m--; if(m<0){ m=11; y--; }
+  }
+  return {val:cfg.irpf,exp:false};
 }
+function getIrpfMes(){
+  var p=actualizarPeriodoNominaPago();
+  return irpfDeMes(p.year,p.month).val;
+}
+function _irpfTxt(v){ return (Math.round(v*100)/100).toFixed(2).replace('.',',').replace(/,?0+$/,'').replace(/^$/,'0'); }
+function irpfActualizarHint(){
+  var el=document.getElementById('irpfPrevHint'); if(!el) return;
+  var p=actualizarPeriodoNominaPago(), py=p.year, pm=p.month-1; if(pm<0){ pm=11; py--; }
+  var cur=irpfDeMes(p.year,p.month), prev=irpfDeMes(py,pm);
+  var d=Math.round((cur.val-prev.val)*100)/100;
+  var t='Mes anterior: '+_irpfTxt(prev.val)+' %';
+  t+= d>0 ? ' · ▲ sube '+_irpfTxt(d)+' pts' : d<0 ? ' · ▼ baja '+_irpfTxt(-d)+' pts' : ' · igual';
+  if(!cur.exp) t+=' (usa el último que pusiste)';
+  el.textContent=t;
+}
+function renderIrpfHist(){
+  var box=document.getElementById('irpfHistContent'); if(!box) return;
+  var hoy=new Date(), lim=(year<hoy.getFullYear())?11:(year===hoy.getFullYear()?hoy.getMonth():-1);
+  var cortos=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  var h='', suma=0, n=0, m;
+  for(m=0;m<12;m++){
+    var r=irpfDeMes(year,m), exp=!!shifts['irpf_'+year+'_'+m]||shifts['irpf_'+year+'_'+m]===0;
+    var futuro=(m>lim&&!exp);
+    if(!futuro){ suma+=r.val; n++; }
+    h+='<div style="flex:1 1 22%;min-width:70px;border:1px solid rgba(128,128,128,.35);border-radius:8px;padding:5px 6px;text-align:center;'+(futuro?'opacity:.3':(exp?'':'opacity:.6'))+'"><div style="font-size:10px;font-weight:700;opacity:.8">'+cortos[m]+'</div><div style="font-size:13px;font-weight:'+(exp?'800':'600')+'">'+(futuro?'—':_irpfTxt(r.val)+' %')+'</div></div>';
+  }
+  box.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:6px">'+h+'</div><div style="font-size:12px;margin-top:8px;font-weight:700">'+(n?'Media de '+year+': '+_irpfTxt(suma/n)+' %':'Sin datos de '+year)+'</div><div style="font-size:10px;opacity:.7;margin-top:2px">Mes de pago de la nómina. En tono más suave: se mantiene el último % que pusiste.</div>';
+}
+(function(){ var o=calcResumen; calcResumen=function(){ o.apply(this,arguments); try{ renderIrpfHist(); }catch(e){} }; })();
 
 function saveIrpfMes(){
   var input = document.getElementById('irpfMesInput');
@@ -7545,10 +7579,12 @@ function saveIrpfMes(){
   if(isNaN(val)) return;
   shifts[getIrpfKey()] = val;
   save();
+  irpfActualizarHint();
   calcNomina(true);
 }
 
 function loadIrpfMes(){
+  irpfActualizarHint();
   var input = document.getElementById('irpfMesInput');
   if(input && document.activeElement !== input) input.value = formatNumeroInput(getIrpfMes());
 }
