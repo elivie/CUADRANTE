@@ -1176,6 +1176,8 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <div class="rule-row"><span>1. Exportar</span><strong>Cuadrante → «Añadir al calendario» → «Añadir todo»</strong></div>
       <div class="rule-row"><span>2. Elegir calendario</span><strong>iOS te pregunta en cuál guardarlos. Marca uno y pulsa ✓</strong></div>
       <div class="rule-row"><span>Calendario aparte (recomendado)</span><strong>En esa lista, pulsa «Añadir calendario» abajo del todo y llámalo «Cuadrante»</strong></div>
+      <div class="rule-row"><span>No se actualiza solo</span><strong>Si cambias un turno en la app, el calendario del iPhone no lo sabe</strong></div>
+      <div class="rule-row"><span>Si cambias un turno</span><strong>Edítalo a mano en el calendario, o borra el calendario «Cuadrante» y vuelve a exportar todo</strong></div>
       <div class="rule-row"><span>Quitar todos los turnos</span><strong>Elimina el calendario «Cuadrante» y se van todos de golpe</strong></div>
       <div class="rule-row"><span>Si los guardas en tu calendario de siempre</span><strong>Para quitarlos hay que borrarlos uno a uno</strong></div>
     </div>
@@ -1405,7 +1407,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
         <option value="120">2 horas antes</option>
       </select></div>
     <div id="icsResumen" style="font-size:12px;color:#334155;background:#f1f5f9;border-radius:10px;padding:8px 10px;margin:4px 0 10px"></div>
-    <div style="font-size:11px;color:#92400e;background:#fef3c7;border-radius:10px;padding:7px 9px;margin-bottom:12px;line-height:1.4">El calendario no se actualiza solo: si cambias un turno, vuelve a exportar. Si ya importaste ese mes, los eventos se actualizan en vez de duplicarse (según la app de calendario).<br><b>Ojo:</b> al pulsar «Añadir todo», iOS te deja elegir en qué calendario se guardan. Si eliges el tuyo de siempre, para quitarlos habrá que borrarlos uno a uno; si creas uno aparte, se quitan todos a la vez. <a href="#" onclick="icsIrAyuda();return false" style="color:#92400e;font-weight:700;text-decoration:underline">Mira la guía en Ayuda</a>.</div>
+    <div style="font-size:11px;color:#92400e;background:#fef3c7;border-radius:10px;padding:7px 9px;margin-bottom:12px;line-height:1.4">El calendario del iPhone <b>no se actualiza solo</b>. Si cambias un turno, edítalo a mano en el calendario, o borra el calendario «Cuadrante» y vuelve a exportar todo.<br>Al pulsar «Añadir todo», iOS te deja elegir en qué calendario se guardan. Si los guardas en el tuyo de siempre, para quitarlos hay que borrarlos uno a uno; en uno aparte, borras ese calendario y se van todos. <a href="#" onclick="icsIrAyuda();return false" style="color:#92400e;font-weight:700;text-decoration:underline">Mira la guía en Ayuda</a>.</div>
     <div class="modal-btns" style="gap:8px">
       <button class="btn-cancel" onclick="cerrarIcs()">Cerrar</button>
       <button class="btn-ok" onclick="exportarIcs('cal')">Añadir al calendario</button>
@@ -7935,19 +7937,12 @@ function icsConstruirEventos(rango,incluir){
       ev.push({uid:k+'-1',fecha:k,ini:s.ini,fin:s.fin,titulo:label,desc:label+(hv?' ('+hv+')':'')});
     }
   });
-  return ev;
-}
-var ICS_UIDS_KEY='cuadrante_ics_uids';
-function icsCancelados(ev,rango){
-  var prev={}; try{ prev=JSON.parse(localStorage.getItem(ICS_UIDS_KEY)||'{}')||{}; }catch(e){}
-  var desde=year+'-'+_icsPad(month+1)+'-01', hasta=(rango==='mes')?year+'-'+_icsPad(month+1)+'-31':'9999-12-31';
-  var ahora={}; ev.forEach(function(e){ ahora[e.uid]=1; });
-  var canc=[]; Object.keys(prev).forEach(function(u){
-    var f=prev[u]; if(f>=desde&&f<=hasta&&!ahora[u]){ canc.push({uid:u,fecha:f,cancel:true}); delete prev[u]; }
+  ev.forEach(function(e){
+    var h=0, t=e.titulo+'|'+(e.ini||'')+'|'+(e.fin||'')+(e.todoDia?'d':''), i;
+    for(i=0;i<t.length;i++) h=(h*31+t.charCodeAt(i))>>>0;
+    e.uid=e.uid+'-'+h.toString(36);
   });
-  ev.forEach(function(e){ prev[e.uid]=e.fecha; });
-  try{ localStorage.setItem(ICS_UIDS_KEY,JSON.stringify(prev)); }catch(e){}
-  return canc;
+  return ev;
 }
 function icsActualizarResumen(){
   var r=document.getElementById('icsRango').value, i=document.getElementById('icsIncluir').value;
@@ -7964,12 +7959,6 @@ function icsGenerar(ev,alarma){
   var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CUADRANTE//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Cuadrante'];
   ev.forEach(function(e){
     L.push('BEGIN:VEVENT','UID:cuadrante-'+e.uid+'@cuadrante.app','DTSTAMP:'+stamp,'SEQUENCE:'+seq);
-    if(e.cancel){
-      var dc=new Date(e.fecha+'T12:00:00'); dc.setDate(dc.getDate()+1);
-      var fc=dc.getFullYear()+'-'+_icsPad(dc.getMonth()+1)+'-'+_icsPad(dc.getDate());
-      L.push('STATUS:CANCELLED','DTSTART;VALUE=DATE:'+_icsFecha(e.fecha),'DTEND;VALUE=DATE:'+_icsFecha(fc),'SUMMARY:Turno cancelado','END:VEVENT');
-      return;
-    }
     if(e.todoDia){
       var d=new Date(e.fecha+'T12:00:00'); d.setDate(d.getDate()+1);
       var fin=d.getFullYear()+'-'+_icsPad(d.getMonth()+1)+'-'+_icsPad(d.getDate());
@@ -8007,7 +7996,7 @@ function exportarIcs(modo){
   try{ localStorage.setItem(ICS_KEY,JSON.stringify({rango:r,incluir:inc,alarma:String(al)})); }catch(e){}
   var ev=icsConstruirEventos(r,inc);
   if(!ev.length){ icsActualizarResumen(); return; }
-  var txt=icsGenerar(ev.concat(icsCancelados(ev,r)),al);
+  var txt=icsGenerar(ev,al);
   var nombre='cuadrante-'+(r==='mes'?year+'-'+_icsPad(month+1):'desde-'+year+'-'+_icsPad(month+1))+'.ics';
   var blob=new Blob([txt],{type:'text/calendar;charset=utf-8'});
   function descargar(){
