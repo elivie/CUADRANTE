@@ -1301,7 +1301,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.5</strong> <span style="opacity:.65;white-space:nowrap">(compilación 25/12/2026 17:16)</span> · Todos los derechos reservados ·
+  <strong>© 2026 elivie · CUADRANTE v2.5</strong> <span style="opacity:.65;white-space:nowrap">(compilación 25/12/2026 17:24)</span> · Todos los derechos reservados ·
   <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button> ·
   <a class="license-link" href="mailto:elivie@outlook.es">Contacto: elivie@outlook.es</a>
 </footer>
@@ -8146,6 +8146,19 @@ function cadNumeros(){
   var t=cadNorm((document.getElementById('cfgCadenciaPatron')||{}).value).split(/[\-,]+/).filter(Boolean);
   el.innerHTML=t.map(function(x,i){ return '<span style="display:inline-block;margin-right:6px"><b>'+(i+1)+'</b>·'+x+'</span>'; }).join('');
 }
+var _descBannerT=null;
+function descBanner(html){
+  var el=document.getElementById('descBanner');
+  if(!el){
+    el=document.createElement('div'); el.id='descBanner';
+    el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);width:92vw;max-width:520px;background:#b45309;color:#fff;padding:12px 14px;border-radius:14px;font-size:13px;line-height:1.4;font-weight:600;z-index:1500;box-shadow:0 6px 24px rgba(0,0,0,.4);';
+    el.onclick=function(){ el.style.display='none'; };
+    document.body.appendChild(el);
+  }
+  el.innerHTML=html+'<div style="font-size:10px;opacity:.8;margin-top:6px;font-weight:500">Toca para cerrar</div>';
+  el.style.display='block';
+  clearTimeout(_descBannerT); _descBannerT=setTimeout(function(){ el.style.display='none'; },9000);
+}
 // Aviso al grabar un turno: si el cambio provoca un descanso sin respetar, sale un mensaje en el momento.
 function _descClaves(dia){
   var o={items:[]}; try{ if(!descCfg().on) return o; var p=String(dia).split('-'); o=descCalcular(parseInt(p[0]),parseInt(p[1])-1); }catch(e){}
@@ -8157,7 +8170,7 @@ function _descAvisarCambio(dia,antes){
     var nuevos=_descClaves(dia).items.filter(function(i){ return !ya[i.tipo+i.fecha]; });
     if(!nuevos.length) return;
     var i=nuevos[0], f=i.fecha.split('-');
-    showToast('⚠ '+f[2]+'/'+f[1]+': '+descTexto(i)+(nuevos.length>1?' (+'+(nuevos.length-1)+' avisos más)':''));
+    descBanner('<b>⚠ Aviso de descanso · '+f[2]+'/'+f[1]+'</b><br>'+descTexto(i)+(nuevos.length>1?'<br><i>(+'+(nuevos.length-1)+' avisos más: míralos en Resumen)</i>':''));
   }catch(e){}
 }
 (function(){
