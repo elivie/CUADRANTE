@@ -1397,8 +1397,8 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       </select></div>
     <div class="ig"><label class="il">Días a incluir</label>
       <select id="icsIncluir" style="width:100%;padding:8px;border-radius:8px;border:1px solid #cbd5e1;font-size:14px">
+        <option value="todo">Todo: turnos, libres y descansos</option>
         <option value="servicio">Solo turnos con horario</option>
-        <option value="todo">Turnos + vacaciones y permisos</option>
       </select></div>
     <div class="ig"><label class="il">Alarma antes del turno</label>
       <select id="icsAlarma" style="width:100%;padding:8px;border-radius:8px;border:1px solid #cbd5e1;font-size:14px">
@@ -7931,9 +7931,9 @@ function icsConstruirEventos(rango,incluir){
       var vm=null; try{ vm=varDeTurno(t,s); }catch(e){}
       ev.push({uid:k+'-1',fecha:k,ini:ini,fin:fin,titulo:label+(vm&&vm.e?' ('+vm.e+')':''),desc:label+(vm&&vm.e?' · variante '+vm.e:'')+(hv?' ('+hv+')':'')});
     } else if(incluir==='todo'){
-      if(t==='L'||t==='S') return;
       var ini2=s.ini||def.ini, fin2=s.fin||def.fin;
-      ev.push({uid:k+'-1',fecha:k,todoDia:true,titulo:label,desc:label});
+      var lb=(t==='S')?'Saliente':label;
+      ev.push({uid:k+'-1',fecha:k,todoDia:true,titulo:lb,desc:lb});
     } else if((t==='ESS'||t==='CS')&&_icsHora(s.ini)&&_icsHora(s.fin)){
       ev.push({uid:k+'-1',fecha:k,ini:s.ini,fin:s.fin,titulo:label,desc:label+(hv?' ('+hv+')':'')});
     }
