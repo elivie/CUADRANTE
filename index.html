@@ -509,6 +509,10 @@ body.dark-mode #vIncentivos [style*="var(--verde)"],body.dark-mode #vIncentivos 
 body.dark-mode #vIncentivos [style*="var(--azul)"],body.dark-mode #incentivosFormulaResult #incentivosFormulaImporte{color:#93c5fd!important;}
 body.dark-mode #incentivosFormulaResult>div:nth-child(2) span:last-child{color:#93c5fd!important;}
 body.dark-mode #vIncentivos [style*="#888"],body.dark-mode #vIncentivos [style*="#777"],body.dark-mode #vIncentivos [style*="#666"]{color:#94a3b8!important;}
+body.dark-mode #icsOverlay .modal>div:nth-of-type(1){color:#94a3b8!important;}
+body.dark-mode #icsResumen{background:#111720!important;color:#cbd5e1!important;border:1px solid #27303d;}
+body.dark-mode #icsOverlay a{color:#93c5fd!important;}
+body.dark-mode #btnExportIcs{background:#111720!important;color:#93c5fd!important;border-color:#3b5998!important;}
 </style>
 <meta name="theme-color" content="#1e3a6e">
 <script>
@@ -685,9 +689,12 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
         🧹 Limpiar mes
       </button>
     </div>
-    <div style="text-align:center;padding:4px 0 4px">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:4px 0 4px">
       <button id="btnExportPdf" style="background:#1e3a6e;color:#fff;border:none;border-radius:10px;padding:8px 20px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px">
         📄 Exportar cuadrante PDF
+      </button>
+      <button id="btnExportIcs" onclick="abrirIcs()" style="background:#fff;color:#1e3a6e;border:2px solid #1e3a6e;border-radius:10px;padding:6px 18px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px">
+        📅 Añadir al calendario
       </button>
     </div>
   </div>
@@ -1367,6 +1374,36 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 </div>
 <div id="guiaOverlay"><div class="guia-box" id="guiaBox"></div></div>
 <div id="undoToast"><span id="undoMsg"></span><button type="button" id="undoToastBtn" onclick="deshacer()">Deshacer</button></div>
+<div class="modal-overlay" id="icsOverlay" onclick="if(event.target===this)cerrarIcs()">
+  <div class="modal" style="border-radius:20px;max-width:460px;padding:20px 16px 22px">
+    <h3>📅 Añadir al calendario</h3>
+    <div style="font-size:13px;line-height:1.45;color:#475569;margin-bottom:12px">Crea un archivo con tus turnos para importarlo en el Calendario del iPhone, del iPad o del Mac. Las vacaciones y permisos salen como eventos de todo el día.</div>
+    <div class="ig"><label class="il">Qué exportar</label>
+      <select id="icsRango" style="width:100%;padding:8px;border-radius:8px;border:1px solid #cbd5e1;font-size:14px">
+        <option value="mes">Solo el mes que estás viendo</option>
+        <option value="resto">Este mes y todos los siguientes</option>
+      </select></div>
+    <div class="ig"><label class="il">Días a incluir</label>
+      <select id="icsIncluir" style="width:100%;padding:8px;border-radius:8px;border:1px solid #cbd5e1;font-size:14px">
+        <option value="servicio">Solo turnos con horario</option>
+        <option value="todo">Turnos + vacaciones y permisos</option>
+      </select></div>
+    <div class="ig"><label class="il">Alarma antes del turno</label>
+      <select id="icsAlarma" style="width:100%;padding:8px;border-radius:8px;border:1px solid #cbd5e1;font-size:14px">
+        <option value="0">Sin alarma</option>
+        <option value="30">30 minutos antes</option>
+        <option value="60">1 hora antes</option>
+        <option value="120">2 horas antes</option>
+      </select></div>
+    <div id="icsResumen" style="font-size:12px;color:#334155;background:#f1f5f9;border-radius:10px;padding:8px 10px;margin:4px 0 10px"></div>
+    <div style="font-size:11px;color:#92400e;background:#fef3c7;border-radius:10px;padding:7px 9px;margin-bottom:12px;line-height:1.4">El calendario no se actualiza solo: si cambias un turno, vuelve a exportar. Si ya importaste ese mes, los eventos se actualizan en vez de duplicarse (según la app de calendario).</div>
+    <div class="modal-btns" style="gap:8px">
+      <button class="btn-cancel" onclick="cerrarIcs()">Cerrar</button>
+      <button class="btn-ok" onclick="exportarIcs(false)">Añadir al calendario</button>
+    </div>
+    <div style="text-align:center;margin-top:10px"><a href="#" onclick="exportarIcs(true);return false" style="font-size:12px;color:#1e3a6e;text-decoration:underline">Descargar solo el archivo (.ics)</a></div>
+  </div>
+</div>
 <div class="modal-overlay" id="novedadesOverlay">
   <div class="modal" style="border-radius:20px;max-width:500px;padding:20px 16px 24px;max-height:85vh;overflow-y:auto">
     <h3>🆕 Novedades · Versión 2.5</h3>
@@ -7847,6 +7884,103 @@ function navPistas(act){
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
 })();
+
+// ===== Exportar al calendario (.ics) =====
+var ICS_KEY='cuadrante_ics';
+function icsPref(){ try{ return JSON.parse(localStorage.getItem(ICS_KEY)||'{}')||{}; }catch(e){ return {}; } }
+function abrirIcs(){
+  var p=icsPref();
+  ['Rango','Incluir','Alarma'].forEach(function(k){ var el=document.getElementById('ics'+k); var v=p[k.toLowerCase()]; if(el&&v!=null) el.value=v; });
+  ['icsRango','icsIncluir','icsAlarma'].forEach(function(id){ var el=document.getElementById(id); if(el) el.onchange=icsActualizarResumen; });
+  icsActualizarResumen();
+  document.getElementById('icsOverlay').classList.add('open');
+}
+function cerrarIcs(){ document.getElementById('icsOverlay').classList.remove('open'); }
+function _icsHora(t){ return /^\d{1,2}:\d{2}$/.test(t||''); }
+function _icsPad(n){ return (n<10?'0':'')+n; }
+// Devuelve la lista de eventos según las opciones elegidas
+function icsConstruirEventos(rango,incluir){
+  var ev=[];
+  var desde=year+'-'+_icsPad(month+1)+'-01';
+  var hasta=(rango==='mes')?year+'-'+_icsPad(month+1)+'-31':'9999-12-31';
+  Object.keys(shifts).sort().forEach(function(k){
+    if(k<desde||k>hasta) return;
+    var s=shifts[k]; if(!s||!s.t) return;
+    var t=s.t, tObj=TURNOS[t], label=tObj?tObj.label:t;
+    var def=TURNO_HORAS_DEF[t]||{};
+    var hv=''; try{ hv=getHorasServicioRegistro(k,s)+'h'; }catch(e){}
+    if(t==='D'){
+      var iniM=s.iniM||'07:00', finM=s.finM||'14:30', iniN=s.iniN||'22:30', finN=s.finN||'06:00';
+      ev.push({uid:k+'-DM',fecha:k,ini:iniM,fin:finM,titulo:'Doblete · mañana',desc:'Doblete ('+hv+')'});
+      ev.push({uid:k+'-DN',fecha:k,ini:iniN,fin:finN,titulo:'Doblete · noche',desc:'Doblete ('+hv+')'});
+    } else if(t==='M'||t==='T'||t==='N'){
+      var ini=s.ini||def.ini, fin=s.fin||def.fin;
+      if(!_icsHora(ini)||!_icsHora(fin)) return;
+      var vm=null; try{ vm=varDeTurno(t,s); }catch(e){}
+      ev.push({uid:k+'-'+t,fecha:k,ini:ini,fin:fin,titulo:label+(vm&&vm.e?' ('+vm.e+')':''),desc:label+(vm&&vm.e?' · variante '+vm.e:'')+(hv?' ('+hv+')':'')});
+    } else if(incluir==='todo'){
+      if(t==='L'||t==='S') return;
+      var ini2=s.ini||def.ini, fin2=s.fin||def.fin;
+      ev.push({uid:k+'-'+t,fecha:k,todoDia:true,titulo:label,desc:label});
+    } else if((t==='ESS'||t==='CS')&&_icsHora(s.ini)&&_icsHora(s.fin)){
+      ev.push({uid:k+'-'+t,fecha:k,ini:s.ini,fin:s.fin,titulo:label,desc:label+(hv?' ('+hv+')':'')});
+    }
+  });
+  return ev;
+}
+function icsActualizarResumen(){
+  var r=document.getElementById('icsRango').value, i=document.getElementById('icsIncluir').value;
+  var ev=icsConstruirEventos(r,i), el=document.getElementById('icsResumen');
+  el.innerText = ev.length ? ('Se crearán '+ev.length+' evento'+(ev.length===1?'':'s')+'.') : 'No hay turnos que exportar con estas opciones.';
+}
+function _icsEsc(t){ return String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n'); }
+function _icsFold(l){ var o=[]; while(l.length>70){ o.push(l.slice(0,70)); l=' '+l.slice(70); } o.push(l); return o.join('\r\n'); }
+function _icsFecha(f,h){ return f.replace(/-/g,'')+(h?'T'+_icsPad(parseInt(h.split(':')[0]))+h.split(':')[1]+'00':''); }
+function icsGenerar(ev,alarma){
+  var ahora=new Date(), stamp=ahora.getUTCFullYear()+_icsPad(ahora.getUTCMonth()+1)+_icsPad(ahora.getUTCDate())+'T'+_icsPad(ahora.getUTCHours())+_icsPad(ahora.getUTCMinutes())+_icsPad(ahora.getUTCSeconds())+'Z';
+  var seq=Math.floor(ahora.getTime()/60000);
+  var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CUADRANTE//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Cuadrante'];
+  ev.forEach(function(e){
+    L.push('BEGIN:VEVENT','UID:cuadrante-'+e.uid+'@cuadrante.app','DTSTAMP:'+stamp,'SEQUENCE:'+seq);
+    if(e.todoDia){
+      var d=new Date(e.fecha+'T12:00:00'); d.setDate(d.getDate()+1);
+      var fin=d.getFullYear()+'-'+_icsPad(d.getMonth()+1)+'-'+_icsPad(d.getDate());
+      L.push('DTSTART;VALUE=DATE:'+_icsFecha(e.fecha),'DTEND;VALUE=DATE:'+_icsFecha(fin),'TRANSP:TRANSPARENT');
+    } else {
+      var a=e.ini.split(':'), b=e.fin.split(':');
+      var finFecha=e.fecha;
+      if(parseInt(b[0])*60+parseInt(b[1])<=parseInt(a[0])*60+parseInt(a[1])){ var d2=new Date(e.fecha+'T12:00:00'); d2.setDate(d2.getDate()+1); finFecha=d2.getFullYear()+'-'+_icsPad(d2.getMonth()+1)+'-'+_icsPad(d2.getDate()); }
+      L.push('DTSTART:'+_icsFecha(e.fecha,e.ini),'DTEND:'+_icsFecha(finFecha,e.fin));
+    }
+    L.push('SUMMARY:'+_icsEsc(e.titulo),'DESCRIPTION:'+_icsEsc(e.desc||''));
+    if(alarma>0&&!e.todoDia) L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+_icsEsc(e.titulo),'TRIGGER:-PT'+alarma+'M','END:VALARM');
+    L.push('END:VEVENT');
+  });
+  L.push('END:VCALENDAR');
+  return L.map(_icsFold).join('\r\n')+'\r\n';
+}
+function exportarIcs(soloDescargar){
+  var r=document.getElementById('icsRango').value, inc=document.getElementById('icsIncluir').value, al=parseInt(document.getElementById('icsAlarma').value)||0;
+  try{ localStorage.setItem(ICS_KEY,JSON.stringify({rango:r,incluir:inc,alarma:String(al)})); }catch(e){}
+  var ev=icsConstruirEventos(r,inc);
+  if(!ev.length){ icsActualizarResumen(); return; }
+  var txt=icsGenerar(ev,al);
+  var nombre='cuadrante-'+(r==='mes'?year+'-'+_icsPad(month+1):'desde-'+year+'-'+_icsPad(month+1))+'.ics';
+  var blob=new Blob([txt],{type:'text/calendar;charset=utf-8'});
+  function descargar(){
+    try{ var u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download=nombre; document.body.appendChild(a); a.click(); setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(u); },1500); }catch(e){ alert('No se pudo crear el archivo.'); }
+  }
+  if(!soloDescargar){
+    try{
+      var f=new File([blob],nombre,{type:'text/calendar'});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){
+        navigator.share({files:[f],title:'Cuadrante'}).then(cerrarIcs).catch(function(err){ if(err&&err.name!=='AbortError') descargar(); });
+        return;
+      }
+    }catch(e){}
+  }
+  descargar(); cerrarIcs();
+}
 
 (function(){
   function go(){ var d=document.getElementById('accIncentivos'); if(d) d.addEventListener('toggle',function(){ if(d.open){ try{ initIncentivosTab(); }catch(e){} } }); }
