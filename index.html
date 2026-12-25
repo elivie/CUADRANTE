@@ -1171,6 +1171,15 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <div class="rule-row"><span>🏛️ en la celda</span><strong>Festivo laborable (genera DF)</strong></div>
     </div>
 
+    <div class="sec-title" style="font-size:14px" id="ayudaCalendario">📲 Añadir turnos al calendario del iPhone</div>
+    <div class="rule-card" style="margin-bottom:10px">
+      <div class="rule-row"><span>1. Exportar</span><strong>Cuadrante → «Añadir al calendario» → «Añadir todo»</strong></div>
+      <div class="rule-row"><span>2. Elegir calendario</span><strong>iOS te pregunta en cuál guardarlos. Marca uno y pulsa ✓</strong></div>
+      <div class="rule-row"><span>Calendario aparte (recomendado)</span><strong>En esa lista, pulsa «Añadir calendario» abajo del todo y llámalo «Cuadrante»</strong></div>
+      <div class="rule-row"><span>Quitar todos los turnos</span><strong>Elimina el calendario «Cuadrante» y se van todos de golpe</strong></div>
+      <div class="rule-row"><span>Si los guardas en tu calendario de siempre</span><strong>Para quitarlos hay que borrarlos uno a uno</strong></div>
+    </div>
+
     <div class="sec-title" style="font-size:14px">🎯 Tipos de turno</div>
     <div class="rule-card" style="margin-bottom:10px">
       <div class="rule-row"><span>🌅 Mañana (M)</span><strong>Horario configurable en Ajustes</strong></div>
@@ -1396,7 +1405,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
         <option value="120">2 horas antes</option>
       </select></div>
     <div id="icsResumen" style="font-size:12px;color:#334155;background:#f1f5f9;border-radius:10px;padding:8px 10px;margin:4px 0 10px"></div>
-    <div style="font-size:11px;color:#92400e;background:#fef3c7;border-radius:10px;padding:7px 9px;margin-bottom:12px;line-height:1.4">El calendario no se actualiza solo: si cambias un turno, vuelve a exportar. Si ya importaste ese mes, los eventos se actualizan en vez de duplicarse (según la app de calendario).<br><b>Consejo:</b> crea antes en Calendario un calendario llamado «Cuadrante» y elígelo abajo al importar. Si luego quieres quitar los turnos, borras ese calendario y se van todos de golpe.</div>
+    <div style="font-size:11px;color:#92400e;background:#fef3c7;border-radius:10px;padding:7px 9px;margin-bottom:12px;line-height:1.4">El calendario no se actualiza solo: si cambias un turno, vuelve a exportar. Si ya importaste ese mes, los eventos se actualizan en vez de duplicarse (según la app de calendario).<br><b>Ojo:</b> al pulsar «Añadir todo», iOS te deja elegir en qué calendario se guardan. Si eliges el tuyo de siempre, para quitarlos habrá que borrarlos uno a uno; si creas uno aparte, se quitan todos a la vez. <a href="#" onclick="icsIrAyuda();return false" style="color:#92400e;font-weight:700;text-decoration:underline">Mira la guía en Ayuda</a>.</div>
     <div class="modal-btns" style="gap:8px">
       <button class="btn-cancel" onclick="cerrarIcs()">Cerrar</button>
       <button class="btn-ok" onclick="exportarIcs('cal')">Añadir al calendario</button>
@@ -7966,6 +7975,13 @@ async function icsUrlWorker(txt){
   var buf=new Uint8Array(await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
   var b='', i; for(i=0;i<buf.length;i++) b+=String.fromCharCode(buf[i]);
   return ICS_WORKER+'/?d='+btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function icsIrAyuda(){
+  cerrarIcs();
+  var nb=null, bs=document.querySelectorAll('nav button');
+  for(var i=0;i<bs.length;i++){ if(/ayuda/i.test(bs[i].textContent)) nb=bs[i]; }
+  showView('ayuda',nb);
+  setTimeout(function(){ var e=document.getElementById('ayudaCalendario'); if(e) e.scrollIntoView({behavior:'smooth',block:'start'}); },80);
 }
 function _icsEsApple(){ try{ return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1); }catch(e){ return false; } }
 function exportarIcs(modo){
