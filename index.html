@@ -1312,7 +1312,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.5</strong> <span style="opacity:.65;white-space:nowrap">(compilación 25/12/2026 17:41)</span> · Todos los derechos reservados ·
+  <strong>© 2026 elivie · CUADRANTE v2.5</strong> <span style="opacity:.65;white-space:nowrap">(compilación 25/12/2026 17:48)</span> · Todos los derechos reservados ·
   <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button> ·
   <a class="license-link" href="mailto:elivie@outlook.es">Contacto: elivie@outlook.es</a>
 </footer>
@@ -3039,7 +3039,7 @@ function loadReadOnlyMode(){
 // TEMA: claro / oscuro / automático (según el sistema)
 // ===========================================================================
 function applyTheme(){
-  var mode = localStorage.getItem('cuadrante_theme') || 'auto';
+  var mode = localStorage.getItem('cuadrante_theme') || 'dark';
   var dark = mode === 'dark' || (mode === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
   document.body.classList.toggle('dark-mode', dark);
   document.documentElement.classList.toggle('dark-mode', dark);
@@ -3058,7 +3058,7 @@ function loadTheme(){
   applyTheme();
   if(window.matchMedia){
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(){
-      if((localStorage.getItem('cuadrante_theme')||'auto') === 'auto') applyTheme();
+      if((localStorage.getItem('cuadrante_theme')||'dark') === 'auto') applyTheme();
     });
   }
 }
