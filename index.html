@@ -1301,7 +1301,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.5</strong> <span style="opacity:.65;white-space:nowrap">(compilación 25/12/2026 16:06)</span> · Todos los derechos reservados ·
+  <strong>© 2026 elivie · CUADRANTE v2.5</strong> <span style="opacity:.65;white-space:nowrap">(compilación 25/12/2026 17:16)</span> · Todos los derechos reservados ·
   <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button> ·
   <a class="license-link" href="mailto:elivie@outlook.es">Contacto: elivie@outlook.es</a>
 </footer>
@@ -8146,6 +8146,26 @@ function cadNumeros(){
   var t=cadNorm((document.getElementById('cfgCadenciaPatron')||{}).value).split(/[\-,]+/).filter(Boolean);
   el.innerHTML=t.map(function(x,i){ return '<span style="display:inline-block;margin-right:6px"><b>'+(i+1)+'</b>·'+x+'</span>'; }).join('');
 }
+// Aviso al grabar un turno: si el cambio provoca un descanso sin respetar, sale un mensaje en el momento.
+function _descClaves(dia){
+  var o={items:[]}; try{ if(!descCfg().on) return o; var p=String(dia).split('-'); o=descCalcular(parseInt(p[0]),parseInt(p[1])-1); }catch(e){}
+  return o;
+}
+function _descAvisarCambio(dia,antes){
+  try{
+    var ya={}; antes.items.forEach(function(i){ ya[i.tipo+i.fecha]=1; });
+    var nuevos=_descClaves(dia).items.filter(function(i){ return !ya[i.tipo+i.fecha]; });
+    if(!nuevos.length) return;
+    var i=nuevos[0], f=i.fecha.split('-');
+    showToast('⚠ '+f[2]+'/'+f[1]+': '+descTexto(i)+(nuevos.length>1?' (+'+(nuevos.length-1)+' avisos más)':''));
+  }catch(e){}
+}
+(function(){
+  var g0=guardarTurnoAsignado;
+  guardarTurnoAsignado=function(day){ var a=_descClaves(day), r=g0.apply(this,arguments); _descAvisarCambio(day,a); return r; };
+  var s0=saveModal;
+  saveModal=function(){ var d=modalDay, a=d?_descClaves(d):{items:[]}, r=s0.apply(this,arguments); if(d) _descAvisarCambio(d,a); return r; };
+})();
 var ICS_KEY='cuadrante_ics';
 function icsPref(){ try{ return JSON.parse(localStorage.getItem(ICS_KEY)||'{}')||{}; }catch(e){ return {}; } }
 function abrirIcs(){
