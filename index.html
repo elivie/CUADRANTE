@@ -7920,22 +7920,34 @@ function icsConstruirEventos(rango,incluir){
     var hv=''; try{ hv=getHorasServicioRegistro(k,s)+'h'; }catch(e){}
     if(t==='D'){
       var iniM=s.iniM||'07:00', finM=s.finM||'14:30', iniN=s.iniN||'22:30', finN=s.finN||'06:00';
-      ev.push({uid:k+'-DM',fecha:k,ini:iniM,fin:finM,titulo:'Doblete · mañana',desc:'Doblete ('+hv+')'});
-      ev.push({uid:k+'-DN',fecha:k,ini:iniN,fin:finN,titulo:'Doblete · noche',desc:'Doblete ('+hv+')'});
+      ev.push({uid:k+'-1',fecha:k,ini:iniM,fin:finM,titulo:'Doblete · mañana',desc:'Doblete ('+hv+')'});
+      ev.push({uid:k+'-2',fecha:k,ini:iniN,fin:finN,titulo:'Doblete · noche',desc:'Doblete ('+hv+')'});
     } else if(t==='M'||t==='T'||t==='N'){
       var ini=s.ini||def.ini, fin=s.fin||def.fin;
       if(!_icsHora(ini)||!_icsHora(fin)) return;
       var vm=null; try{ vm=varDeTurno(t,s); }catch(e){}
-      ev.push({uid:k+'-'+t,fecha:k,ini:ini,fin:fin,titulo:label+(vm&&vm.e?' ('+vm.e+')':''),desc:label+(vm&&vm.e?' · variante '+vm.e:'')+(hv?' ('+hv+')':'')});
+      ev.push({uid:k+'-1',fecha:k,ini:ini,fin:fin,titulo:label+(vm&&vm.e?' ('+vm.e+')':''),desc:label+(vm&&vm.e?' · variante '+vm.e:'')+(hv?' ('+hv+')':'')});
     } else if(incluir==='todo'){
       if(t==='L'||t==='S') return;
       var ini2=s.ini||def.ini, fin2=s.fin||def.fin;
-      ev.push({uid:k+'-'+t,fecha:k,todoDia:true,titulo:label,desc:label});
+      ev.push({uid:k+'-1',fecha:k,todoDia:true,titulo:label,desc:label});
     } else if((t==='ESS'||t==='CS')&&_icsHora(s.ini)&&_icsHora(s.fin)){
-      ev.push({uid:k+'-'+t,fecha:k,ini:s.ini,fin:s.fin,titulo:label,desc:label+(hv?' ('+hv+')':'')});
+      ev.push({uid:k+'-1',fecha:k,ini:s.ini,fin:s.fin,titulo:label,desc:label+(hv?' ('+hv+')':'')});
     }
   });
   return ev;
+}
+var ICS_UIDS_KEY='cuadrante_ics_uids';
+function icsCancelados(ev,rango){
+  var prev={}; try{ prev=JSON.parse(localStorage.getItem(ICS_UIDS_KEY)||'{}')||{}; }catch(e){}
+  var desde=year+'-'+_icsPad(month+1)+'-01', hasta=(rango==='mes')?year+'-'+_icsPad(month+1)+'-31':'9999-12-31';
+  var ahora={}; ev.forEach(function(e){ ahora[e.uid]=1; });
+  var canc=[]; Object.keys(prev).forEach(function(u){
+    var f=prev[u]; if(f>=desde&&f<=hasta&&!ahora[u]){ canc.push({uid:u,fecha:f,cancel:true}); delete prev[u]; }
+  });
+  ev.forEach(function(e){ prev[e.uid]=e.fecha; });
+  try{ localStorage.setItem(ICS_UIDS_KEY,JSON.stringify(prev)); }catch(e){}
+  return canc;
 }
 function icsActualizarResumen(){
   var r=document.getElementById('icsRango').value, i=document.getElementById('icsIncluir').value;
@@ -7952,6 +7964,12 @@ function icsGenerar(ev,alarma){
   var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CUADRANTE//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Cuadrante'];
   ev.forEach(function(e){
     L.push('BEGIN:VEVENT','UID:cuadrante-'+e.uid+'@cuadrante.app','DTSTAMP:'+stamp,'SEQUENCE:'+seq);
+    if(e.cancel){
+      var dc=new Date(e.fecha+'T12:00:00'); dc.setDate(dc.getDate()+1);
+      var fc=dc.getFullYear()+'-'+_icsPad(dc.getMonth()+1)+'-'+_icsPad(dc.getDate());
+      L.push('STATUS:CANCELLED','DTSTART;VALUE=DATE:'+_icsFecha(e.fecha),'DTEND;VALUE=DATE:'+_icsFecha(fc),'SUMMARY:Turno cancelado','END:VEVENT');
+      return;
+    }
     if(e.todoDia){
       var d=new Date(e.fecha+'T12:00:00'); d.setDate(d.getDate()+1);
       var fin=d.getFullYear()+'-'+_icsPad(d.getMonth()+1)+'-'+_icsPad(d.getDate());
@@ -7989,7 +8007,7 @@ function exportarIcs(modo){
   try{ localStorage.setItem(ICS_KEY,JSON.stringify({rango:r,incluir:inc,alarma:String(al)})); }catch(e){}
   var ev=icsConstruirEventos(r,inc);
   if(!ev.length){ icsActualizarResumen(); return; }
-  var txt=icsGenerar(ev,al);
+  var txt=icsGenerar(ev.concat(icsCancelados(ev,r)),al);
   var nombre='cuadrante-'+(r==='mes'?year+'-'+_icsPad(month+1):'desde-'+year+'-'+_icsPad(month+1))+'.ics';
   var blob=new Blob([txt],{type:'text/calendar;charset=utf-8'});
   function descargar(){
