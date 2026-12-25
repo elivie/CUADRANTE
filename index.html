@@ -1301,7 +1301,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.5</strong> <span style="opacity:.65;white-space:nowrap">(compilación 25/12/2026 15:06)</span> · Todos los derechos reservados ·
+  <strong>© 2026 elivie · CUADRANTE v2.5</strong> <span style="opacity:.65;white-space:nowrap">(compilación 25/12/2026 16:06)</span> · Todos los derechos reservados ·
   <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button> ·
   <a class="license-link" href="mailto:elivie@outlook.es">Contacto: elivie@outlook.es</a>
 </footer>
@@ -1848,9 +1848,30 @@ function loadFestivosExtra(){
   try{
     var s = localStorage.getItem('cuadrante_festivos');
     if(s) festivosExtra = JSON.parse(s);
+    _festDirty=true;
   } catch(e){ festivosExtra = {}; }
 }
 
+// Un festivo debe estar guardado en la lista del año de SU fecha (p. ej. 06/01/2028 en 2028, aunque se añadiera
+// desde la pantalla de 2027). Si no, ni el calendario ni el contador de DF lo encuentran. Se corrige solo.
+var _festDirty=true;
+function festNormalizar(){
+  _festDirty=false; var cambio=false;
+  Object.keys(festivosExtra).forEach(function(k){
+    var m=k.match(/^(deleted_|nombres_)?(\d{4})$/); if(!m) return;
+    var pref=m[1]||'', arr=festivosExtra[k];
+    if(Array.isArray(arr)){
+      arr.slice().forEach(function(d){
+        var yd=String(d).slice(0,4); if(yd===m[2]||!/^\d{4}$/.test(yd)) return;
+        var nk=pref+yd; if(!Array.isArray(festivosExtra[nk])) festivosExtra[nk]=[];
+        if(festivosExtra[nk].indexOf(d)<0) festivosExtra[nk].push(d);
+        arr.splice(arr.indexOf(d),1); cambio=true;
+        var nm=festivosExtra['nombres_'+m[2]]; if(!pref&&nm&&nm[d]){ var dst=festivosExtra['nombres_'+yd]=festivosExtra['nombres_'+yd]||{}; dst[d]=nm[d]; delete nm[d]; }
+      });
+    }
+  });
+  if(cambio) saveFestivosExtra();
+}
 function saveFestivosExtra(){
   try{ localStorage.setItem('cuadrante_festivos', JSON.stringify(festivosExtra)); } catch(e){}
 }
@@ -1946,6 +1967,7 @@ function setComunidad(v){
 
 // Devuelve todos los festivos de un año (base + extra, respetando eliminaciones)
 function getFestivosDeAnio(y){
+  if(_festDirty) festNormalizar();
   var base    = festBaseAnio(y);
   var extra   = (festivosExtra[String(y)] || []).slice();
   var deleted = (festivosExtra['deleted_'+String(y)] || []);
@@ -2648,7 +2670,7 @@ function applyGistPayload(parsed, remoteTs){
   if(parsed.shifts && typeof parsed.shifts === 'object') shifts = parsed.shifts;
   if(typeof _undoReset==='function') _undoReset();
   if(parsed.cfg && typeof parsed.cfg === 'object') cfg = Object.assign(cfg, parsed.cfg);
-  if(parsed.festivosExtra && typeof parsed.festivosExtra === 'object') festivosExtra = parsed.festivosExtra;
+  if(parsed.festivosExtra && typeof parsed.festivosExtra === 'object'){ festivosExtra = parsed.festivosExtra; _festDirty=true; }
   if(parsed.incentivosManual && typeof parsed.incentivosManual === 'object') incentivosManual = parsed.incentivosManual;
   var ts = remoteTs || (parsed.ts ? new Date(parsed.ts).getTime() : Date.now());
   if(!isFinite(ts)) ts = Date.now();
@@ -6251,7 +6273,7 @@ function importarDatos(e){
       if(confirm('¿Cargar copia de seguridad? Se mezclarán o sobrescribirán tus turnos actuales.')){
         shifts = Object.assign(shifts, parsed.shifts);
         if(parsed.cfg) cfg = Object.assign(cfg, parsed.cfg);
-        if(parsed.festivosExtra){ festivosExtra = Object.assign(festivosExtra, parsed.festivosExtra); saveFestivosExtra(); }
+        if(parsed.festivosExtra){ festivosExtra = Object.assign(festivosExtra, parsed.festivosExtra); _festDirty=true; saveFestivosExtra(); }
         if(parsed.incentivosManual){ incentivosManual = Object.assign(incentivosManual, parsed.incentivosManual); try{ localStorage.setItem('cuadrante_incentivos_manual', JSON.stringify(incentivosManual)); }catch(e2){} }
         save(); applyConfig(); renderAll();
         var msg = document.getElementById('importMsg');
@@ -6422,9 +6444,9 @@ function agregarFestivo(){
   var fecha = document.getElementById('festNewDate').value;
   var nombre = (document.getElementById('festNewNombre').value || '').trim();
   if(!fecha){ showToast('Selecciona una fecha'); return; }
-  var y = String(festEditorAnio);
+  var y = String(fecha).slice(0,4);
   if(!festivosExtra[y]) festivosExtra[y] = [];
-  if(getFestivosDeAnio(festEditorAnio).indexOf(fecha) >= 0){
+  if(getFestivosDeAnio(parseInt(y)).indexOf(fecha) >= 0){
     showToast('Ese festivo ya existe para '+y); return;
   }
   festivosExtra[y].push(fecha);
