@@ -7931,7 +7931,8 @@ function icsConstruirEventos(rango,incluir){
 function icsActualizarResumen(){
   var r=document.getElementById('icsRango').value, i=document.getElementById('icsIncluir').value;
   var ev=icsConstruirEventos(r,i), el=document.getElementById('icsResumen');
-  el.innerText = ev.length ? ('Se crearán '+ev.length+' evento'+(ev.length===1?'':'s')+'.') : 'No hay turnos que exportar con estas opciones.';
+  el.innerText = ev.length ? ('Se crearán '+ev.length+' evento'+(ev.length===1?'':'s')+'.') : 'No hay turnos que exportar con estas opciones. Prueba con «Todo» o cambia de mes.';
+  var b=document.querySelector('#icsOverlay .btn-ok'); if(b){ b.disabled=!ev.length; b.style.opacity=ev.length?'':'.45'; }
 }
 function _icsEsc(t){ return String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n'); }
 function _icsFold(l){ var o=[]; while(l.length>70){ o.push(l.slice(0,70)); l=' '+l.slice(70); } o.push(l); return o.join('\r\n'); }
@@ -7959,6 +7960,13 @@ function icsGenerar(ev,alarma){
   L.push('END:VCALENDAR');
   return L.map(_icsFold).join('\r\n')+'\r\n';
 }
+var ICS_WORKER='https://cuadrante.elivie.workers.dev';
+async function icsUrlWorker(txt){
+  if(typeof CompressionStream==='undefined') return null;
+  var buf=new Uint8Array(await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+  var b='', i; for(i=0;i<buf.length;i++) b+=String.fromCharCode(buf[i]);
+  return ICS_WORKER+'/?d='+btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
 function _icsEsApple(){ try{ return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1); }catch(e){ return false; } }
 function exportarIcs(modo){
   var r=document.getElementById('icsRango').value, inc=document.getElementById('icsIncluir').value, al=parseInt(document.getElementById('icsAlarma').value)||0;
@@ -7982,14 +7990,13 @@ function exportarIcs(modo){
     }catch(e){}
     descargar(); cerrarIcs(); return;
   }
-  // modo 'cal': en iPhone/iPad se abre el blob como calendario para que iOS ofrezca «Añadir todos»
+  // modo 'cal': en iPhone/iPad abrir blob/data no funciona (ventana en blanco), se usa la hoja de compartir
   if(_icsEsApple()){
-    try{
-      var u2=URL.createObjectURL(blob), w=window.open(u2,'_blank');
-      if(w){ setTimeout(function(){ URL.revokeObjectURL(u2); },60000); cerrarIcs(); return; }
-    }catch(e){}
-    // si el navegador bloquea la ventana, usar la hoja de compartir
-    exportarIcs('share'); return;
+    icsUrlWorker(txt).then(function(url){
+      if(url&&url.length<12000){ cerrarIcs(); window.location.href=url; }
+      else exportarIcs('share');
+    }).catch(function(){ exportarIcs('share'); });
+    return;
   }
   descargar(); cerrarIcs();
 }
