@@ -1021,6 +1021,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     </div>
   </div>
     </details>
+    <div class="ajustes-grupo"><b>Personalizar</b><span>A tu gusto: aspecto de la app y preferencias.</span></div>
     <details class="ajustes-acc" id="accDescansos"><summary><span class="acc-t">😴 Descansos entre servicios<small class="acc-sub">Avisos si no se respetan las horas de descanso.</small></span></summary>
       <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:10px"><input type="checkbox" id="cfgDescOn" style="width:22px;height:22px" onchange="saveDescCfg()"> Mostrar avisos (⚠ en el calendario y en Resumen)</label>
       <div class="ig"><label class="il">Descanso entre servicios (h)</label><input type="text" inputmode="decimal" id="cfgDescDiario" onchange="saveDescCfg()"></div>
@@ -1032,18 +1033,6 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <div class="ig"><label class="il">…y en verano (15 jun – 15 sep)</label><input type="text" inputmode="numeric" id="cfgDescFindeVer" onchange="saveDescCfg()"></div>
       <div style="font-size:11px;color:#64748b;line-height:1.4">Descanso entre servicios (art. 14): solo régimen general. Fines de semana (art. 15): todos menos turno fijo. Valores de la OG 11/2014. Cámbialos si la norma cambia o prefieres ser más estricto.</div>
     </details>
-    <details class="ajustes-acc" id="accCompartir" ontoggle="cfgCompRender()"><summary><span class="acc-t">🤝 Compartir mi configuración<small class="acc-sub">Pásale tus ajustes a un compañero de confianza.</small></span></summary>
-      <div class="info-box" style="margin-bottom:8px">Genera un enlace con tus ajustes (horarios, compañeros, cuantías de nómina, cadencia…) para que un compañero los cargue sin escribirlos uno a uno. <strong>No incluye</strong> tu nombre, tu antigüedad, tu IRPF ni tus turnos. Los datos van dentro del enlace, no se guardan en ningún servidor: <strong>mándalo solo a gente de confianza</strong>.</div>
-      <div id="cfgCompGrupos" style="margin-bottom:8px"></div>
-      <button class="btn-ok" style="width:100%;margin-bottom:6px" onclick="cfgCompartirEnlace()">📤 Compartir por enlace</button>
-      <button class="btn-import" style="width:100%;margin:0 0 12px" onclick="cfgCompartirArchivo()">💾 Guardar como archivo</button>
-      <div class="sec-title" style="font-size:13px">📥 Recibir la configuración de otro</div>
-      <div class="info-box" style="margin:6px 0">Si te pasan un <strong>enlace</strong> y lo abres, se abre en el navegador. Si usas la app instalada en la pantalla de inicio, <strong>copia el enlace y pégalo aquí</strong>.</div>
-      <textarea id="cfgCompPegar" rows="3" placeholder="Pega aquí el enlace o el código" style="width:100%;box-sizing:border-box;border-radius:10px;padding:8px;font-size:13px"></textarea>
-      <button class="btn-ok" style="width:100%;margin-top:6px" onclick="cfgCompImportarPegado()">Importar desde lo pegado</button>
-      <label class="btn-import" style="display:block;text-align:center;margin:8px 0 0;cursor:pointer">📂 Importar desde archivo<input type="file" accept=".json,application/json" style="display:none" onchange="cfgCompImportarArchivo(this)"></label>
-    </details>
-    <div class="ajustes-grupo"><b>Personalizar</b><span>A tu gusto: aspecto de la app y preferencias.</span></div>
     <details class="ajustes-acc"><summary><span class="acc-t">🎨 Apariencia<small class="acc-sub">Modo claro u oscuro, estilo y colores de los turnos.</small></span></summary>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
       <button type="button" id="cfgThemeLight" class="theme-btn" onclick="setTheme('light')" style="border:2px solid #ddd;border-radius:9px;padding:10px 4px;background:#fff;cursor:pointer;font-size:12px;font-weight:700">☀️<br>Claro</button>
@@ -1138,6 +1127,17 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
     <div class="divider"></div>
     <button class="danger-btn" onclick="borrarAnio()">🗑️ Borrar datos del año actual</button>
+    </details>
+    <details class="ajustes-acc" id="accCompartir" ontoggle="cfgCompRender()"><summary><span class="acc-t">🤝 Compartir mi configuración<small class="acc-sub">Pásale tus ajustes a un compañero de confianza.</small></span></summary>
+      <div class="info-box" style="margin-bottom:8px">Genera un enlace con tus ajustes (horarios, compañeros, cuantías de nómina, cadencia…) para que un compañero los cargue sin escribirlos uno a uno. <strong>No incluye</strong> tu nombre, tu antigüedad, tu IRPF ni tus turnos. Los datos van dentro del enlace, no se guardan en ningún servidor: <strong>mándalo solo a gente de confianza</strong>.</div>
+      <div id="cfgCompGrupos" style="margin-bottom:8px"></div>
+      <button class="btn-ok" style="width:100%;margin-bottom:6px" onclick="cfgCompartirEnlace()">📤 Compartir por enlace</button>
+      <button class="btn-import" style="width:100%;margin:0 0 12px" onclick="cfgCompartirArchivo()">💾 Guardar como archivo</button>
+      <div class="sec-title" style="font-size:13px">📥 Recibir la configuración de otro</div>
+      <div class="info-box" style="margin:6px 0">Si te pasan un <strong>enlace</strong> y lo abres, se abre en el navegador. Si usas la app instalada en la pantalla de inicio, <strong>copia el enlace y pégalo aquí</strong>.</div>
+      <textarea id="cfgCompPegar" rows="3" placeholder="Pega aquí el enlace o el código" style="width:100%;box-sizing:border-box;border-radius:10px;padding:8px;font-size:13px"></textarea>
+      <button class="btn-ok" style="width:100%;margin-top:6px" onclick="cfgCompImportarPegado()">Importar desde lo pegado</button>
+      <label class="btn-import" style="display:block;text-align:center;margin:8px 0 0;cursor:pointer">📂 Importar desde archivo<input type="file" accept=".json,application/json" style="display:none" onchange="cfgCompImportarArchivo(this)"></label>
     </details>
     <details class="ajustes-acc"><summary><span class="acc-t">☁️ Sincronización GitHub Gist cifrada (avanzado)<small class="acc-sub">Avanzado: copia cifrada en la nube. Si dudas, no lo toques.</small></span></summary>
     <div class="rule-card" style="margin-bottom:8px">
@@ -1341,7 +1341,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.5</strong> <span style="opacity:.65;white-space:nowrap">(compilación 25/12/2026 17:51)</span> · Todos los derechos reservados ·
+  <strong>© 2026 elivie · CUADRANTE v2.5</strong> <span style="opacity:.65;white-space:nowrap">(compilación 25/12/2026 17:56)</span> · Todos los derechos reservados ·
   <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button> ·
   <a class="license-link" href="mailto:elivie@outlook.es">Contacto: elivie@outlook.es</a>
 </footer>
