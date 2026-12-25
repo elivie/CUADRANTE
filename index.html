@@ -5054,7 +5054,9 @@ function calcResumen(){
     rGrid.appendChild(c);
   }
   
+  var creditoMes=getCreditoDASDFPeriodo(p.start,p.end);
   addResCard('⏱️', totalH+'h', 'Horas Totales', 'var(--verde)');
+  if(creditoMes>0) addResCard('🏖️', creditoMes+'h', 'Días no trabajados', '#0e7490');
   var diff=0;
   if(isTurnoFijo()){
     var qInfoRes = getCuatrimestreTurnos(year, month);
@@ -5087,15 +5089,21 @@ function calcResumen(){
     addRow('Referencia mensual', 'No aplicable en turno fijo', false);
     addRow('Referencia oficial del cuatrimestre', qInfoRows.requiredHours+'h ('+qInfoRows.label+')', false);
     addRow('Horas reales acumuladas del mes', totalH+'h', false);
+    if(creditoMes>0) addRow('Horas de días no trabajados (vac., AP, DF, DAS, permisos, bajas)', creditoMes+'h', false);
     addRow('Balance oficial', 'Ver cómputo cuatrimestral', true, true);
   } else if(isRegimenEspecial()){
     var tInfoRows = getTrimestreEspecial(year, month);
     addRow('Referencia mensual', 'No aplicable en mando/especial', false);
     addRow('Referencia oficial del trimestre', tInfoRows.requiredHours+'h ('+tInfoRows.label+')', false);
     addRow('Horas reales acumuladas del mes', totalH+'h', false);
+    if(creditoMes>0) addRow('Horas de días no trabajados (vac., AP, DF, DAS, permisos, bajas)', creditoMes+'h', false);
     addRow('Balance oficial', 'Ver cómputo trimestral', true, true);
   } else {
     addRow('Horas teóricas requeridas', p.requiredHours+'h', false);
+    if(creditoMes>0){
+      addRow('− Días no trabajados (vac., AP, DF, DAS, permisos, bajas)', '−'+creditoMes+'h', false);
+      addRow('Referencia a trabajar este mes', getReferenciaEfectivaPeriodo(p)+'h', true);
+    }
     addRow('Horas reales acumuladas', totalH+'h', false);
     addRow('Diferencia de horas', (diff>=0?'+':'')+diff+'h', true, true);
   }
