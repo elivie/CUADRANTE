@@ -1032,6 +1032,17 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <div class="ig"><label class="il">…y en verano (15 jun – 15 sep)</label><input type="text" inputmode="numeric" id="cfgDescFindeVer" onchange="saveDescCfg()"></div>
       <div style="font-size:11px;color:#64748b;line-height:1.4">Descanso entre servicios (art. 14): solo régimen general. Fines de semana (art. 15): todos menos turno fijo. Valores de la OG 11/2014. Cámbialos si la norma cambia o prefieres ser más estricto.</div>
     </details>
+    <details class="ajustes-acc" id="accCompartir" ontoggle="cfgCompRender()"><summary><span class="acc-t">🤝 Compartir mi configuración<small class="acc-sub">Pásale tus ajustes a un compañero de confianza.</small></span></summary>
+      <div class="info-box" style="margin-bottom:8px">Genera un enlace con tus ajustes (horarios, compañeros, cuantías de nómina, cadencia…) para que un compañero los cargue sin escribirlos uno a uno. <strong>No incluye</strong> tu nombre, tu antigüedad, tu IRPF ni tus turnos. Los datos van dentro del enlace, no se guardan en ningún servidor: <strong>mándalo solo a gente de confianza</strong>.</div>
+      <div id="cfgCompGrupos" style="margin-bottom:8px"></div>
+      <button class="btn-ok" style="width:100%;margin-bottom:6px" onclick="cfgCompartirEnlace()">📤 Compartir por enlace</button>
+      <button class="btn-import" style="width:100%;margin:0 0 12px" onclick="cfgCompartirArchivo()">💾 Guardar como archivo</button>
+      <div class="sec-title" style="font-size:13px">📥 Recibir la configuración de otro</div>
+      <div class="info-box" style="margin:6px 0">Si te pasan un <strong>enlace</strong> y lo abres, se abre en el navegador. Si usas la app instalada en la pantalla de inicio, <strong>copia el enlace y pégalo aquí</strong>.</div>
+      <textarea id="cfgCompPegar" rows="3" placeholder="Pega aquí el enlace o el código" style="width:100%;box-sizing:border-box;border-radius:10px;padding:8px;font-size:13px"></textarea>
+      <button class="btn-ok" style="width:100%;margin-top:6px" onclick="cfgCompImportarPegado()">Importar desde lo pegado</button>
+      <label class="btn-import" style="display:block;text-align:center;margin:8px 0 0;cursor:pointer">📂 Importar desde archivo<input type="file" accept=".json,application/json" style="display:none" onchange="cfgCompImportarArchivo(this)"></label>
+    </details>
     <div class="ajustes-grupo"><b>Personalizar</b><span>A tu gusto: aspecto de la app y preferencias.</span></div>
     <details class="ajustes-acc"><summary><span class="acc-t">🎨 Apariencia<small class="acc-sub">Modo claro u oscuro, estilo y colores de los turnos.</small></span></summary>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
@@ -1301,7 +1312,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.5</strong> <span style="opacity:.65;white-space:nowrap">(compilación 25/12/2026 17:36)</span> · Todos los derechos reservados ·
+  <strong>© 2026 elivie · CUADRANTE v2.5</strong> <span style="opacity:.65;white-space:nowrap">(compilación 25/12/2026 17:41)</span> · Todos los derechos reservados ·
   <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button> ·
   <a class="license-link" href="mailto:elivie@outlook.es">Contacto: elivie@outlook.es</a>
 </footer>
@@ -8188,6 +8199,137 @@ function _descAvisarCambio(dia,antes){
   guardarTurnoAsignado=function(day){ var a=_descClaves(day), r=g0.apply(this,arguments); _descAvisarCambio(day,a); return r; };
   var s0=saveModal;
   saveModal=function(){ var d=modalDay, a=d?_descClaves(d):{items:[]}, r=s0.apply(this,arguments); if(d) _descAvisarCambio(d,a); return r; };
+})();
+// ===========================================================================
+// COMPARTIR CONFIGURACIÓN entre compañeros (enlace o archivo). Nunca incluye nombre, antigüedad, IRPF ni turnos.
+// ===========================================================================
+var CFG_GRUPOS=[
+ {id:'horarios',t:'Horarios de los turnos y variantes',k:['iniM','finM','iniT','finT','iniN','finN','iniDM','finDM','iniDN','finDN','horasTurno','variantes']},
+ {id:'cadencia',t:'Cadencia (patrón y servicios más largos)',k:['cadenciaPatron','cadencia9h','cadenciaExtra']},
+ {id:'regimen',t:'Modalidad de servicio',k:['regimen','horasApEspecial']},
+ {id:'companeros',t:'Lista de compañeros',k:['companeros']},
+ {id:'nomina',t:'Cuantías de nómina',k:['base','destino','espG','espS','res','vest','importeTrienio','erg3','o3','pasivos','mutualidad','extraSalario','extraTrienio','extraDestino','extraEspG','huerfanosOrd','huerfanosExtra','incentivosReal','espSigPts','importeEss','espSigVentanas','tablaHistorial']},
+ {id:'descansos',t:'Avisos de descansos',k:['descAvisos','descDiario','descNoche','descMin','descSemanal','descDasDf','descFinde','descFindeVer']},
+ {id:'festivos',t:'Comunidad y festivos locales añadidos',k:['comunidad'],festivos:true}
+];
+function cfgCompRender(){
+  var box=document.getElementById('cfgCompGrupos'); if(!box||box.children.length) return;
+  box.innerHTML=CFG_GRUPOS.map(function(g){ return '<label style="display:flex;align-items:center;gap:8px;font-size:13px;padding:4px 0"><input type="checkbox" class="cfgCompChk" value="'+g.id+'" checked style="width:20px;height:20px"> '+g.t+'</label>'; }).join('');
+}
+function _b64uEnc(bytes){ var b=''; for(var i=0;i<bytes.length;i++) b+=String.fromCharCode(bytes[i]); return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function _b64uDec(str){ str=str.replace(/-/g,'+').replace(/_/g,'/'); while(str.length%4) str+='='; var b=atob(str), u=new Uint8Array(b.length); for(var i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }
+async function cfgCodificar(obj){
+  var bytes=new TextEncoder().encode(JSON.stringify(obj));
+  if(typeof CompressionStream!=='undefined'){
+    try{ var buf=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); return 'g.'+_b64uEnc(buf); }catch(e){}
+  }
+  return 'j.'+_b64uEnc(bytes);
+}
+async function cfgDecodificar(code){
+  code=String(code||'').trim(); var i=code.indexOf('#cfg='); if(i>=0) code=code.slice(i+5);
+  code=code.replace(/\s+/g,''); if(code.length<4||code.length>400000) throw new Error('formato');
+  var tag=code.slice(0,2), bytes=_b64uDec(code.slice(2));
+  if(tag==='g.') bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  else if(tag!=='j.') throw new Error('formato');
+  var obj=JSON.parse(new TextDecoder().decode(bytes));
+  if(!obj||obj.v!==1||!obj.g||typeof obj.g!=='object') throw new Error('formato');
+  return obj;
+}
+function _cfgSeleccion(){ var r=[]; document.querySelectorAll('.cfgCompChk').forEach(function(c){ if(c.checked) r.push(c.value); }); return r; }
+function cfgConstruir(sel){
+  var g={};
+  CFG_GRUPOS.forEach(function(gr){
+    if(sel.indexOf(gr.id)<0) return; var d={};
+    gr.k.forEach(function(k){ if(cfg[k]!==undefined) d[k]=cfg[k]; });
+    if(gr.festivos) d.extra=festivosExtra;
+    g[gr.id]=d;
+  });
+  return {v:1,g:JSON.parse(JSON.stringify(g))};
+}
+async function cfgCompartirEnlace(){
+  var sel=_cfgSeleccion(); if(!sel.length){ showToast('Marca al menos un grupo'); return; }
+  try{
+    var code=await cfgCodificar(cfgConstruir(sel));
+    var url=location.href.split('#')[0].split('?')[0]+'#cfg='+code;
+    if(navigator.share){ try{ await navigator.share({title:'Configuración de CUADRANTE',text:'Mi configuración de CUADRANTE (solo para compañeros de confianza):',url:url}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
+    try{ await navigator.clipboard.writeText(url); showToast('Enlace copiado'); }catch(e){ window.prompt('Copia este enlace:',url); }
+  }catch(e){ showToast('No se pudo crear el enlace'); }
+}
+async function cfgCompartirArchivo(){
+  var sel=_cfgSeleccion(); if(!sel.length){ showToast('Marca al menos un grupo'); return; }
+  var txt=JSON.stringify(cfgConstruir(sel)), nombre='cuadrante-configuracion.json';
+  try{
+    var f=new File([txt],nombre,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:'Configuración de CUADRANTE'}); return; }
+  }catch(e){ if(e&&e.name==='AbortError') return; }
+  var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'})); a.download=nombre; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1000);
+}
+function _cfgSan(v){
+  if(typeof v==='string') return v.replace(/[<>]/g,'').slice(0,2000);
+  if(typeof v==='number') return isFinite(v)?v:0;
+  if(typeof v==='boolean') return v;
+  if(Array.isArray(v)) return v.slice(0,300).map(_cfgSan);
+  if(v&&typeof v==='object'){ var o={}; Object.keys(v).slice(0,300).forEach(function(k){ if(k==='__proto__'||k==='constructor'||k==='prototype'||!/^[\w\-]{1,40}$/.test(k)) return; o[k]=_cfgSan(v[k]); }); return o; }
+  return null;
+}
+async function cfgCompImportarPegado(){
+  var t=(document.getElementById('cfgCompPegar')||{}).value||'';
+  try{ cfgImportarMostrar(await cfgDecodificar(t)); }catch(e){ showToast('No reconozco ese enlace o código'); }
+}
+function cfgCompImportarArchivo(inp){
+  var f=inp.files&&inp.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){ try{ var o=JSON.parse(r.result); if(!o||o.v!==1||!o.g) throw 0; cfgImportarMostrar(o); }catch(e){ showToast('Ese archivo no es una configuración válida'); } inp.value=''; };
+  r.readAsText(f);
+}
+function cfgImportarMostrar(obj){
+  var g=_cfgSan(obj.g)||{}, ids=CFG_GRUPOS.filter(function(x){ return g[x.id]&&typeof g[x.id]==='object'; });
+  if(!ids.length){ showToast('La configuración está vacía'); return; }
+  var ov=document.getElementById('cfgImpOverlay'); if(ov) ov.remove();
+  ov=document.createElement('div'); ov.id='cfgImpOverlay';
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:3000;display:flex;align-items:center;justify-content:center;padding:16px';
+  var box=document.createElement('div');
+  box.style.cssText='background:var(--card,#fff);color:var(--texto,#111);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.4)';
+  box.innerHTML='<div style="font-size:16px;font-weight:800;margin-bottom:6px">🤝 Importar configuración</div>'
+   +'<div style="font-size:12px;opacity:.8;margin-bottom:10px;line-height:1.4">Un compañero te ha pasado estos ajustes. Elige qué quieres cargar. <b>Sustituirán los tuyos</b> en cada grupo marcado. Tus turnos, tu nombre, tu antigüedad y tu IRPF no se tocan.</div>'
+   +ids.map(function(x){ return '<label style="display:flex;align-items:center;gap:8px;font-size:14px;padding:5px 0"><input type="checkbox" class="cfgImpChk" value="'+x.id+'" checked style="width:20px;height:20px"> '+x.t+'</label>'; }).join('')
+   +'<div style="display:flex;gap:8px;margin-top:14px"><button id="cfgImpNo" style="flex:1;padding:12px;border-radius:12px;border:1px solid #888;background:transparent;color:inherit;font-weight:700">Cancelar</button><button id="cfgImpOk" style="flex:1;padding:12px;border-radius:12px;border:0;background:#15803d;color:#fff;font-weight:800">Importar</button></div>';
+  ov.appendChild(box); document.body.appendChild(ov);
+  document.getElementById('cfgImpNo').onclick=function(){ ov.remove(); };
+  document.getElementById('cfgImpOk').onclick=function(){
+    var sel=[]; box.querySelectorAll('.cfgImpChk').forEach(function(c){ if(c.checked) sel.push(c.value); });
+    ov.remove(); if(!sel.length) return; cfgAplicarImport(g,sel);
+  };
+}
+function cfgAplicarImport(g,sel){
+  var n=0;
+  CFG_GRUPOS.forEach(function(gr){
+    var d=g[gr.id]; if(sel.indexOf(gr.id)<0||!d) return;
+    gr.k.forEach(function(k){ if(d[k]!==undefined){ cfg[k]=d[k]; } });
+    if(gr.festivos&&d.extra&&typeof d.extra==='object'){
+      Object.keys(d.extra).forEach(function(k){
+        if(!/^(deleted_|nombres_)?\d{4}$/.test(k)) return; var v=d.extra[k];
+        if(Array.isArray(v)){ var a=festivosExtra[k]=Array.isArray(festivosExtra[k])?festivosExtra[k]:[]; v.forEach(function(f){ if(/^\d{4}-\d{2}-\d{2}$/.test(f)&&a.indexOf(f)<0) a.push(f); }); }
+        else if(v&&typeof v==='object'){ var o=festivosExtra[k]=(festivosExtra[k]&&typeof festivosExtra[k]==='object'&&!Array.isArray(festivosExtra[k]))?festivosExtra[k]:{}; Object.keys(v).forEach(function(f){ if(/^\d{4}-\d{2}-\d{2}$/.test(f)) o[f]=v[f]; }); }
+      });
+      _festDirty=true; saveFestivosExtra();
+    }
+    n++;
+  });
+  try{ varLimpiarDefecto(); }catch(e){}
+  try{ localStorage.setItem('cuadrante_cfg',JSON.stringify(cfg)); }catch(e){}
+  try{ applyConfig(); saveCfg(); renderFestPanel(); renderAll(); }catch(e){}
+  showToast('Configuración importada ('+n+' grupo'+(n===1?'':'s')+')');
+}
+// Si se abre un enlace con #cfg=..., se ofrece importarlo
+(function(){
+  function go(){
+    var h=location.hash||''; if(h.indexOf('#cfg=')!==0) return;
+    var code=h;
+    try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+    setTimeout(async function(){ try{ cfgImportarMostrar(await cfgDecodificar(code)); }catch(e){ showToast('El enlace de configuración no es válido'); } },900);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
 })();
 var ICS_KEY='cuadrante_ics';
 function icsPref(){ try{ return JSON.parse(localStorage.getItem(ICS_KEY)||'{}')||{}; }catch(e){ return {}; } }
