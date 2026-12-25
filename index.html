@@ -8111,7 +8111,7 @@ function cadAplicarPreset(){
   var a=sel.value.split('-'), c=CADENCIAS_OFICIALES[+a[0]][1][+a[1]];
   document.getElementById('cfgCadenciaPatron').value=cadNorm(c[0]);
   if(obs) obs.textContent=(c[0].indexOf('/')>=0?'M/N se carga como D (doblete: mañana y entrada de noche el mismo día). ':'')+c[1];
-  saveCfg();
+  saveCfg(); cadNumeros();
 }
 function cadSyncPreset(){
   cadInitPreset(); var sel=document.getElementById('cfgCadenciaPreset'), obs=document.getElementById('cadPresetObs'); if(!sel) return;
