@@ -1301,7 +1301,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.5</strong> <span style="opacity:.65;white-space:nowrap">(compilación 25/12/2026 17:24)</span> · Todos los derechos reservados ·
+  <strong>© 2026 elivie · CUADRANTE v2.5</strong> <span style="opacity:.65;white-space:nowrap">(compilación 25/12/2026 17:36)</span> · Todos los derechos reservados ·
   <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button> ·
   <a class="license-link" href="mailto:elivie@outlook.es">Contacto: elivie@outlook.es</a>
 </footer>
@@ -2152,7 +2152,7 @@ var cfg={
   iniM:'06:30', finM:'14:00', iniT:'14:00', finT:'21:30', iniN:'22:00', finN:'05:30',
   horasTurno:0,
   iniDM:'06:30', finDM:'14:00', iniDN:'22:00', finDN:'05:30',
-  variantes:{M:[{id:'v1',n:'Puerto',e:'P',ini:'06:30',fin:'14:00',c:'#3b82f6'},{id:'v2',n:'Patrulla fiscal',e:'PF',ini:'07:30',fin:'15:00',c:'#e879f9'}],T:[],N:[]},
+  variantes:{M:[],T:[],N:[]},
   espSigPts:1.5, importeEss:96,  espSigVentanas:[{y:'*',im:12,id:24,ih:'14:00',fm:12,fd:26,fh:'06:00',plus:true},{y:'*',im:12,id:31,ih:'14:00',fm:1,fd:2,fh:'06:00',plus:true}],
   extraSalario:774.342, extraTrienio:28.2984, extraDestino:463.32, extraEspG:562.338,
   prefYear: new Date().getFullYear(), prefPeriodos:{},
@@ -2168,6 +2168,7 @@ function load(){
     if(im) incentivosManual=JSON.parse(im);
     var c=localStorage.getItem('cuadrante_cfg');
     if(c) cfg=Object.assign(cfg,JSON.parse(c));
+    if(varLimpiarDefecto()){ try{ localStorage.setItem('cuadrante_cfg',JSON.stringify(cfg)); }catch(e3){} }
     normalizarServiciosRemuneradosLegacy();
     if(cfg.huerfanosOrd===undefined) cfg.huerfanosOrd=9.01;
     if(cfg.huerfanosExtra===undefined) cfg.huerfanosExtra=16.79;
@@ -2669,7 +2670,7 @@ function applyGistPayload(parsed, remoteTs){
   if(!parsed || typeof parsed !== 'object') throw new Error('La copia no contiene datos válidos');
   if(parsed.shifts && typeof parsed.shifts === 'object') shifts = parsed.shifts;
   if(typeof _undoReset==='function') _undoReset();
-  if(parsed.cfg && typeof parsed.cfg === 'object') cfg = Object.assign(cfg, parsed.cfg);
+  if(parsed.cfg && typeof parsed.cfg === 'object'){ cfg = Object.assign(cfg, parsed.cfg); varLimpiarDefecto(); }
   if(parsed.festivosExtra && typeof parsed.festivosExtra === 'object'){ festivosExtra = parsed.festivosExtra; _festDirty=true; }
   if(parsed.incentivosManual && typeof parsed.incentivosManual === 'object') incentivosManual = parsed.incentivosManual;
   var ts = remoteTs || (parsed.ts ? new Date(parsed.ts).getTime() : Date.now());
@@ -6272,7 +6273,7 @@ function importarDatos(e){
       if(!parsed.shifts) { alert('Fichero no válido: Falta objeto de turnos.'); return; }
       if(confirm('¿Cargar copia de seguridad? Se mezclarán o sobrescribirán tus turnos actuales.')){
         shifts = Object.assign(shifts, parsed.shifts);
-        if(parsed.cfg) cfg = Object.assign(cfg, parsed.cfg);
+        if(parsed.cfg){ cfg = Object.assign(cfg, parsed.cfg); varLimpiarDefecto(); }
         if(parsed.festivosExtra){ festivosExtra = Object.assign(festivosExtra, parsed.festivosExtra); _festDirty=true; saveFestivosExtra(); }
         if(parsed.incentivosManual){ incentivosManual = Object.assign(incentivosManual, parsed.incentivosManual); try{ localStorage.setItem('cuadrante_incentivos_manual', JSON.stringify(incentivosManual)); }catch(e2){} }
         save(); applyConfig(); renderAll();
@@ -7744,6 +7745,15 @@ function actualizarVisibilidadNomina(){
 }
 
 // ===== Variantes de horario =====
+// Las dos variantes de fábrica de versiones anteriores (Puerto / Patrulla fiscal, ids v1 y v2) se eliminan:
+// eran de una unidad concreta y a todo el mundo le preguntaba por ellas al nombrar una mañana.
+function varLimpiarDefecto(){
+  try{
+    var m=cfg.variantes&&cfg.variantes.M;
+    if(Array.isArray(m)&&m.length===2&&m[0]&&m[1]&&m[0].id==='v1'&&m[0].n==='Puerto'&&m[1].id==='v2'&&m[1].n==='Patrulla fiscal'){ cfg.variantes.M=[]; return true; }
+  }catch(e){}
+  return false;
+}
 var varPend=null;
 function variantesDe(t){
   var v=cfg.variantes&&cfg.variantes[t];
