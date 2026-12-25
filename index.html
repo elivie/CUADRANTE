@@ -1399,9 +1399,9 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     <div style="font-size:11px;color:#92400e;background:#fef3c7;border-radius:10px;padding:7px 9px;margin-bottom:12px;line-height:1.4">El calendario no se actualiza solo: si cambias un turno, vuelve a exportar. Si ya importaste ese mes, los eventos se actualizan en vez de duplicarse (según la app de calendario).</div>
     <div class="modal-btns" style="gap:8px">
       <button class="btn-cancel" onclick="cerrarIcs()">Cerrar</button>
-      <button class="btn-ok" onclick="exportarIcs(false)">Añadir al calendario</button>
+      <button class="btn-ok" onclick="exportarIcs('cal')">Añadir al calendario</button>
     </div>
-    <div style="text-align:center;margin-top:10px"><a href="#" onclick="exportarIcs(true);return false" style="font-size:12px;color:#1e3a6e;text-decoration:underline">Descargar solo el archivo (.ics)</a></div>
+    <div style="text-align:center;margin-top:10px;font-size:12px;line-height:1.9"><a href="#" onclick="exportarIcs('share');return false" style="color:#1e3a6e;text-decoration:underline">Compartir o guardar en Archivos</a><br><a href="#" onclick="exportarIcs('file');return false" style="color:#1e3a6e;text-decoration:underline">Descargar el archivo (.ics)</a></div>
   </div>
 </div>
 <div class="modal-overlay" id="novedadesOverlay">
@@ -7959,7 +7959,8 @@ function icsGenerar(ev,alarma){
   L.push('END:VCALENDAR');
   return L.map(_icsFold).join('\r\n')+'\r\n';
 }
-function exportarIcs(soloDescargar){
+function _icsEsApple(){ try{ return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1); }catch(e){ return false; } }
+function exportarIcs(modo){
   var r=document.getElementById('icsRango').value, inc=document.getElementById('icsIncluir').value, al=parseInt(document.getElementById('icsAlarma').value)||0;
   try{ localStorage.setItem(ICS_KEY,JSON.stringify({rango:r,incluir:inc,alarma:String(al)})); }catch(e){}
   var ev=icsConstruirEventos(r,inc);
@@ -7970,7 +7971,8 @@ function exportarIcs(soloDescargar){
   function descargar(){
     try{ var u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download=nombre; document.body.appendChild(a); a.click(); setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(u); },1500); }catch(e){ alert('No se pudo crear el archivo.'); }
   }
-  if(!soloDescargar){
+  if(modo==='file'){ descargar(); cerrarIcs(); return; }
+  if(modo==='share'){
     try{
       var f=new File([blob],nombre,{type:'text/calendar'});
       if(navigator.canShare&&navigator.canShare({files:[f]})){
@@ -7978,6 +7980,16 @@ function exportarIcs(soloDescargar){
         return;
       }
     }catch(e){}
+    descargar(); cerrarIcs(); return;
+  }
+  // modo 'cal': en iPhone/iPad se abre el blob como calendario para que iOS ofrezca «Añadir todos»
+  if(_icsEsApple()){
+    try{
+      var u2=URL.createObjectURL(blob), w=window.open(u2,'_blank');
+      if(w){ setTimeout(function(){ URL.revokeObjectURL(u2); },60000); cerrarIcs(); return; }
+    }catch(e){}
+    // si el navegador bloquea la ventana, usar la hoja de compartir
+    exportarIcs('share'); return;
   }
   descargar(); cerrarIcs();
 }
