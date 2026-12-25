@@ -1341,7 +1341,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.5</strong> <span style="opacity:.65;white-space:nowrap">(compilación 25/12/2026 23:11)</span> · Todos los derechos reservados ·
+  <strong>© 2026 elivie · CUADRANTE v2.5</strong> <span style="opacity:.65;white-space:nowrap">(compilación 25/12/2026 23:17)</span> · Todos los derechos reservados ·
   <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button> ·
   <a class="license-link" href="mailto:elivie@outlook.es">Contacto: elivie@outlook.es</a>
 </footer>
@@ -4028,6 +4028,12 @@ function getHorasReferenciaTurnoFijo(){
   return h;
 }
 
+function toggleAnioHoras(){
+  cfg.anioHoras=(cfg.anioHoras==='ene')?'feb':'ene';
+  try{ localStorage.setItem('cuadrante_cfg',JSON.stringify(cfg)); }catch(e){}
+  try{ scheduleGistPush(); schedulePinPush(); }catch(e){}
+  calcResumen();
+}
 function getAnioVacacional(dateStr){
   var d = dateStr ? new Date(dateStr+'T12:00:00') : new Date(year, month, 1);
   return d.getMonth() >= 1 ? d.getFullYear() : d.getFullYear()-1;
@@ -5203,21 +5209,27 @@ function calcResumen(){
   }
   
   // ANUAL
-  document.getElementById('annTit').innerText='📅 Acumulados del año '+year;
+  // El "año" de los acumulados: por defecto febrero–enero (igual que DF y vacaciones, que se piden hasta el 31/01). Se puede cambiar a enero–diciembre.
+  var _modoAnio=(cfg.anioHoras==='ene')?'ene':'feb';
+  var _pares=[], _idx;
+  if(_modoAnio==='feb'){ var _A=(month>=1)?year:year-1; for(var _i=1;_i<12;_i++) _pares.push([_A,_i]); _pares.push([_A+1,0]); _idx=(month===0)?11:month-1; }
+  else { for(var _j=0;_j<12;_j++) _pares.push([year,_j]); _idx=month; }
+  var _tit=(_modoAnio==='feb')?('📅 Acumulados del periodo '+_pares[0][0]+'/'+(_pares[0][0]+1)+' (febrero–enero)'):('📅 Acumulados del año '+year+' (enero–diciembre)');
+  document.getElementById('annTit').innerHTML=_tit+' <button type="button" onclick="toggleAnioHoras()" style="margin-left:6px;font-size:11px;padding:3px 8px;border-radius:8px;border:1px solid #888;background:transparent;color:inherit;cursor:pointer">⇄ '+(_modoAnio==='feb'?'ver ene–dic':'ver feb–ene')+'</button>';
   var annCounts={M:0,T:0,N:0,D:0,ESS:0,CS:0,AP:0,DA:0,DF:0,DASR:0,DFR:0,DSJ:0,PSS:0,PNV:0,V:0,L:0,B:0,S:0};
   var annH=0; var annRefH=0; var annN=0; var annF=0;
   var annHTo=0, annRefTo=0; // acumulado solo hasta el mes que estás viendo
   
   for(var m=0; m<12; m++){
-    var pm=getPeriodForMonth(year,m);
-    annRefH+=pm.requiredHours; if(m<=month) annRefTo+=pm.requiredHours;
+    var pm=getPeriodForMonth(_pares[m][0],_pares[m][1]);
+    annRefH+=pm.requiredHours; if(m<=_idx) annRefTo+=pm.requiredHours;
     var run=new Date(pm.start);
     while(run<=pm.end){
       var k=dStr(run.getFullYear(),run.getMonth(),run.getDate());
       var s=shifts[k];
       if(s && s.t && annCounts[s.t]!==undefined){
         annCounts[s.t]++;
-        if(TURNOS[s.t].compHoras){ var _hh=getHorasComputablesRegistro(k, s); annH += _hh; if(m<=month) annHTo += _hh; }
+        if(TURNOS[s.t].compHoras){ var _hh=getHorasComputablesRegistro(k, s); annH += _hh; if(m<=_idx) annHTo += _hh; }
         if(s.t==='N'||s.t==='D') annN++;
         if(s.t==='ES'||isFestivo(k,s.t)){
           if(s.t!=='L'&&s.t!=='B'&&s.t!=='AP'&&s.t!=='V'&&s.t!=='S') annF++;
@@ -5235,17 +5247,18 @@ function calcResumen(){
   }
   addAnnCard('⏱️', annH+'h', 'Horas Año', 'var(--verde)');
   addAnnCard('🎯', annRefH+'h', 'Referencia Año', 'var(--azul)');
-  var annCreditoDASDF=0, annFinPer=getPeriodForMonth(year,month).end, annFinKey=dStr(annFinPer.getFullYear(),annFinPer.getMonth(),annFinPer.getDate());
+  var annCreditoDASDF=0, _pf=getPeriodForMonth(_pares[_idx][0],_pares[_idx][1]).end, annFinKey=dStr(_pf.getFullYear(),_pf.getMonth(),_pf.getDate());
+  var _p0=getPeriodForMonth(_pares[0][0],_pares[0][1]).start, annIniKey=dStr(_p0.getFullYear(),_p0.getMonth(),_p0.getDate());
   Object.keys(shifts).forEach(function(k){
     var ss=shifts[k];
-    if(ss && k.slice(0,4)===String(year) && k<=annFinKey) annCreditoDASDF += getCreditoReferenciaRegistro(k, ss);
+    if(ss && k>=annIniKey && k<=annFinKey) annCreditoDASDF += getCreditoReferenciaRegistro(k, ss);
   });
   annCreditoDASDF=Math.round(annCreditoDASDF*10)/10;
   // Balance acumulado: horas hechas hasta el mes que ves menos la referencia de esos mismos meses (no la del año entero)
   var annRefEfectiva=Math.round((annRefTo-annCreditoDASDF)*10)/10;
   var aDiff=Math.round((annHTo-annRefEfectiva)*10)/10;
-  var _mesN=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][month];
-  addAnnCard('⚖️', (aDiff>=0?'+':'')+aDiff+'h', month===11?'Balance total':'Balance hasta '+_mesN, aDiff>=0?'var(--verde)':'var(--rojo)');
+  var _mesN=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][_pares[_idx][1]];
+  addAnnCard('⚖️', (aDiff>=0?'+':'')+aDiff+'h', _idx===11?'Balance total':'Balance hasta '+_mesN, aDiff>=0?'var(--verde)':'var(--rojo)');
   addAnnCard('📋', annCounts.AP, 'Asuntos Propios', '#059669');
   addAnnCard('🏖️', annCounts.V, 'Vacaciones marc.', '#0e7490');
   var annAnioVacDF=getAnioVacacional();
