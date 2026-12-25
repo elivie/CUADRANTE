@@ -1,0 +1,321 @@
+{
+ "version": 1,
+ "fuente": "BOE-A-2026-21254 (2027)",
+ "regiones": {
+  "AN": "Andalucía",
+  "AR": "Aragón",
+  "AS": "Asturias",
+  "IB": "Illes Balears",
+  "CN": "Canarias",
+  "CB": "Cantabria",
+  "CM": "Castilla-La Mancha",
+  "CL": "Castilla y León",
+  "CT": "Cataluña",
+  "EX": "Extremadura",
+  "GA": "Galicia",
+  "MD": "Comunidad de Madrid",
+  "MC": "Región de Murcia",
+  "NC": "Navarra",
+  "PV": "País Vasco",
+  "RI": "La Rioja",
+  "VC": "Comunitat Valenciana",
+  "CE": "Ceuta",
+  "ML": "Melilla"
+ },
+ "anios": {
+  "2027": [
+   [
+    "2027-01-01",
+    "Año Nuevo",
+    "N",
+    "*"
+   ],
+   [
+    "2027-01-06",
+    "Epifanía del Señor",
+    "N",
+    "*"
+   ],
+   [
+    "2027-03-01",
+    "Día de Andalucía",
+    "A",
+    [
+     "AN"
+    ]
+   ],
+   [
+    "2027-03-01",
+    "Día de les Illes Balears",
+    "A",
+    [
+     "IB"
+    ]
+   ],
+   [
+    "2027-03-10",
+    "Fiesta del Eid Fitr",
+    "A",
+    [
+     "ML"
+    ]
+   ],
+   [
+    "2027-03-19",
+    "San José",
+    "N",
+    [
+     "GA",
+     "MD",
+     "MC",
+     "NC",
+     "VC"
+    ]
+   ],
+   [
+    "2027-03-25",
+    "Jueves Santo",
+    "N",
+    [
+     "AN",
+     "AR",
+     "AS",
+     "IB",
+     "CN",
+     "CB",
+     "CM",
+     "CL",
+     "EX",
+     "GA",
+     "MD",
+     "MC",
+     "NC",
+     "PV",
+     "RI",
+     "CE",
+     "ML"
+    ]
+   ],
+   [
+    "2027-03-26",
+    "Viernes Santo",
+    "N",
+    "*"
+   ],
+   [
+    "2027-03-29",
+    "Lunes de Pascua",
+    "A",
+    [
+     "IB",
+     "CT",
+     "NC",
+     "PV",
+     "RI",
+     "VC"
+    ]
+   ],
+   [
+    "2027-04-23",
+    "San Jorge / Día de Aragón",
+    "A",
+    [
+     "AR"
+    ]
+   ],
+   [
+    "2027-04-23",
+    "Fiesta de Castilla y León",
+    "A",
+    [
+     "CL"
+    ]
+   ],
+   [
+    "2027-05-01",
+    "Fiesta del Trabajo",
+    "N",
+    "*"
+   ],
+   [
+    "2027-05-17",
+    "Día de las Letras Gallegas",
+    "A",
+    [
+     "GA"
+    ]
+   ],
+   [
+    "2027-05-17",
+    "Eidul Adha - Fiesta del Sacrificio",
+    "A",
+    [
+     "CE"
+    ]
+   ],
+   [
+    "2027-05-17",
+    "Fiesta del Sacrificio - Aid Al Adha",
+    "A",
+    [
+     "ML"
+    ]
+   ],
+   [
+    "2027-05-27",
+    "Corpus Christi",
+    "A",
+    [
+     "CM"
+    ]
+   ],
+   [
+    "2027-05-31",
+    "Día de Castilla-La Mancha",
+    "A",
+    [
+     "CM"
+    ]
+   ],
+   [
+    "2027-06-09",
+    "Día de la Región de Murcia",
+    "A",
+    [
+     "MC"
+    ]
+   ],
+   [
+    "2027-06-09",
+    "Día de La Rioja",
+    "A",
+    [
+     "RI"
+    ]
+   ],
+   [
+    "2027-06-24",
+    "Día de San Juan",
+    "A",
+    [
+     "CT"
+    ]
+   ],
+   [
+    "2027-07-28",
+    "Día de las Instituciones de Cantabria",
+    "A",
+    [
+     "CB"
+    ]
+   ],
+   [
+    "2027-08-05",
+    "Nuestra Señora de África",
+    "A",
+    [
+     "CE"
+    ]
+   ],
+   [
+    "2027-08-16",
+    "Lunes siguiente a la Asunción",
+    "N",
+    [
+     "AN",
+     "AR",
+     "AS",
+     "CN",
+     "CL",
+     "MD"
+    ]
+   ],
+   [
+    "2027-09-08",
+    "Día de Asturias",
+    "A",
+    [
+     "AS"
+    ]
+   ],
+   [
+    "2027-09-08",
+    "Día de Extremadura",
+    "A",
+    [
+     "EX"
+    ]
+   ],
+   [
+    "2027-09-11",
+    "Fiesta Nacional de Cataluña",
+    "A",
+    [
+     "CT"
+    ]
+   ],
+   [
+    "2027-09-15",
+    "La Bien Aparecida",
+    "A",
+    [
+     "CB"
+    ]
+   ],
+   [
+    "2027-10-07",
+    "Aniversario del Primer Gobierno Vasco",
+    "A",
+    [
+     "PV"
+    ]
+   ],
+   [
+    "2027-10-09",
+    "Día de la Comunitat Valenciana",
+    "A",
+    [
+     "VC"
+    ]
+   ],
+   [
+    "2027-10-11",
+    "Sustitución del 15 de agosto",
+    "A",
+    [
+     "EX"
+    ]
+   ],
+   [
+    "2027-10-12",
+    "Fiesta Nacional de España",
+    "N",
+    "*"
+   ],
+   [
+    "2027-11-01",
+    "Todos los Santos",
+    "N",
+    "*"
+   ],
+   [
+    "2027-12-06",
+    "Día de la Constitución Española",
+    "N",
+    "*"
+   ],
+   [
+    "2027-12-08",
+    "Inmaculada Concepción",
+    "N",
+    "*"
+   ],
+   [
+    "2027-12-25",
+    "Natividad del Señor",
+    "N",
+    "*"
+   ]
+  ]
+ }
+}

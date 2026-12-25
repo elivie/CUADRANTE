@@ -1,5 +1,5 @@
 <!--
-CUADRANTE v2.4
+CUADRANTE v2.5
 Copyright © 2026 elivie. Todos los derechos reservados.
 Uso autorizado únicamente conforme a la licencia incluida en esta aplicación y en LICENSE.txt.
 No se autoriza la eliminación de la atribución, la redistribución, la modificación,
@@ -630,7 +630,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
   <div class="h-top">
     <img class="no-invert" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='22 40 136 100'%3E%3Crect x='24' y='42' width='132' height='96' rx='14' fill='%23c60b1e'/%3E%3Crect x='24' y='66' width='132' height='48' fill='%23ffc400'/%3E%3Cpath d='M90 43 L123 55 L118 112 Q90 136 62 112 L57 55 Z' fill='%23ffffff' stroke='%23c60b1e' stroke-width='5'/%3E%3Cpath d='M68 62 H112 V88 H68 Z' fill='%23ffc400'/%3E%3Cpath d='M72 94 H108 V111 Q90 126 72 111 Z' fill='%23c60b1e'/%3E%3C/svg%3E" style="height:40px;width:auto;object-fit:contain;filter:drop-shadow(0 1px 3px rgba(0,0,0,0.4))" alt="">
     <div style="flex:1">
-      <div class="h-title">CUADRANTE <span style="font-size:11px;font-weight:400;opacity:0.6">v2.4</span></div>
+      <div class="h-title">CUADRANTE <span style="font-size:11px;font-weight:400;opacity:0.6">v2.5</span></div>
       <div class="h-sub" id="hName">Configuración local</div>
     </div>
     <div id="syncBadge" style="display:none;font-size:10px;font-weight:700;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,0.15);color:#fff;white-space:nowrap"></div>
@@ -1246,7 +1246,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.4</strong> · Todos los derechos reservados ·
+  <strong>© 2026 elivie · CUADRANTE v2.5</strong> · Todos los derechos reservados ·
   <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button> ·
   <a class="license-link" href="mailto:elivie@outlook.es">Contacto: elivie@outlook.es</a>
 </footer>
@@ -1351,15 +1351,12 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 <div id="undoToast"><span id="undoMsg"></span><button type="button" id="undoToastBtn" onclick="deshacer()">Deshacer</button></div>
 <div class="modal-overlay" id="novedadesOverlay">
   <div class="modal" style="border-radius:20px;max-width:500px;padding:20px 16px 24px;max-height:85vh;overflow-y:auto">
-    <h3>🆕 Novedades · Versión 2.4</h3>
+    <h3>🆕 Novedades · Versión 2.5</h3>
     <div style="font-size:14px;line-height:1.5">
-      <p><strong>1.</strong> <strong>Nuevo aspecto profesional.</strong> Calendario, botones, Resumen, Nómina y Ajustes se ven más limpios y sobrios, sin tantos iconos, y también en modo oscuro. Viene activado por defecto; si prefieres el aspecto anterior, desactívalo en Ajustes → Apariencia.</p>
-      <p><strong>2.</strong> <strong>Colores personalizados por turno.</strong> En Ajustes → Apariencia puedes elegir el relleno y el color de borde y texto de cada turno, y restaurarlos cuando quieras. También hay un color más visible para las variantes de horario.</p>
-      <p><strong>3.</strong> <strong>Ajustes más fácil.</strong> Ahora está ordenado en cuatro grupos (Empieza por aquí, Tu nómina, Personalizar y Tus datos), y cada apartado explica en una línea para qué sirve.</p>
-      <p><strong>4.</strong> <strong>Guía de inicio de 3 pasos</strong> para quien usa la app por primera vez (régimen, horarios y datos). Puedes repetirla cuando quieras desde Ajustes o Ayuda.</p>
-      <p><strong>5.</strong> <strong>Aprovecha la pantalla del iPad y del Mac:</strong> el cuadrante ya no sale pequeño y centrado, sino a todo el ancho disponible. En el iPhone se ve igual que antes.</p>
-      <p><strong>6.</strong> <strong>Más comodidad:</strong> botón «Hoy» y día actual marcado en el calendario; botón «Deshacer» para volver atrás el último cambio (también tras Limpiar mes, vacaciones por periodo o generar la cadencia); desliza el dedo a izquierda o derecha para cambiar de mes; y un aviso cuando llevas tiempo sin hacer copia de seguridad.</p>
-      <p><strong>7.</strong> Mejoras menores: el horario completo (inicio–fin) se ve ahora en cada casilla, el logo de la cabecera va sin fondo blanco y las barras de «Disponibles» se leen bien en modo oscuro.</p>
+      <p><strong>1.</strong> <strong>Festivos por comunidad autónoma.</strong> En Ajustes → Festivos elige tu comunidad (están las 17 más Ceuta y Melilla) y se cargan sus festivos oficiales de 2027, según el BOE. Los 2 festivos locales de tu municipio los añades tú con «Añadir festivo». Por defecto viene Illes Balears, así que si ya usabas la app no cambia nada.</p>
+      <p><strong>2.</strong> <strong>Festivos siempre al día.</strong> La app descarga sola la lista oficial cuando hay conexión y guarda una copia, así que el año que viene se actualizará sin que tengas que hacer nada.</p>
+      <p><strong>3.</strong> <strong>Calendario más claro en el móvil:</strong> el Doblete muestra ahora sus horas, los nombres largos se abrevian (Vac., P. Nav., P. Urg., Sal.) para que no se corten, el horario de cada turno se lee mejor y las variantes (por ejemplo «P») se ven bien también en modo oscuro.</p>
+      <p><strong>4.</strong> <strong>Mes y flechas</strong> con el mismo estilo profesional que el resto de botones.</p>
     </div>
     <div class="modal-btns"><button type="button" class="btn-ok" onclick="cerrarNovedades()">Aceptar</button></div>
   </div>
@@ -1772,9 +1769,98 @@ function saveFestivosExtra(){
   try{ localStorage.setItem('cuadrante_festivos', JSON.stringify(festivosExtra)); } catch(e){}
 }
 
+// ===== Festivos por comunidad autónoma (fuente: BOE) =====
+// Formato: [fecha, nombre, tipo(N=nacional, A=autonómica), regiones('*' o lista de códigos)]
+var FEST_BOE = {"version":1,"fuente":"BOE-A-2026-21254 (2027)","regiones":{"AN":"Andalucía","AR":"Aragón","AS":"Asturias","IB":"Illes Balears","CN":"Canarias","CB":"Cantabria","CM":"Castilla-La Mancha","CL":"Castilla y León","CT":"Cataluña","EX":"Extremadura","GA":"Galicia","MD":"Comunidad de Madrid","MC":"Región de Murcia","NC":"Navarra","PV":"País Vasco","RI":"La Rioja","VC":"Comunitat Valenciana","CE":"Ceuta","ML":"Melilla"},"anios":{"2027":[["2027-01-01","Año Nuevo","N","*"],["2027-01-06","Epifanía del Señor","N","*"],["2027-03-01","Día de Andalucía","A",["AN"]],["2027-03-01","Día de les Illes Balears","A",["IB"]],["2027-03-10","Fiesta del Eid Fitr","A",["ML"]],["2027-03-19","San José","N",["GA","MD","MC","NC","VC"]],["2027-03-25","Jueves Santo","N",["AN","AR","AS","IB","CN","CB","CM","CL","EX","GA","MD","MC","NC","PV","RI","CE","ML"]],["2027-03-26","Viernes Santo","N","*"],["2027-03-29","Lunes de Pascua","A",["IB","CT","NC","PV","RI","VC"]],["2027-04-23","San Jorge / Día de Aragón","A",["AR"]],["2027-04-23","Fiesta de Castilla y León","A",["CL"]],["2027-05-01","Fiesta del Trabajo","N","*"],["2027-05-17","Día de las Letras Gallegas","A",["GA"]],["2027-05-17","Eidul Adha - Fiesta del Sacrificio","A",["CE"]],["2027-05-17","Fiesta del Sacrificio - Aid Al Adha","A",["ML"]],["2027-05-27","Corpus Christi","A",["CM"]],["2027-05-31","Día de Castilla-La Mancha","A",["CM"]],["2027-06-09","Día de la Región de Murcia","A",["MC"]],["2027-06-09","Día de La Rioja","A",["RI"]],["2027-06-24","Día de San Juan","A",["CT"]],["2027-07-28","Día de las Instituciones de Cantabria","A",["CB"]],["2027-08-05","Nuestra Señora de África","A",["CE"]],["2027-08-16","Lunes siguiente a la Asunción","N",["AN","AR","AS","CN","CL","MD"]],["2027-09-08","Día de Asturias","A",["AS"]],["2027-09-08","Día de Extremadura","A",["EX"]],["2027-09-11","Fiesta Nacional de Cataluña","A",["CT"]],["2027-09-15","La Bien Aparecida","A",["CB"]],["2027-10-07","Aniversario del Primer Gobierno Vasco","A",["PV"]],["2027-10-09","Día de la Comunitat Valenciana","A",["VC"]],["2027-10-11","Sustitución del 15 de agosto","A",["EX"]],["2027-10-12","Fiesta Nacional de España","N","*"],["2027-11-01","Todos los Santos","N","*"],["2027-12-06","Día de la Constitución Española","N","*"],["2027-12-08","Inmaculada Concepción","N","*"],["2027-12-25","Natividad del Señor","N","*"]]}};
+var FEST_NAC_2026 = ['2026-01-01','2026-01-06','2026-04-03','2026-05-01','2026-08-15','2026-10-12','2026-12-08','2026-12-25'];
+var FEST_JSON_KEY = 'cuadrante_festivos_json';
+
+function festComunidad(){ var c=(typeof cfg!=='undefined'&&cfg&&cfg.comunidad)||'IB'; return (FEST_BOE.regiones&&FEST_BOE.regiones[c])?c:'IB'; }
+
+// Valida un festivos.json completo: si algo falla se rechaza entero
+function festValidarJSON(j){
+  try{
+    if(!j||typeof j!=='object'||!j.regiones||!j.anios) return false;
+    var cods=Object.keys(j.regiones); if(cods.indexOf('IB')<0) return false;
+    for(var y in j.anios){
+      if(!/^\d{4}$/.test(y)||!Array.isArray(j.anios[y])||!j.anios[y].length) return false;
+      for(var k=0;k<j.anios[y].length;k++){
+        var r=j.anios[y][k];
+        if(!Array.isArray(r)||r.length!==4) return false;
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(r[0])||r[0].slice(0,4)!==y||isNaN(new Date(r[0]+'T12:00:00'))) return false;
+        if(typeof r[1]!=='string'||(r[2]!=='N'&&r[2]!=='A')) return false;
+        if(r[3]!=='*'){ if(!Array.isArray(r[3])||!r[3].length) return false; for(var m=0;m<r[3].length;m++){ if(cods.indexOf(r[3][m])<0) return false; } }
+      }
+    }
+    return true;
+  }catch(e){ return false; }
+}
+// Mezcla: los años del JSON sustituyen a los incluidos en la app; el resto se conserva
+function festAplicarJSON(j){
+  var anios={}; for(var y in FEST_BOE.anios) anios[y]=FEST_BOE.anios[y];
+  for(var y2 in j.anios) anios[y2]=j.anios[y2];
+  FEST_BOE={version:j.version||1,fuente:j.fuente||'',regiones:j.regiones,anios:anios};
+}
+function festCargarCache(){
+  try{ var c=localStorage.getItem(FEST_JSON_KEY); if(c){ var j=JSON.parse(c); if(festValidarJSON(j)) festAplicarJSON(j); } }catch(e){}
+}
+function festDescargar(){
+  try{
+    if(!/^https?:/.test(location.protocol)||!window.fetch) return;
+    fetch('festivos.json',{cache:'no-cache'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){
+      if(!j||!festValidarJSON(j)) return;
+      var antes=JSON.stringify(FEST_BOE.anios);
+      festAplicarJSON(j);
+      try{ localStorage.setItem(FEST_JSON_KEY, JSON.stringify(j)); }catch(e){}
+      if(JSON.stringify(FEST_BOE.anios)!==antes){ try{ renderAll(); }catch(e){} try{ renderFestPanel(); }catch(e){} }
+    }).catch(function(){});
+  }catch(e){}
+}
+// Festivos base de un año para la comunidad elegida
+function festBaseAnio(y){
+  var key=String(y), reg=festComunidad();
+  var rows=FEST_BOE.anios[key];
+  if(rows){
+    var out=[];
+    rows.forEach(function(r){ if((r[3]==='*'||r[3].indexOf(reg)>=0)&&out.indexOf(r[0])<0) out.push(r[0]); });
+    return out;
+  }
+  if(key==='2026') return reg==='IB' ? (FEST_BASE['2026']||[]).slice() : FEST_NAC_2026.slice();
+  return (FEST_BASE[key]||[]).slice();
+}
+function festNombreBOE(fecha){
+  var rows=FEST_BOE.anios[fecha.slice(0,4)], reg=festComunidad();
+  if(!rows) return '';
+  for(var i=0;i<rows.length;i++){ if(rows[i][0]===fecha&&(rows[i][3]==='*'||rows[i][3].indexOf(reg)>=0)) return rows[i][1]; }
+  return '';
+}
+// Nº de ajustes manuales de festivos (añadidos o quitados) guardados por el usuario
+function festContarManuales(){
+  var n=0;
+  Object.keys(festivosExtra||{}).forEach(function(k){
+    if(/^(deleted_)?\d{4}$/.test(k) && Array.isArray(festivosExtra[k])) n+=festivosExtra[k].length;
+  });
+  return n;
+}
+function festLimpiarManuales(){
+  Object.keys(festivosExtra||{}).forEach(function(k){ if(/^((deleted|nombres)_)?\d{4}$/.test(k)) delete festivosExtra[k]; });
+  try{ saveFestivosExtra(); }catch(e){}
+}
+function setComunidad(v){
+  if(!FEST_BOE.regiones[v]) return;
+  if(v!==festComunidad()){
+    var m=festContarManuales();
+    if(m>0 && confirm('Vas a cambiar a '+FEST_BOE.regiones[v]+'.\n\nTienes '+m+' festivo'+(m===1?'':'s')+' añadido'+(m===1?'':'s')+' o quitado'+(m===1?'':'s')+' a mano (por ejemplo, los locales de tu destino anterior).\n\nAceptar: borrarlos y empezar limpio con la nueva comunidad.\nCancelar: conservarlos.')){
+      festLimpiarManuales();
+    }
+  }
+  cfg.comunidad=v; try{ saveCfg(); }catch(e){}
+  try{ renderFestPanel(); }catch(e){} try{ renderAll(); }catch(e){}
+}
+
 // Devuelve todos los festivos de un año (base + extra, respetando eliminaciones)
 function getFestivosDeAnio(y){
-  var base    = (FEST_BASE[String(y)] || []).slice();
+  var base    = festBaseAnio(y);
   var extra   = (festivosExtra[String(y)] || []).slice();
   var deleted = (festivosExtra['deleted_'+String(y)] || []);
   // Quitar los eliminados por el usuario
@@ -6121,19 +6207,27 @@ function renderFestPanel(){
 
   var NOMBRES = {
     '01-01':'Anio Nuevo','01-06':'Reyes Magos','01-17':'Sant Antoni',
-    '03-02':'Dia Islas Baleares',
+    '03-02':'Dia Islas Baleares','03-01':'Dia Islas Baleares','08-02':'Mare de Deu dels Angels',
+    '11-01':'Todos los Santos','12-06':'Dia de la Constitucion',
     '05-01':'Fiesta del Trabajo','06-29':'Sant Pere (San Pedro)',
     '08-15':'Asuncion de la Virgen','10-12':'Fiesta Nacional',
     '12-08':'Inmaculada Concepcion','12-25':'Navidad','12-26':'Segunda fiesta de Navidad (Baleares)'
   };
 
-  // Fechas variables (Semana Santa) solo para 2026; el resto de años usa el nombre guardado por el usuario
-  var NOMBRES_FECHA = {'2026-04-02':'Jueves Santo','2026-04-03':'Viernes Santo','2026-04-06':'Lunes de Pascua'};
+  // Fechas variables (Semana Santa) para 2026 y 2027; el resto de años usa el nombre guardado por el usuario
+  var NOMBRES_FECHA = {'2026-04-02':'Jueves Santo','2026-04-03':'Viernes Santo','2026-04-06':'Lunes de Pascua','2027-03-25':'Jueves Santo','2027-03-26':'Viernes Santo','2027-03-29':'Lunes de Pascua'};
   var nombresUser = festivosExtra['nombres_'+y] || {};
 
   var dias = ['Dom','Lun','Mar','Mie','Jue','Vie','Sab'];
   var html = '';
 
+  var _reg = festComunidad();
+  html += '<div style="margin-bottom:10px"><label style="display:block;font-size:11px;font-weight:700;color:#555;margin-bottom:4px">Comunidad autónoma</label>';
+  html += '<select id="festComunidad" onchange="setComunidad(this.value)" style="width:100%;padding:7px 8px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px">';
+  Object.keys(FEST_BOE.regiones).forEach(function(c){ html += '<option value="'+c+'"'+(c===_reg?' selected':'')+'>'+FEST_BOE.regiones[c]+'</option>'; });
+  html += '</select>';
+  html += '<div style="font-size:11px;color:#92400e;background:#fef3c7;border-radius:8px;padding:6px 8px;margin-top:6px;line-height:1.35"><b>Festivos locales:</b> cada municipio tiene 2 que no están en esta lista (los publica el boletín oficial de tu provincia o comunidad). Añádelos tú abajo, con «Añadir festivo».</div>';
+  html += '</div>';
   html += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">';
   html += '<button id="festPrev" style="padding:4px 10px;border:1px solid #ccc;border-radius:6px;cursor:pointer;font-size:15px">&lt;</button>';
   html += '<strong style="font-size:15px;min-width:50px;text-align:center">' + y + '</strong>';
@@ -6149,7 +6243,7 @@ function renderFestPanel(){
       var fecha = todos[fi];
       var parts = fecha.split('-');
       var mmdd = parts[1] + '-' + parts[2];
-      var nombre = nombresUser[fecha] || NOMBRES_FECHA[fecha] || NOMBRES[mmdd] || '';
+      var nombre = nombresUser[fecha] || festNombreBOE(fecha) || NOMBRES_FECHA[fecha] || NOMBRES[mmdd] || '';
       var esExtra = extra.indexOf(fecha) >= 0;
       var etiq = esExtra ? ' <span style="font-size:9px;background:#fef3c7;color:#b45309;border-radius:4px;padding:1px 4px">añadido</span>' : '';
       var dow = new Date(fecha + 'T12:00:00').getDay();
@@ -7548,7 +7642,7 @@ function varEdit(t,i,k,val){ var v=varArr(t)[i]; if(!v) return; v[k]=(k==='e')?S
 function varAdd(t){ var d=TURNO_HORAS_DEF[t]||{}; varArr(t).push({id:'v'+Date.now(),n:'',e:'',ini:d.ini||'07:00',fin:d.fin||'14:30'}); saveCfg(); renderVariantesUI(); }
 function varDel(t,i){ if(!confirm('¿Eliminar esta variante? Los días ya grabados conservan su horario.')) return; varArr(t).splice(i,1); saveCfg(); renderVariantesUI(); if(typeof renderAll==='function') renderAll(); }
 
-var APP_VERSION_NOVEDADES='2.4b';
+var APP_VERSION_NOVEDADES='2.5';
 function mostrarNovedadesSiProcede(){
   try{ if(localStorage.getItem('cuadrante_novedades_visto')===APP_VERSION_NOVEDADES) return; }catch(e){ /* sin almacenamiento: se muestra igualmente */ }
   var ov=document.getElementById('novedadesOverlay'); if(ov) ov.classList.add('open');
@@ -7741,6 +7835,8 @@ window.onload=function(){
   try{ _esNuevo=!localStorage.getItem('cuadrante_cfg') && !localStorage.getItem('cuadrante_shifts') && !localStorage.getItem('cuadrante_guia_vista') && localStorage.getItem('cuadrante_readonly')!=='1'; }catch(e){}
   load();
   loadFestivosExtra();
+  festCargarCache();
+  festDescargar();
   loadGistCfg();
   loadPinCfg();
   loadReadOnlyMode();
