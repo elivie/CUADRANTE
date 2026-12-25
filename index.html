@@ -1341,7 +1341,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.5</strong> <span style="opacity:.65;white-space:nowrap">(compilación 25/12/2026 23:17)</span> · Todos los derechos reservados ·
+  <strong>© 2026 elivie · CUADRANTE v2.5</strong> <span style="opacity:.65;white-space:nowrap">(compilación 25/12/2026 23:30)</span> · Todos los derechos reservados ·
   <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button> ·
   <a class="license-link" href="mailto:elivie@outlook.es">Contacto: elivie@outlook.es</a>
 </footer>
@@ -3200,7 +3200,7 @@ function renderCalendar(){
     d.className='cal-head'; d.innerText=h; cal.appendChild(d);
   });
   
-  var _descMap=descMapaMes();
+  var _descMap=descMapaMes(); window._descMapG=_descMap;
   var runner=new Date(p.start);
   while(runner<=p.end){
     var cur=new Date(runner);
@@ -3442,10 +3442,10 @@ function renderCalendar(){
             openQuickPopup(k);
           } else {
             var hintExtra = '';
-            if(_descMap[k]) hintExtra += ' · <span style="color:#b45309;font-weight:700">⚠ '+_descMap[k].map(descTexto).join(' ')+'</span>';
+            if(_descMap[k]) hintExtra += ' · <span data-desc="1" style="color:#b45309;font-weight:700">⚠ '+_descMap[k].map(descTexto).join(' ')+'</span>';
             if(isFestNac(k) && !isWeekend(k)){
               var dfNow = calcDFAnio(getAnioVacacional(k));
-              hintExtra = ' · 🏛️ <strong>Festivo laborable</strong> — DF disponibles: <strong style="color:#0f766e">'+dfNow.disponibles+'</strong>';
+              hintExtra += ' · 🏛️ <strong>Festivo laborable</strong> — DF disponibles: <strong style="color:#0f766e">'+dfNow.disponibles+'</strong>';
             }
             document.getElementById('selHint').innerHTML='Día seleccionado: <strong>'+k.split('-')[2]+'</strong>. Haz clic en un turno arriba para asignarlo, o pulsa de nuevo para editar detalles.'+hintExtra;
           }
@@ -3458,6 +3458,16 @@ function renderCalendar(){
     cal.appendChild(cell);
     runner.setDate(runner.getDate()+1);
   }
+  // Si hay un día seleccionado con aviso de descanso, el texto se actualiza en la línea de arriba (también tras cambiar el turno)
+  try{
+    var _h=document.getElementById('selHint');
+    if(_h && selectedDay){
+      var _base=_h.innerHTML.split(' · <span data-desc="1"')[0];
+      if(_h.innerHTML.indexOf('Día seleccionado')===0 || _h.innerHTML.indexOf('data-desc')>=0){
+        _h.innerHTML=_base+(_descMap[selectedDay]?' · <span data-desc="1" style="color:#b45309;font-weight:700">⚠ '+_descMap[selectedDay].map(descTexto).join(' ')+'</span>':'');
+      }
+    }
+  }catch(e){}
 }
 
 // ==========================================
@@ -4783,6 +4793,7 @@ function openModal(key){
   var s=shifts[key]||{t:'', ini:'', fin:'', h:7.5, companeros:[], nota:''};
   var dateParts=key.split('-');
   document.getElementById('modalTitle').innerText='Editar día '+dateParts[2]+'/'+dateParts[1]+'/'+dateParts[0];
+  (function(){ var t=document.getElementById('modalTitle'), a=document.getElementById('modalDescAviso'); if(!a){ a=document.createElement('div'); a.id='modalDescAviso'; t.parentNode.insertBefore(a,t.nextSibling); } a.innerHTML=descAvisoHtml(key); })();
   
   var sel=document.getElementById('modalTurno');
   sel.innerHTML='<option value="">-- Sin turno --</option>';
@@ -7581,7 +7592,7 @@ function openQuickPopup(key){
 
   document.getElementById('compModalTitle').innerText = turnoLabel + ' · ' + dayLabel;
   var b = document.getElementById('compModalBody');
-  b.innerHTML = '';
+  b.innerHTML = descAvisoHtml(key);
 
   // Nota
   if(s.nota && s.nota.trim()){
@@ -8142,6 +8153,9 @@ function descTexto(it){
   if(it.tipo==='finde') return 'Llevas '+it.n+' descansos semanales seguidos sin fin de semana (Libre sábado y domingo). Hace falta al menos 1 de cada '+it.n+(it.ver?' en verano':'')+'.';
   if(it.tipo==='diario') return 'Solo '+_descHM(it.gap)+' de descanso desde el servicio anterior (mínimo '+_descHM(it.need)+(it.grave?', y por debajo del reducido de '+_descHM(descCfg().min):'')+'). Faltan '+_descHM(it.falta)+'.';
   return 'El descanso tras este servicio ('+_descHM(it.req)+') invade '+_descHM(it.solape)+' del '+it.dest+' siguiente.';
+}
+function descAvisoHtml(key){
+  try{ var m=(window._descMapG||{})[key]; if(!m||!m.length) return ''; return '<div style="background:#fef3c7;color:#92400e;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:12px;font-weight:700;line-height:1.4">⚠ '+m.map(descTexto).join(' ')+'</div>'; }catch(e){ return ''; }
 }
 function descMapaMes(){
   var c=descCfg(), mapa={}; if(!c.on) return mapa;
