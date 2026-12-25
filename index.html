@@ -51,6 +51,7 @@ main{max-width:700px;margin:0 auto;padding:14px 10px 60px;}
 
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:10px;}
 .cal-head{text-align:center;font-size:10px;font-weight:700;color:#888;padding:3px 0;}
+.desc-warn{position:absolute;top:1px;right:3px;font-size:11px;line-height:1;color:#d97706;font-weight:700;z-index:2}
 .cal-cell{border:1.5px solid #ddd;border-radius:8px;padding:3px 2px;height:90px;overflow:hidden;display:flex;flex-direction:column;align-items:center;cursor:pointer;background:#fff;position:relative;transition: all 0.1s ease;}
 .cal-cell.sel {border-color:var(--azul)!important;border-width:2px;box-shadow:0 0 0 3px #b3cbe8;transform: scale(0.97);}
 .cal-cell.msel {border-color:#16a34a!important;border-width:2px;box-shadow:0 0 0 3px #bbf7d0;background:#f0fdf4!important;}
@@ -703,6 +704,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     <div class="sec-title" id="resTit"></div>
     <div class="card-grid" id="resCards"></div>
     <div class="bal-card" id="balHoras"><h3>⏱️ Balance de jornada</h3><div id="balContent"></div></div>
+    <div class="bal-card" id="descCard"><h3>😴 Descanso entre servicios</h3><div id="descContent"></div></div>
     <div class="bal-card" id="irpfHistCard"><h3>📈 IRPF por mes</h3><div id="irpfHistContent"></div></div>
     <div id="resCuatrimBlock" style="display:none">
       <div class="divider"></div>
@@ -805,7 +807,10 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     <div id="cadenciaBlock">
     <div class="sec-title" style="font-size:14px">🔁 Cadencia de turno fijo</div>
     <div class="info-box" style="margin-bottom:8px">Define tu patrón rotativo (ej. <strong>M-M-M-T-T-N-S-L-L-L-L</strong>) y la fecha en la que empieza. El botón rellenará el cuadrante repitiendo el patrón desde esa fecha, usando el horario de cada turno (Mañana/Tarde/Noche) que hayas puesto arriba, en "Horarios por defecto de tus turnos". <strong>Solo rellena días vacíos</strong>: si un día ya tiene un turno asignado (vacaciones, AP, baja, Saliente manual...) no lo toca. En esta modalidad <strong>no se generan DAS ni DF</strong>, sea cual sea el turno trabajado. El <strong>Saliente (S)</strong> mantiene la cadencia, pero se computa a <strong>0 h</strong>.</div>
-    <div class="ig"><label class="il">Patrón (códigos separados por guion)</label><input type="text" id="cfgCadenciaPatron" placeholder="M-M-M-T-T-N-S-L-L-L-L" oninput="saveCfg()" style="text-transform:uppercase"></div>
+    <div class="ig"><label class="il">Cadencia oficial (anexo III, OG 27/2023)</label><select id="cfgCadenciaPreset" onchange="cadAplicarPreset()"></select><div id="cadPresetObs" style="font-size:11px;color:#64748b;margin-top:4px;line-height:1.4"></div></div>
+    <div class="ig"><label class="il">Patrón (códigos separados por guion)</label><input type="text" id="cfgCadenciaPatron" placeholder="M-M-M-T-T-N-S-L-L-L-L" oninput="saveCfg(); cadSyncPreset(); cadNumeros()" style="text-transform:uppercase"></div>
+    <div class="ig"><label class="il">Servicios más largos (opcional)<br><span style="font-size:10px;color:#888;text-transform:none;letter-spacing:0">Si algún servicio de tu cadencia dura más que los demás, escribe aquí su número de día en el ciclo (los números salen debajo). Ejemplo: si son las dos tardes que ocupan los puestos 4 y 5, escribe <b>4, 5</b>. Al generar, a esos días se les suma el tiempo extra de la casilla siguiente a la hora de fin.</span></label><input type="text" id="cfgCadencia9h" placeholder="ej. 4, 5" oninput="saveCfg(); cadNumeros()"><div id="cadNumeros" style="font-size:11px;color:#64748b;margin-top:4px;line-height:1.6"></div></div>
+    <div class="ig"><label class="il">Minutos extra de esos servicios<br><span style="font-size:10px;color:#888;text-transform:none;letter-spacing:0">30 = media hora más (servicio de 9 h en vez de 8,5 h). Si cambia la norma, pon lo que toque: 60 = una hora, 120 = dos horas.</span></label><input type="text" inputmode="numeric" id="cfgCadenciaExtra" placeholder="30" oninput="saveCfg()"></div>
     <div class="ig2">
       <div class="ig"><label class="il">Fecha de inicio del patrón</label><input type="date" id="cfgCadenciaInicio" oninput="saveCfg()"></div>
       <div class="ig"><label class="il">Aplicar hasta</label><input type="date" id="cfgCadenciaHasta" oninput="saveCfg()"></div>
@@ -1015,6 +1020,17 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <div id="incentivosTblBody"></div>
     </div>
   </div>
+    </details>
+    <details class="ajustes-acc" id="accDescansos"><summary><span class="acc-t">😴 Descansos entre servicios<small class="acc-sub">Avisos si no se respetan las horas de descanso.</small></span></summary>
+      <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:10px"><input type="checkbox" id="cfgDescOn" style="width:22px;height:22px" onchange="saveDescCfg()"> Mostrar avisos (⚠ en el calendario y en Resumen)</label>
+      <div class="ig"><label class="il">Descanso entre servicios (h)</label><input type="text" inputmode="decimal" id="cfgDescDiario" onchange="saveDescCfg()"></div>
+      <div class="ig"><label class="il">Tras un servicio nocturno (h)</label><input type="text" inputmode="decimal" id="cfgDescNoche" onchange="saveDescCfg()"></div>
+      <div class="ig"><label class="il">Mínimo reducido (h)</label><input type="text" inputmode="decimal" id="cfgDescMin" onchange="saveDescCfg()"></div>
+      <div class="ig"><label class="il">Antes de descanso semanal, vacaciones o permisos (h)</label><input type="text" inputmode="decimal" id="cfgDescSemanal" onchange="saveDescCfg()"></div>
+      <div class="ig"><label class="il">Antes de DAS o DF (h)</label><input type="text" inputmode="decimal" id="cfgDescDasDf" onchange="saveDescCfg()"></div>
+      <div class="ig"><label class="il">1 descanso en fin de semana (Libre sáb. y dom.) de cada…</label><input type="text" inputmode="numeric" id="cfgDescFinde" onchange="saveDescCfg()"></div>
+      <div class="ig"><label class="il">…y en verano (15 jun – 15 sep)</label><input type="text" inputmode="numeric" id="cfgDescFindeVer" onchange="saveDescCfg()"></div>
+      <div style="font-size:11px;color:#64748b;line-height:1.4">Descanso entre servicios (art. 14): solo régimen general. Fines de semana (art. 15): todos menos turno fijo. Valores de la OG 11/2014. Cámbialos si la norma cambia o prefieres ser más estricto.</div>
     </details>
     <div class="ajustes-grupo"><b>Personalizar</b><span>A tu gusto: aspecto de la app y preferencias.</span></div>
     <details class="ajustes-acc"><summary><span class="acc-t">🎨 Apariencia<small class="acc-sub">Modo claro u oscuro, estilo y colores de los turnos.</small></span></summary>
@@ -2180,6 +2196,8 @@ function saveCfg(){
   cfg.erg3=parseFloat(document.getElementById('cfgErg3').value)||97.50;
   cfg.o3=parseFloat(document.getElementById('cfgO3').value)||0;
   cfg.cadenciaPatron=document.getElementById('cfgCadenciaPatron').value||'';
+  cfg.cadencia9h=(document.getElementById('cfgCadencia9h')||{}).value||'';
+  cfg.cadenciaExtra=(document.getElementById('cfgCadenciaExtra')||{}).value||'';
   cfg.cadenciaInicio=document.getElementById('cfgCadenciaInicio').value||'';
   cfg.cadenciaHasta=document.getElementById('cfgCadenciaHasta').value||'';
   cfg.regimen=document.getElementById('cfgRegimen') ? document.getElementById('cfgRegimen').value : (cfg.regimen||'general');
@@ -2256,9 +2274,11 @@ function applyConfig(){
   document.getElementById('cfgErg3').value=cfg.erg3;
   document.getElementById('cfgO3').value=(cfg.o3!==undefined?cfg.o3:0);
   document.getElementById('cfgCadenciaPatron').value=cfg.cadenciaPatron||'';
+  try{ var e9=document.getElementById('cfgCadencia9h'); if(e9) e9.value=cfg.cadencia9h||''; var eX=document.getElementById('cfgCadenciaExtra'); if(eX) eX.value=cfg.cadenciaExtra||''; cadSyncPreset(); cadNumeros(); }catch(e){}
   document.getElementById('cfgCadenciaInicio').value=cfg.cadenciaInicio||'';
   document.getElementById('cfgCadenciaHasta').value=cfg.cadenciaHasta||'';
   document.getElementById('cfgIrpf').value=cfg.irpf;
+  try{ loadDescCfg(); }catch(e){}
   document.getElementById('cfgPasivos').value=cfg.pasivos;
   document.getElementById('cfgMutualidad').value=cfg.mutualidad;
   document.getElementById('cfgVacTotales').value=cfg.vacTotales||22;
@@ -3117,6 +3137,7 @@ function renderCalendar(){
     d.className='cal-head'; d.innerText=h; cal.appendChild(d);
   });
   
+  var _descMap=descMapaMes();
   var runner=new Date(p.start);
   while(runner<=p.end){
     var cur=new Date(runner);
@@ -3358,6 +3379,7 @@ function renderCalendar(){
             openQuickPopup(k);
           } else {
             var hintExtra = '';
+            if(_descMap[k]) hintExtra += ' · <span style="color:#b45309;font-weight:700">⚠ '+_descMap[k].map(descTexto).join(' ')+'</span>';
             if(isFestNac(k) && !isWeekend(k)){
               var dfNow = calcDFAnio(getAnioVacacional(k));
               hintExtra = ' · 🏛️ <strong>Festivo laborable</strong> — DF disponibles: <strong style="color:#0f766e">'+dfNow.disponibles+'</strong>';
@@ -3369,6 +3391,7 @@ function renderCalendar(){
       }
     })(key);
     
+    if(_descMap[key]){ var dw=document.createElement('span'); dw.className='desc-warn'; dw.textContent='⚠'; dw.title=_descMap[key].map(descTexto).join(' '); cell.appendChild(dw); }
     cal.appendChild(cell);
     runner.setDate(runner.getDate()+1);
   }
@@ -4492,6 +4515,8 @@ function aplicarCadencia(){
   var totalDias = Math.round((hasta-inicio)/86400000)+1;
   if(!confirm('Se va a aplicar el patrón "'+tokens.join('-')+'" ('+cycle+' días) desde '+inicioStr.split('-').reverse().join('/')+' hasta '+hastaStr.split('-').reverse().join('/')+'.\n\n'+aRellenar.length+' de '+totalDias+' días están vacíos y se rellenarán. Los demás (ya asignados) no se tocan.\n\n¿Continuar?')) return;
 
+  var extraMin=parseInt(String((document.getElementById('cfgCadenciaExtra')||{}).value||'').replace(',','.')); if(isNaN(extraMin)||extraMin<0) extraMin=30;
+  var pos9={}; String((document.getElementById('cfgCadencia9h')||{}).value||'').split(/[\s,;]+/).forEach(function(x){ var n=parseInt(x); if(n>=1&&n<=cycle) pos9[n]=true; });
   aRellenar.forEach(function(k){
     var d = new Date(k+'T12:00:00');
     var diasDesdeInicio = Math.round((d-inicio)/86400000);
@@ -4500,7 +4525,13 @@ function aplicarCadencia(){
     var def = TURNO_HORAS_DEF[tKey];
     var horas = getHorasCadenciaFijo(tKey, def);
     // Horas y horario ya son consistentes por construcción: h sale de calcHoras(ini,fin).
-    shifts[k] = {t:tKey, ini: def?def.ini:'', fin: def?def.fin:'', h: horas, companeros:[], nota:''};
+    var fin9=def?def.fin:'';
+    if(def && (tKey==='M'||tKey==='T'||tKey==='N') && pos9[idx+1]){
+      var pf=def.fin.split(':'), mm9=(parseInt(pf[0])*60+parseInt(pf[1])+extraMin)%1440;
+      fin9=('0'+Math.floor(mm9/60)).slice(-2)+':'+('0'+(mm9%60)).slice(-2);
+      horas=calcHoras(def.ini,fin9);
+    }
+    shifts[k] = {t:tKey, ini: def?def.ini:'', fin: fin9, h: horas, companeros:[], nota:''};
     if(tKey==='D'){
       shifts[k].iniM = cfg.iniDM || '06:30';
       shifts[k].finM = cfg.finDM || '14:00';
@@ -7577,7 +7608,7 @@ function renderIrpfHist(){
   }
   box.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:6px">'+h+'</div><div style="font-size:12px;margin-top:8px;font-weight:700">'+(n?'Media de '+year+': '+_irpfTxt(suma/n)+' %':'Sin datos de '+year)+'</div><div style="font-size:10px;opacity:.7;margin-top:2px">Mes de pago de la nómina. En tono más suave: se mantiene el último % que pusiste.</div>';
 }
-(function(){ var o=calcResumen; calcResumen=function(){ o.apply(this,arguments); try{ renderIrpfHist(); }catch(e){} }; })();
+(function(){ var o=calcResumen; calcResumen=function(){ o.apply(this,arguments); try{ renderIrpfHist(); }catch(e){} try{ renderDescResumen(); }catch(e){} }; })();
 
 function saveIrpfMes(){
   var input = document.getElementById('irpfMesInput');
@@ -7942,6 +7973,157 @@ function navPistas(act){
 })();
 
 // ===== Exportar al calendario (.ics) =====
+
+// ===========================================================================
+// DESCANSOS ENTRE SERVICIOS (OG 11/2014, art. 14: descanso diario)
+// ===========================================================================
+function descCfg(){
+  function n(v,d){ v=parseFloat(v); return isNaN(v)?d:v; }
+  return {on:cfg.descAvisos!==false, diario:n(cfg.descDiario,11), noche:n(cfg.descNoche,12), min:n(cfg.descMin,8), semanal:n(cfg.descSemanal,8), dasdf:n(cfg.descDasDf,11), finde:n(cfg.descFinde,3), findeVer:n(cfg.descFindeVer,4)};
+}
+function _descHM(h){ return (Math.round(h*10)/10).toString().replace('.',',')+' h'; }
+function descCalcular(y,m){
+  var c=descCfg(), items=[];
+  var gral=((cfg.regimen||'general')==='general'), fijoR=((cfg.regimen||'general')==='fijo');
+  if(fijoR) return {items:[]};
+  var d0=new Date(y,m,1-3), d1=new Date(y,m+1,1);
+  var k0=dStr(d0.getFullYear(),d0.getMonth(),d0.getDate()), k1=dStr(d1.getFullYear(),d1.getMonth(),d1.getDate());
+  var mIni=dStr(y,m,1), mFin=dStr(y,m,daysIn(y,m));
+  var ev=[]; try{ if(gral) ev=icsConstruirEventos('mes','servicio',k0,k1).filter(function(e){ return !e.todoDia&&e.ini&&e.fin; }); }catch(e){ return {items:[]}; }
+  function mins(h){ var a=h.split(':'); return parseInt(a[0])*60+parseInt(a[1]); }
+  var iv=ev.map(function(e){
+    var base=Math.round(Date.parse(e.fecha+'T00:00:00Z')/60000), a=mins(e.ini), b=mins(e.fin);
+    return {fecha:e.fecha,tp:e.tp,start:base+a,end:base+b+(b<=a?1440:0)};
+  }).sort(function(x,z){ return x.start-z.start; });
+  // 1) descanso entre servicios consecutivos
+  for(var i=1;i<iv.length;i++){
+    var A=iv[i-1], B=iv[i];
+    if(B.fecha<mIni||B.fecha>mFin) continue;
+    if(A.fecha===B.fecha&&A.tp==='D1') continue; // las dos partes del doblete son un único nombramiento
+    var gap=(B.start-A.end)/60, need=(A.tp==='N')?c.noche:c.diario;
+    if(gap<need-0.0001) items.push({fecha:B.fecha,tipo:'diario',gap:gap,need:need,falta:need-gap,grave:gap<c.min-0.0001});
+  }
+  // 2) servicio cuyo descanso invade el día de descanso siguiente
+  iv.forEach(function(A){
+    if(A.fecha<mIni||A.fecha>mFin) return;
+    var dia=Math.floor(A.end/1440)*1440, sig=dia+1440;
+    var nk=new Date(sig*60000).toISOString().slice(0,10), r=shifts[nk]; if(!r||!r.t) return;
+    var req=null, dest='';
+    if(r.t==='L'){ req=c.semanal; dest='descanso semanal'; }
+    else if(r.t==='V'||r.t==='PSS'||r.t==='PNV'){ req=c.semanal; dest='vacaciones/permiso'; }
+    else if(esDASDFDescanso(r)){ req=c.dasdf; dest=(r.t==='DF'?'DF':'DAS'); }
+    if(req===null) return;
+    var solape=(A.end+req*60-sig)/60;
+    if(solape>0.0001) items.push({fecha:A.fecha,tipo:'descanso',solape:solape,req:req,dest:dest,falta:solape});
+  });
+  // 3) descansos semanales (bloques de Libres) sin fin de semana: 1 de cada 3 (1 de cada 4 del 15/6 al 15/9)
+  try{
+    var bl=[], cur=null, ini=new Date(y,m,1-130), fin=new Date(y,m,daysIn(y,m));
+    for(var d=new Date(ini); d<=fin; d.setDate(d.getDate()+1)){
+      var k=dStr(d.getFullYear(),d.getMonth(),d.getDate()), r=shifts[k], esL=!!(r&&r.t==='L'), dw=d.getDay();
+      if(esL){ if(!cur){ cur={ini:k,t0:d.getTime(),sat:false,sun:false}; bl.push(cur); } cur.t1=d.getTime(); if(dw===6) cur.sat=true; if(dw===0) cur.sun=true; }
+      else cur=null;
+    }
+    bl.forEach(function(b){ b.t1=b.t0; b.fs=b.sat&&b.sun; var q=new Date(b.t0), mm=q.getMonth()*100+q.getDate(); b.ver=(mm>=515&&mm<=815); });
+    var prevViol=false;
+    for(var j=0;j<bl.length;j++){
+      var B2=bl[j], viol=false;
+      if(!B2.fs){
+        var N=B2.ver?c.findeVer:c.finde;
+        if(N>=2&&j>=N-1){
+          viol=true;
+          for(var q2=j; q2>j-N+1&&viol; q2--){ var X=bl[q2-1], Y=bl[q2]; if(X.fs||(Y.t0-X.t0)/86400000>10) viol=false; }
+        }
+      }
+      if(viol&&B2.ini>=mIni&&B2.ini<=mFin) items.push({fecha:B2.ini,tipo:'finde',n:B2.ver?c.findeVer:c.finde,ver:B2.ver,falta:0});
+      // art. 15.4: tras no poder disfrutar fin de semana, el siguiente debe ser de descanso
+      if(viol&&!prevViol){
+        var sd=new Date(B2.t1); sd.setDate(sd.getDate()+1); while(sd.getDay()!==6) sd.setDate(sd.getDate()+1);
+        var sk=dStr(sd.getFullYear(),sd.getMonth(),sd.getDate()), ud=new Date(sd); ud.setDate(ud.getDate()+1);
+        var uk=dStr(ud.getFullYear(),ud.getMonth(),ud.getDate()), rs=shifts[sk], ru=shifts[uk];
+        var mal=(rs&&rs.t&&rs.t!=='L')||(ru&&ru.t&&ru.t!=='L');
+        if(mal&&sk>=mIni&&sk<=mFin) items.push({fecha:sk,tipo:'compens',n:B2.ver?c.findeVer:c.finde,falta:0});
+      }
+      prevViol=viol;
+    }
+  }catch(e){}
+  return {items:items};
+}
+function descTexto(it){
+  if(it.tipo==='compens') return 'Tras '+it.n+' descansos semanales sin fin de semana, este fin de semana debería ser de descanso (sábado y domingo Libres) y no lo es (art. 15.4).';
+  if(it.tipo==='finde') return 'Llevas '+it.n+' descansos semanales seguidos sin fin de semana (Libre sábado y domingo). Hace falta al menos 1 de cada '+it.n+(it.ver?' en verano':'')+'.';
+  if(it.tipo==='diario') return 'Solo '+_descHM(it.gap)+' de descanso desde el servicio anterior (mínimo '+_descHM(it.need)+(it.grave?', y por debajo del reducido de '+_descHM(descCfg().min):'')+'). Faltan '+_descHM(it.falta)+'.';
+  return 'El descanso tras este servicio ('+_descHM(it.req)+') invade '+_descHM(it.solape)+' del '+it.dest+' siguiente.';
+}
+function descMapaMes(){
+  var c=descCfg(), mapa={}; if(!c.on) return mapa;
+  try{ descCalcular(year,month).items.forEach(function(it){ (mapa[it.fecha]=mapa[it.fecha]||[]).push(it); }); }catch(e){}
+  return mapa;
+}
+function renderDescResumen(){
+  var card=document.getElementById('descCard'), box=document.getElementById('descContent'); if(!card||!box) return;
+  var c=descCfg(); if(!c.on||(cfg.regimen||'general')==='fijo'){ card.style.display='none'; return; } card.style.display='';
+  var r=descCalcular(year,month), it=r.items;
+  var fin=it.filter(function(x){return x.tipo==='finde'||x.tipo==='compens';}), dia=it.filter(function(x){return x.tipo==='diario';}), inv=it.filter(function(x){return x.tipo==='descanso';}), gr=dia.filter(function(x){return x.grave;});
+  var horas=0; it.forEach(function(x){ horas+=x.falta; });
+  function row(l,v,b){ return '<div class="br'+(b?' tot':'')+'"><span>'+l+'</span><strong>'+v+'</strong></div>'; }
+  if(!it.length){ box.innerHTML='<div style="font-size:13px;font-weight:700;color:#15803d">✅ Sin incidencias de descanso este mes</div>'; return; }
+  var gral=((cfg.regimen||'general')==='general');
+  var h=(!gral?'':row('Días sin respetar el descanso entre servicios ('+_descHM(c.diario)+' / '+_descHM(c.noche)+' tras noche)',dia.length))
+    +(!gral?'':row('…de ellos por debajo del mínimo reducido ('+_descHM(c.min)+')',gr.length)
+    +row('Servicios que invaden un descanso (semanal, vacaciones, DAS/DF)',inv.length))
+    +row('Avisos de fin de semana (1 de cada '+c.finde+', verano 1 de cada '+c.findeVer+')',fin.length)
+    +(!gral?'':row('Horas de descanso a recuperar',_descHM(horas),true));
+  it.sort(function(a,b){ return a.fecha<b.fecha?-1:1; });
+  h+='<div style="font-size:11px;margin-top:8px;line-height:1.5">'+it.map(function(x){ var p=x.fecha.split('-'); return '<div style="padding:3px 0;border-top:1px solid rgba(128,128,128,.25)"><b>'+p[2]+'/'+p[1]+'</b> · '+descTexto(x)+'</div>'; }).join('')+'</div>';
+  h+='<div style="font-size:10px;opacity:.7;margin-top:6px">Según los arts. 14 (solo régimen general) y 15 de la OG 11/2014 (no aplican a turno fijo, según OG 27/2023). Si pediste la no aplicación del fin de semana, ignora ese aviso. Los mínimos se cambian en Ajustes → Descansos entre servicios.</div>';
+  box.innerHTML=h;
+}
+function saveDescCfg(){
+  function g(id){ var e=document.getElementById(id); return e?e.value.replace(',','.'):''; }
+  cfg.descAvisos=document.getElementById('cfgDescOn').checked;
+  cfg.descDiario=g('cfgDescDiario'); cfg.descNoche=g('cfgDescNoche'); cfg.descMin=g('cfgDescMin'); cfg.descSemanal=g('cfgDescSemanal'); cfg.descDasDf=g('cfgDescDasDf'); cfg.descFinde=g('cfgDescFinde'); cfg.descFindeVer=g('cfgDescFindeVer');
+  try{ localStorage.setItem('cuadrante_cfg',JSON.stringify(cfg)); }catch(e){}
+  try{ scheduleGistPush(); schedulePinPush(); }catch(e){}
+  try{ renderCalendar(); renderDescResumen(); }catch(e){}
+}
+function loadDescCfg(){
+  var c=descCfg(), set=function(id,v){ var e=document.getElementById(id); if(e) e.value=String(v).replace('.',','); };
+  var on=document.getElementById('cfgDescOn'); if(on) on.checked=c.on;
+  set('cfgDescDiario',c.diario); set('cfgDescNoche',c.noche); set('cfgDescMin',c.min); set('cfgDescSemanal',c.semanal); set('cfgDescDasDf',c.dasdf); set('cfgDescFinde',c.finde); set('cfgDescFindeVer',c.findeVer);
+}
+// ===== Cadencias oficiales (anexo III OG 27/2023). "M/N" = mañana y entrante de noche el mismo día = D (doblete)
+var CADENCIAS_OFICIALES=[
+ ['Servicios de 8 horas',[['T-T-M-M/N-N-S-L-L-L-L',''],['T-T-M-L-L-M/N-N-S-L-L',''],['M-M-T-T-N-N-S-L-L-L','']]],
+ ['Servicios de 8,5 horas',[['M-M-T-T-N-N-S-L-L-L-L',''],['M-M-T-T-N-S-L-L-L',''],['M-M-T-T-T-N-S-L-L-L-L',''],['M-M-M-T-T-N-S-L-L-L-L',''],['M-M-M-M-T-T-T-T-N-N-S-L-L-L-L-L-L-L','Dos de los servicios de la cadencia serán de nueve horas.']]],
+ ['Servicios de 12 horas',[['M-M-L-L-N-N-S-L-L-L',''],['M-N-S-L-L-M-N-S-L-L',''],['M-M-N-S-L-L-L-L','Requiere un incremento de hasta tres servicios adicionales en el cuatrimestre.'],['M-M-N-N-S-L-L-L-L-L','']]]
+];
+function cadNorm(p){ return String(p||'').toUpperCase().replace(/\s+/g,'').replace(/M\/N/g,'D'); }
+function cadInitPreset(){
+  var sel=document.getElementById('cfgCadenciaPreset'); if(!sel||sel.options.length) return;
+  var h='<option value="">Otra: escríbela a mano en la casilla de abajo</option>';
+  CADENCIAS_OFICIALES.forEach(function(g,i){ h+='<optgroup label="'+g[0]+'">'+g[1].map(function(c,j){ return '<option value="'+i+'-'+j+'">'+c[0]+'</option>'; }).join('')+'</optgroup>'; });
+  sel.innerHTML=h;
+}
+function cadAplicarPreset(){
+  var sel=document.getElementById('cfgCadenciaPreset'), obs=document.getElementById('cadPresetObs'); if(!sel) return;
+  if(!sel.value){ if(obs) obs.textContent=''; return; }
+  var a=sel.value.split('-'), c=CADENCIAS_OFICIALES[+a[0]][1][+a[1]];
+  document.getElementById('cfgCadenciaPatron').value=cadNorm(c[0]);
+  if(obs) obs.textContent=(c[0].indexOf('/')>=0?'M/N se carga como D (doblete: mañana y entrada de noche el mismo día). ':'')+c[1];
+  saveCfg();
+}
+function cadSyncPreset(){
+  cadInitPreset(); var sel=document.getElementById('cfgCadenciaPreset'), obs=document.getElementById('cadPresetObs'); if(!sel) return;
+  var cur=cadNorm((document.getElementById('cfgCadenciaPatron')||{}).value), found='', ob='';
+  CADENCIAS_OFICIALES.forEach(function(g,i){ g[1].forEach(function(c,j){ if(cadNorm(c[0])===cur){ found=i+'-'+j; ob=c[1]; } }); });
+  sel.value=found; if(obs) obs.textContent=ob;
+}
+function cadNumeros(){
+  var el=document.getElementById('cadNumeros'); if(!el) return;
+  var t=cadNorm((document.getElementById('cfgCadenciaPatron')||{}).value).split(/[\-,]+/).filter(Boolean);
+  el.innerHTML=t.map(function(x,i){ return '<span style="display:inline-block;margin-right:6px"><b>'+(i+1)+'</b>·'+x+'</span>'; }).join('');
+}
 var ICS_KEY='cuadrante_ics';
 function icsPref(){ try{ return JSON.parse(localStorage.getItem(ICS_KEY)||'{}')||{}; }catch(e){ return {}; } }
 function abrirIcs(){
@@ -7955,10 +8137,10 @@ function cerrarIcs(){ document.getElementById('icsOverlay').classList.remove('op
 function _icsHora(t){ return /^\d{1,2}:\d{2}$/.test(t||''); }
 function _icsPad(n){ return (n<10?'0':'')+n; }
 // Devuelve la lista de eventos según las opciones elegidas
-function icsConstruirEventos(rango,incluir){
+function icsConstruirEventos(rango,incluir,desdeOv,hastaOv){
   var ev=[];
-  var desde=year+'-'+_icsPad(month+1)+'-01';
-  var hasta=(rango==='mes')?year+'-'+_icsPad(month+1)+'-31':'9999-12-31';
+  var desde=desdeOv||(year+'-'+_icsPad(month+1)+'-01');
+  var hasta=hastaOv||((rango==='mes')?year+'-'+_icsPad(month+1)+'-31':'9999-12-31');
   Object.keys(shifts).sort().forEach(function(k){
     if(k<desde||k>hasta) return;
     var s=shifts[k]; if(!s||!s.t) return;
@@ -7967,13 +8149,13 @@ function icsConstruirEventos(rango,incluir){
     var hv=''; try{ hv=getHorasServicioRegistro(k,s)+'h'; }catch(e){}
     if(t==='D'){
       var iniM=s.iniM||'07:00', finM=s.finM||'14:30', iniN=s.iniN||'22:30', finN=s.finN||'06:00';
-      ev.push({uid:k+'-1',fecha:k,ini:iniM,fin:finM,titulo:'Doblete · mañana',desc:'Doblete ('+hv+')'});
-      ev.push({uid:k+'-2',fecha:k,ini:iniN,fin:finN,titulo:'Doblete · noche',desc:'Doblete ('+hv+')'});
+      ev.push({tp:'D1',uid:k+'-1',fecha:k,ini:iniM,fin:finM,titulo:'Doblete · mañana',desc:'Doblete ('+hv+')'});
+      ev.push({tp:'N',uid:k+'-2',fecha:k,ini:iniN,fin:finN,titulo:'Doblete · noche',desc:'Doblete ('+hv+')'});
     } else if(t==='M'||t==='T'||t==='N'){
       var ini=s.ini||def.ini, fin=s.fin||def.fin;
       if(!_icsHora(ini)||!_icsHora(fin)) return;
       var vm=null; try{ vm=varDeTurno(t,s); }catch(e){}
-      ev.push({uid:k+'-1',fecha:k,ini:ini,fin:fin,titulo:label+(vm&&vm.e?' ('+vm.e+')':''),desc:label+(vm&&vm.e?' · variante '+vm.e:'')+(hv?' ('+hv+')':'')});
+      ev.push({tp:t,uid:k+'-1',fecha:k,ini:ini,fin:fin,titulo:label+(vm&&vm.e?' ('+vm.e+')':''),desc:label+(vm&&vm.e?' · variante '+vm.e:'')+(hv?' ('+hv+')':'')});
     } else if(incluir==='todo'){
       var ini2=s.ini||def.ini, fin2=s.fin||def.fin;
       var lb=(t==='S')?'Saliente':label;
