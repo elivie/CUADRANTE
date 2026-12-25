@@ -496,6 +496,19 @@ body.pro .month-nav h2{color:#1e293b;font-weight:700;letter-spacing:.01em;}
 body.pro .arr{background:#fff;color:#334155;border:1px solid #cbd5e1;border-radius:8px;font-size:20px;font-weight:400;}
 body.pro.dark-mode .month-nav h2{color:#e6edf7;}
 body.pro.dark-mode .arr{background:#111720;color:#cbd5e1;border-color:#334155;}
+/* Pestañas: «Incentivos» en minúsculas con inicial, también en iPad y Mac */
+body.pro nav button.nav-cap{text-transform:lowercase;}
+body.pro nav button.nav-cap::first-letter{text-transform:uppercase;}
+/* Panel de festivos en modo oscuro: etiquetas legibles */
+body.dark-mode #festPanel label,body.dark-mode #festPanel .fest-add-block>div:first-child{color:#94a3b8!important;}
+/* Calculadora INCENTIVOS en modo oscuro: tarjeta de resultado legible */
+body.dark-mode #incentivosFormulaResult{background:#0f1f1b!important;border:1px solid #26403a;}
+body.dark-mode #incentivosFormulaResult>div{border-bottom-color:#26403a!important;color:#cbd5e1!important;}
+body.dark-mode #incentivosFormulaResult>div span:last-child{color:#86efac!important;}
+body.dark-mode #vIncentivos [style*="var(--verde)"],body.dark-mode #vIncentivos .incentivos-r span:nth-child(2){color:#86efac!important;}
+body.dark-mode #vIncentivos [style*="var(--azul)"],body.dark-mode #incentivosFormulaResult #incentivosFormulaImporte{color:#93c5fd!important;}
+body.dark-mode #incentivosFormulaResult>div:nth-child(2) span:last-child{color:#93c5fd!important;}
+body.dark-mode #vIncentivos [style*="#888"],body.dark-mode #vIncentivos [style*="#777"],body.dark-mode #vIncentivos [style*="#666"]{color:#94a3b8!important;}
 </style>
 <meta name="theme-color" content="#1e3a6e">
 <script>
@@ -645,7 +658,6 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     <button class="active" onclick="showView('cuadrante',this)">📅 Cuadrante</button>
     <button onclick="showView('resumen',this)">📊 Resumen</button>
     <button onclick="showView('nomina',this)">💰 Nómina</button>
-    <button onclick="showView('incentivos',this)">⚡ INCENTIVOS</button>
     <button onclick="showView('ajustes',this)">⚙️ Ajustes</button>
     <button onclick="showView('ayuda',this)">❓ Ayuda</button>
   </nav>
@@ -743,50 +755,6 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
         </select>
         <button id="btnAddMod" style="background:#0f766e;color:#fff;border:none;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px;font-weight:700">+ Añadir</button>
       </div>
-    </div>
-  </div>
-
-  <div id="vIncentivos" style="display:none">
-    <div class="sec-title">⚡ Sistema INCENTIVOS</div>
-    <div class="info-box">El <strong>INCENTIVOS</strong> (Índice Cualificador para la Retribución por Determinados Servicios) se estima mediante la fórmula y la tabla incorporadas en la aplicación. Introduce los valores del mes para obtener una estimación orientativa de la retribución.</div>
-
-    <div class="bal-card">
-      <h3>🧮 Fórmula INCENTIVOS — Introduce tus valores del mes</h3>
-      <p style="font-size:10px;color:#888;margin-bottom:2px">INCENTIVOS = HES + HSF×0,50 + HSN×0,25 + DSA×3 + DSB×2 + DSC×1,75 + DSD×1,75 + HSA×3/24 + HSB×1,75/24</p>
-      <p style="font-size:10px;color:var(--verde);font-weight:700;margin-bottom:10px" id="incentivosMesLabel">Datos guardados para: —</p>
-      <div class="ig2">
-        <div class="ig"><label class="il">HES — Horas esp. significación</label><input type="number" id="fHES" value="0" min="0" step="0.5" oninput="calcIncentivosFormula()"></div>
-        <div class="ig"><label class="il">HSF — Horas servicio festivas</label><input type="number" id="fHSF" value="0" min="0" step="0.5" oninput="calcIncentivosFormula()"></div>
-      </div>
-      <div class="ig2">
-        <div class="ig"><label class="il">HSN — Horas servicio nocturnas</label><input type="number" id="fHSN" value="0" min="0" step="0.5" oninput="calcIncentivosFormula()"></div>
-        <div class="ig"><label class="il">DSA — Días sucesión mando EFM1</label><input type="number" id="fDSA" value="0" min="0" oninput="calcIncentivosFormula()"></div>
-      </div>
-      <div class="ig2">
-        <div class="ig"><label class="il">DSB — Días sucesión mando EFM2</label><input type="number" id="fDSB" value="0" min="0" oninput="calcIncentivosFormula()"></div>
-        <div class="ig"><label class="il">DSC — Días sucesión mando EFM3</label><input type="number" id="fDSC" value="0" min="0" oninput="calcIncentivosFormula()"></div>
-      </div>
-      <div class="ig2">
-        <div class="ig"><label class="il">DSD — Días sucesión mando EFM5</label><input type="number" id="fDSD" value="0" min="0" oninput="calcIncentivosFormula()"></div>
-        <div class="ig"><label class="il">HSA — Horas sustitución mando EFM1</label><input type="number" id="fHSA" value="0" min="0" step="0.5" oninput="calcIncentivosFormula()"></div>
-      </div>
-      <div class="ig">
-        <label class="il">HSB — Horas sustitución mando EFM3</label>
-        <input type="number" id="fHSB" value="0" min="0" step="0.5" oninput="calcIncentivosFormula()">
-      </div>
-      <div id="incentivosFormulaResult" style="background:#e8f4f0;border-radius:9px;padding:11px 13px;margin-top:10px;">
-        <div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid #cde;"><span>Resultado INCENTIVOS:</span><strong id="incentivosFormulaVal" style="color:var(--verde);font-size:16px">0</strong></div>
-        <div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid #cde;"><span>Importe tabla oficial:</span><strong id="incentivosFormulaImporte" style="color:var(--azul)">0,00 €</strong></div>
-        <div style="display:flex;justify-content:space-between;font-size:11px;padding:4px 0;color:#666;"><span>Tramo:</span><span id="incentivosFormulaLabel">—</span></div>
-      </div>
-    </div>
-
-    <div class="bal-card"><h3>📊 INCENTIVOS estimado desde cuadrante</h3><div id="incentivosMesPts"></div></div>
-
-    <div class="sec-title" style="font-size:14px;margin-top:14px">📋 Tabla oficial completa</div>
-    <div class="incentivos-tbl">
-      <div class="incentivos-hd" style="grid-template-columns:1fr 1fr"><span>INCENTIVOS</span><span style="text-align:right">Importe oficial</span></div>
-      <div id="incentivosTblBody"></div>
     </div>
   </div>
 
@@ -993,6 +961,51 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     </div>
     <button class="btn-ok" type="button" style="width:100%;margin-bottom:8px;background:#7c3aed" onclick="guardarTramoTabla()">📌 Guardar tabla desde este mes</button>
     <div id="tablaHistorialList" style="margin-bottom:4px"></div>
+    </details>
+    <details class="ajustes-acc" id="accIncentivos"><summary><span class="acc-t">⚡ Calculadora de INCENTIVOS<small class="acc-sub">Fórmula y estimación del INCENTIVOS desde tu cuadrante.</small></span></summary>
+  <div id="vIncentivos">
+    <div class="sec-title">⚡ Sistema INCENTIVOS</div>
+    <div class="info-box">El <strong>INCENTIVOS</strong> (Índice Cualificador para la Retribución por Determinados Servicios) se estima mediante la fórmula y la tabla incorporadas en la aplicación. Introduce los valores del mes para obtener una estimación orientativa de la retribución.</div>
+
+    <div class="bal-card">
+      <h3>🧮 Fórmula INCENTIVOS — Introduce tus valores del mes</h3>
+      <p style="font-size:10px;color:#888;margin-bottom:2px">INCENTIVOS = HES + HSF×0,50 + HSN×0,25 + DSA×3 + DSB×2 + DSC×1,75 + DSD×1,75 + HSA×3/24 + HSB×1,75/24</p>
+      <p style="font-size:10px;color:var(--verde);font-weight:700;margin-bottom:10px" id="incentivosMesLabel">Datos guardados para: —</p>
+      <div class="ig2">
+        <div class="ig"><label class="il">HES — Horas esp. significación</label><input type="number" id="fHES" value="0" min="0" step="0.5" oninput="calcIncentivosFormula()"></div>
+        <div class="ig"><label class="il">HSF — Horas servicio festivas</label><input type="number" id="fHSF" value="0" min="0" step="0.5" oninput="calcIncentivosFormula()"></div>
+      </div>
+      <div class="ig2">
+        <div class="ig"><label class="il">HSN — Horas servicio nocturnas</label><input type="number" id="fHSN" value="0" min="0" step="0.5" oninput="calcIncentivosFormula()"></div>
+        <div class="ig"><label class="il">DSA — Días sucesión mando EFM1</label><input type="number" id="fDSA" value="0" min="0" oninput="calcIncentivosFormula()"></div>
+      </div>
+      <div class="ig2">
+        <div class="ig"><label class="il">DSB — Días sucesión mando EFM2</label><input type="number" id="fDSB" value="0" min="0" oninput="calcIncentivosFormula()"></div>
+        <div class="ig"><label class="il">DSC — Días sucesión mando EFM3</label><input type="number" id="fDSC" value="0" min="0" oninput="calcIncentivosFormula()"></div>
+      </div>
+      <div class="ig2">
+        <div class="ig"><label class="il">DSD — Días sucesión mando EFM5</label><input type="number" id="fDSD" value="0" min="0" oninput="calcIncentivosFormula()"></div>
+        <div class="ig"><label class="il">HSA — Horas sustitución mando EFM1</label><input type="number" id="fHSA" value="0" min="0" step="0.5" oninput="calcIncentivosFormula()"></div>
+      </div>
+      <div class="ig">
+        <label class="il">HSB — Horas sustitución mando EFM3</label>
+        <input type="number" id="fHSB" value="0" min="0" step="0.5" oninput="calcIncentivosFormula()">
+      </div>
+      <div id="incentivosFormulaResult" style="background:#e8f4f0;border-radius:9px;padding:11px 13px;margin-top:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid #cde;"><span>Resultado INCENTIVOS:</span><strong id="incentivosFormulaVal" style="color:var(--verde);font-size:16px">0</strong></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid #cde;"><span>Importe tabla oficial:</span><strong id="incentivosFormulaImporte" style="color:var(--azul)">0,00 €</strong></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;padding:4px 0;color:#666;"><span>Tramo:</span><span id="incentivosFormulaLabel">—</span></div>
+      </div>
+    </div>
+
+    <div class="bal-card"><h3>📊 INCENTIVOS estimado desde cuadrante</h3><div id="incentivosMesPts"></div></div>
+
+    <div class="sec-title" style="font-size:14px;margin-top:14px">📋 Tabla oficial completa</div>
+    <div class="incentivos-tbl">
+      <div class="incentivos-hd" style="grid-template-columns:1fr 1fr"><span>INCENTIVOS</span><span style="text-align:right">Importe oficial</span></div>
+      <div id="incentivosTblBody"></div>
+    </div>
+  </div>
     </details>
     <div class="ajustes-grupo"><b>Personalizar</b><span>A tu gusto: aspecto de la app y preferencias.</span></div>
     <details class="ajustes-acc"><summary><span class="acc-t">🎨 Apariencia<small class="acc-sub">Modo claro u oscuro, estilo y colores de los turnos.</small></span></summary>
@@ -1361,7 +1374,8 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <p><strong>1.</strong> <strong>Festivos por comunidad autónoma.</strong> En Ajustes → Festivos elige tu comunidad (están las 17 más Ceuta y Melilla) y se cargan sus festivos oficiales de 2027, según el BOE. Los 2 festivos locales de tu municipio los añades tú con «Añadir festivo». Por defecto viene Illes Balears, así que si ya usabas la app no cambia nada.</p>
       <p><strong>2.</strong> <strong>Festivos siempre al día.</strong> La app descarga sola la lista oficial cuando hay conexión y guarda una copia, así que el año que viene se actualizará sin que tengas que hacer nada.</p>
       <p><strong>3.</strong> <strong>Calendario más claro en el móvil:</strong> el Doblete muestra ahora sus horas, los nombres largos se abrevian (Vac., P. Nav., P. Urg., Sal.) para que no se corten, el horario de cada turno se lee mejor y las variantes (por ejemplo «P») se ven bien también en modo oscuro.</p>
-      <p><strong>4.</strong> <strong>Mes y flechas</strong> con el mismo estilo profesional que el resto de botones.</p>
+      <p><strong>4.</strong> <strong>Mes y flechas</strong> con el mismo estilo profesional que el resto de botones, y texto más grande en las casillas del iPad y del Mac.</p>
+      <p><strong>5.</strong> <strong>La calculadora de INCENTIVOS</strong> pasa de pestaña a un desplegable en Ajustes (Tu nómina), así que las demás pestañas quedan más anchas.</p>
     </div>
     <div class="modal-btns"><button type="button" class="btn-ok" onclick="cerrarNovedades()">Aceptar</button></div>
   </div>
@@ -2950,13 +2964,12 @@ function loadTheme(){
 // VISTAS Y NAVEGACIÓN
 // ==========================================
 function showView(v, btn){
-  ['vCuadrante','vResumen','vNomina','vIncentivos','vAjustes','vAyuda'].forEach(function(id){
+  ['vCuadrante','vResumen','vNomina','vAjustes','vAyuda'].forEach(function(id){
     document.getElementById(id).style.display='none';
   });
   if(v==='cuadrante') document.getElementById('vCuadrante').style.display='block';
   if(v==='resumen') { document.getElementById('vResumen').style.display='block'; calcResumen(); }
   if(v==='nomina') { document.getElementById('vNomina').style.display='block'; nominaMesOffset=0; actualizarPeriodoNominaPago(); loadIrpfMes(); loadSocorrosMes(); loadAtrasosMes(); loadProdEstructural(); actualizarVisibilidadNomina(); calcNomina(); renderModificaciones(); }
-  if(v==='incentivos') { document.getElementById('vIncentivos').style.display='block'; initIncentivosTab(); }
   if(v==='ajustes') { document.getElementById('vAjustes').style.display='block'; renderRegimenCards(); syncBloquesRegimen(); actualizarContadoresAjustes(); renderFestPanel(); }
   if(v==='ayuda') document.getElementById('vAyuda').style.display='block';
   
@@ -2977,7 +2990,7 @@ function changeMonth(dir){
   deleteMode=false;
   updateDeleteUI();
   renderAll();
-  if(document.getElementById('vIncentivos').style.display==='block') initIncentivosTab();
+  if((document.getElementById('accIncentivos')||{}).open) initIncentivosTab();
 }
 
 function renderAll(){
@@ -6249,7 +6262,7 @@ function renderFestPanel(){
       var parts = fecha.split('-');
       var mmdd = parts[1] + '-' + parts[2];
       var nombre = nombresUser[fecha] || festNombreBOE(fecha) || NOMBRES_FECHA[fecha] || NOMBRES[mmdd] || '';
-      var esExtra = extra.indexOf(fecha) >= 0;
+      var esExtra = extra.indexOf(fecha) >= 0 && festBaseAnio(y).indexOf(fecha) < 0;
       var etiq = esExtra ? ' <span style="font-size:9px;background:#fef3c7;color:#b45309;border-radius:4px;padding:1px 4px">añadido</span>' : '';
       var dow = new Date(fecha + 'T12:00:00').getDay();
       var labelF = parts[2] + '/' + parts[1] + '/' + parts[0] + ' (' + dias[dow] + ')';
@@ -7747,7 +7760,7 @@ function irAHoy(){
     year=n.getFullYear(); month=n.getMonth();
     selectedDay=null; selectedDays.clear(); deleteSelectedDays.clear(); deleteMode=false;
     updateDeleteUI(); renderAll();
-    if(document.getElementById('vIncentivos').style.display==='block') initIncentivosTab();
+    if((document.getElementById('accIncentivos')||{}).open) initIncentivosTab();
   }
   var c=document.querySelector('.cal-cell.today'); if(c&&c.scrollIntoView) c.scrollIntoView({block:'center',behavior:'smooth'});
 }
@@ -7832,6 +7845,11 @@ function navPistas(act){
     window.addEventListener('resize',function(){ navPistas(); });
     setTimeout(function(){ navPistas(n.querySelector('button.active')); },60);
   }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
+})();
+
+(function(){
+  function go(){ var d=document.getElementById('accIncentivos'); if(d) d.addEventListener('toggle',function(){ if(d.open){ try{ initIncentivosTab(); }catch(e){} } }); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
 })();
 
