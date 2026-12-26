@@ -517,6 +517,19 @@ body.dark-mode #btnExportIcs{background:#111720!important;color:#93c5fd!importan
 </style>
 <meta name="theme-color" content="#1e3a6e">
 <script>
+  // Modo sin conexión (service worker). Desactivar: abrir la app con ?sw=off
+  try{
+    if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
+      if(/[?&]sw=off/.test(location.search)) localStorage.setItem('cuadrante_sw_off','1');
+      if(/[?&]sw=on/.test(location.search)) localStorage.removeItem('cuadrante_sw_off');
+      if(localStorage.getItem('cuadrante_sw_off')==='1'){
+        navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); });
+        if(window.caches) caches.keys().then(function(ks){ ks.forEach(function(k){ if(k.indexOf('cuadrante-offline')===0) caches.delete(k); }); });
+      } else {
+        window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+      }
+    }
+  }catch(e){}
   // PWA Manifest inline para Android
   var manifestData = {
     "name": "CUADRANTE",
@@ -1241,6 +1254,14 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <div class="rule-row"><span>Importante</span><strong>Es una ayuda orientativa. Si pediste que no se aplique el fin de semana, ignora ese aviso. Ante la duda, mira la norma</strong></div>
     </div>
 
+    <div class="sec-title" style="font-size:14px" id="ayudaOffline">📴 Sin conexión</div>
+    <div class="rule-card" style="margin-bottom:10px">
+      <div class="rule-row"><span>Qué hace</span><strong>La app se guarda en el móvil y se abre aunque no haya cobertura. Cuadrante, Resumen, Nómina, Ajustes y las calculadoras funcionan igual</strong></div>
+      <div class="rule-row"><span>Para que funcione</span><strong>Abre la app una vez con cobertura después de cada actualización. Instálala en la pantalla de inicio</strong></div>
+      <div class="rule-row"><span>Sin red no hay</span><strong>Sincronización (Gist o PIN) ni descarga de festivos nuevos. Se retoman solas al volver la red</strong></div>
+      <div class="rule-row"><span>Si algo falla</span><strong>Abre la dirección de la app añadiendo <b>?sw=off</b> al final para desactivar este modo (y <b>?sw=on</b> para volver a activarlo)</strong></div>
+    </div>
+
     <div class="sec-title" style="font-size:14px" id="ayudaVacCalc">🧮 Calcular vacaciones</div>
     <div class="rule-card" style="margin-bottom:10px">
       <div class="rule-row"><span>Dónde</span><strong>Resumen → «Vacaciones y AP — Saldo disponible» → botón «Calcular vacaciones»</strong></div>
@@ -1377,7 +1398,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 26/12/2026 11:49)</span> · Todos los derechos reservados ·
+  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 26/12/2026 12:00)</span> · Todos los derechos reservados ·
   <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button> ·
   <a class="license-link" href="mailto:elivie@outlook.es">Contacto: elivie@outlook.es</a>
 </footer>
@@ -1539,6 +1560,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <p><strong>6.</strong> <strong>Aviso de fin de periodo:</strong> cuando se acerca el plazo para pedir vacaciones y AP de enero, la app te recuerda cuántos días te quedan (y los DF sin nombrar) antes de que se pierdan el 31 de enero. Se configura en Ajustes → Fin de periodo.</p>
       <p><strong>7.</strong> <strong>Calculadora de vacaciones</strong> (Resumen → Vacaciones y AP): cuánto crédito gastas entre dos fechas (sábados, domingos y festivos no cuentan), las mejores fechas para un número de días y el contador de días sueltos (máximo 6, de 2 en 2 como mínimo). Con «varios días» marcados en el calendario ves el gasto en directo y puedes grabar las vacaciones, con aviso si repites el mismo turno (verano, Semana Santa, Navidad) que el año pasado.</p>
       <p><strong>8.</strong> <strong>Festivos de enero</strong> del año siguiente bien contados en el periodo, modo oscuro por defecto y fecha de compilación en el pie.</p>
+          <p><strong>9.</strong> <strong>Funciona sin conexión.</strong> Si abres la app con cobertura después de actualizar, queda guardada en el móvil y se abre aunque no tengas cobertura. Con red sigue cogiendo siempre la última versión. La sincronización se retoma sola al volver la red.</p>
     </div>
     <div class="modal-btns"><button type="button" class="btn-ok" onclick="cerrarNovedades()">Aceptar</button></div>
   </div>
