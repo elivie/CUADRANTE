@@ -1,5 +1,5 @@
 <!--
-CUADRANTE v2.5
+CUADRANTE v2.6
 Copyright © 2026 elivie. Todos los derechos reservados.
 Uso autorizado únicamente conforme a la licencia incluida en esta aplicación y en LICENSE.txt.
 No se autoriza la eliminación de la atribución, la redistribución, la modificación,
@@ -653,7 +653,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
   <div class="h-top">
     <img class="no-invert" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='22 40 136 100'%3E%3Crect x='24' y='42' width='132' height='96' rx='14' fill='%23c60b1e'/%3E%3Crect x='24' y='66' width='132' height='48' fill='%23ffc400'/%3E%3Cpath d='M90 43 L123 55 L118 112 Q90 136 62 112 L57 55 Z' fill='%23ffffff' stroke='%23c60b1e' stroke-width='5'/%3E%3Cpath d='M68 62 H112 V88 H68 Z' fill='%23ffc400'/%3E%3Cpath d='M72 94 H108 V111 Q90 126 72 111 Z' fill='%23c60b1e'/%3E%3C/svg%3E" style="height:40px;width:auto;object-fit:contain;filter:drop-shadow(0 1px 3px rgba(0,0,0,0.4))" alt="">
     <div style="flex:1">
-      <div class="h-title">CUADRANTE <span style="font-size:11px;font-weight:400;opacity:0.6">v2.5</span></div>
+      <div class="h-title">CUADRANTE <span style="font-size:11px;font-weight:400;opacity:0.6">v2.6</span></div>
       <div class="h-sub" id="hName">Configuración local</div>
     </div>
     <div id="syncBadge" style="display:none;font-size:10px;font-weight:700;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,0.15);color:#fff;white-space:nowrap"></div>
@@ -719,6 +719,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     <div class="bal-card"><h3>🏛️ Días Festivos (DF) — Contador anual</h3><div id="dfContent"></div></div>
     <div class="bal-card"><h3>📅 Vacaciones y AP — Saldo disponible</h3><div id="vacApContent"></div></div>
     <div class="bal-card"><h3>🧭 Preferencias vacaciones / permisos</h3><div id="preferenciasContent"></div></div>
+    <div class="bal-card" id="fiscCard"><h3>🏛️ Datos fiscales <span id="fiscAnio"></span></h3><div id="fiscContent"></div></div>
   </div>
 
   <div id="vNomina" style="display:none">
@@ -955,7 +956,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <div class="ig"><label class="il">IRPF %</label><input type="number" id="cfgIrpf" value="20.32" step="0.01" oninput="saveCfg()"></div>
       <div class="ig"><label class="il">Der. Pasivos (€)</label><input type="number" id="cfgPasivos" value="71.35" step="0.01" oninput="saveCfg()"></div>
     </div>
-    <div class="ig"><label class="il">Mutualidad (€)</label><input type="number" id="cfgMutualidad" value="31.24" step="0.01" oninput="saveCfg()"></div>
+    <div class="ig"><label class="il">ISFAS / mutualidad (€)</label><input type="number" id="cfgMutualidad" value="31.24" step="0.01" oninput="saveCfg()"></div>
     <div class="ig2">
       <div class="ig"><label class="il">Asociación Huérfanos ordinaria (€)<br><span style="font-size:10px;color:#888">Se aplica de enero a mayo y de julio a noviembre</span></label><input type="number" id="cfgHuerfanosOrd" value="9.01" step="0.01" oninput="saveCfg()"></div>
       <div class="ig"><label class="il">Asociación Huérfanos nómina + extra (€)<br><span style="font-size:10px;color:#888">Se aplica automáticamente en junio y diciembre</span></label><input type="number" id="cfgHuerfanosExtra" value="16.79" step="0.01" oninput="saveCfg()"></div>
@@ -1341,7 +1342,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.5</strong> <span style="opacity:.65;white-space:nowrap">(compilación 25/12/2026 23:30)</span> · Todos los derechos reservados ·
+  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 26/12/2026 10:21)</span> · Todos los derechos reservados ·
   <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button> ·
   <a class="license-link" href="mailto:elivie@outlook.es">Contacto: elivie@outlook.es</a>
 </footer>
@@ -1476,13 +1477,13 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 </div>
 <div class="modal-overlay" id="novedadesOverlay">
   <div class="modal" style="border-radius:20px;max-width:500px;padding:20px 16px 24px;max-height:85vh;overflow-y:auto">
-    <h3>🆕 Novedades · Versión 2.5</h3>
+    <h3>🆕 Novedades · Versión 2.6</h3>
     <div style="font-size:14px;line-height:1.5">
-      <p><strong>1.</strong> <strong>Festivos por comunidad autónoma.</strong> En Ajustes → Festivos elige tu comunidad (están las 17 más Ceuta y Melilla) y se cargan sus festivos oficiales de 2027, según el BOE. Los 2 festivos locales de tu municipio los añades tú con «Añadir festivo». Por defecto viene Illes Balears, así que si ya usabas la app no cambia nada.</p>
-      <p><strong>2.</strong> <strong>Festivos siempre al día.</strong> La app descarga sola la lista oficial cuando hay conexión y guarda una copia, así que el año que viene se actualizará sin que tengas que hacer nada.</p>
-      <p><strong>3.</strong> <strong>Calendario más claro en el móvil:</strong> el Doblete muestra ahora sus horas, los nombres largos se abrevian (Vac., P. Nav., P. Urg., Sal.) para que no se corten, el horario de cada turno se lee mejor y las variantes (por ejemplo «P») se ven bien también en modo oscuro.</p>
-      <p><strong>4.</strong> <strong>Mes y flechas</strong> con el mismo estilo profesional que el resto de botones, y texto más grande en las casillas del iPad y del Mac.</p>
-      <p><strong>5.</strong> <strong>La calculadora de INCENTIVOS</strong> pasa de pestaña a un desplegable en Ajustes (Tu nómina), así que las demás pestañas quedan más anchas.</p>
+      <p><strong>1.</strong> <strong>Avisos de descanso</strong> (OG 11/2014, arts. 14 y 15, solo régimen general). Al grabar un turno sale un aviso arriba si no hay el descanso mínimo entre servicios o si llevas demasiados descansos sin fin de semana. Verás un ⚠ en el día, el texto al tocarlo y un resumen en Resumen. Los mínimos se cambian en Ajustes → Descansos entre servicios.</p>
+      <p><strong>2.</strong> <strong>Cadencias oficiales</strong> (anexo III de la OG 27/2023) en un desplegable, con los números de cada servicio del ciclo. Puedes escribir una a mano y marcar qué servicios duran más minutos.</p>
+      <p><strong>3.</strong> <strong>Compartir mi configuración</strong> con compañeros de confianza (enlace, archivo o pegado): horarios, cadencia, nómina, festivos… Nunca incluye tu nombre, antigüedad, IRPF ni tus turnos.</p>
+      <p><strong>4.</strong> <strong>Acumulados por periodo de febrero a enero</strong>, igual que DF y vacaciones, con botón para ver enero–diciembre. El balance de horas se calcula hasta el mes que miras, y las tarjetas lo dejan claro.</p>
+      <p><strong>5.</strong> <strong>Festivos de enero</strong> del año siguiente bien contados en el periodo, modo oscuro por defecto y fecha de compilación en el pie.</p>
     </div>
     <div class="modal-btns"><button type="button" class="btn-ok" onclick="cerrarNovedades()">Aceptar</button></div>
   </div>
@@ -5256,8 +5257,6 @@ function calcResumen(){
     c.innerHTML='<div class="ic-i">'+icon+'</div><div class="ic-v" style="color:'+col+'">'+val+'</div><div class="ic-l">'+lbl+'</div>'; c.style.setProperty('--tc',col);
     aGrid.appendChild(c);
   }
-  addAnnCard('⏱️', annH+'h', 'Horas Año', 'var(--verde)');
-  addAnnCard('🎯', annRefH+'h', 'Referencia Año', 'var(--azul)');
   var annCreditoDASDF=0, _pf=getPeriodForMonth(_pares[_idx][0],_pares[_idx][1]).end, annFinKey=dStr(_pf.getFullYear(),_pf.getMonth(),_pf.getDate());
   var _p0=getPeriodForMonth(_pares[0][0],_pares[0][1]).start, annIniKey=dStr(_p0.getFullYear(),_p0.getMonth(),_p0.getDate());
   Object.keys(shifts).forEach(function(k){
@@ -5268,6 +5267,9 @@ function calcResumen(){
   // Balance acumulado: horas hechas hasta el mes que ves menos la referencia de esos mismos meses (no la del año entero)
   var annRefEfectiva=Math.round((annRefTo-annCreditoDASDF)*10)/10;
   var aDiff=Math.round((annHTo-annRefEfectiva)*10)/10;
+  var _mN=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][_pares[_idx][1]];
+  addAnnCard('⏱️', annHTo+'h', _idx===11?'Horas realizadas':'Horas hasta '+_mN, 'var(--verde)');
+  addAnnCard('🎯', annRefEfectiva+'h', _idx===11?'Referencia neta':'Referencia neta hasta '+_mN, 'var(--azul)');
   var _mesN=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][_pares[_idx][1]];
   addAnnCard('⚖️', (aDiff>=0?'+':'')+aDiff+'h', _idx===11?'Balance total':'Balance hasta '+_mesN, aDiff>=0?'var(--verde)':'var(--rojo)');
   addAnnCard('📋', annCounts.AP, 'Asuntos Propios', '#059669');
@@ -5279,6 +5281,8 @@ function calcResumen(){
   if(annRem > 0){
     addAnnCard('💼', annRem, 'DAS/DF rem.', '#16a34a');
   }
+  var _nt=document.getElementById('annNota'); if(!_nt){ _nt=document.createElement('div'); _nt.id='annNota'; _nt.style.cssText='font-size:11px;opacity:.7;line-height:1.4;margin:6px 2px 0'; aGrid.parentNode.insertBefore(_nt,aGrid.nextSibling); }
+  _nt.innerHTML='Referencia bruta hasta '+_mN+': <b>'+annRefTo+' h</b> − días no trabajados (vacaciones, AP, DF, DAS, permisos): <b>'+annCreditoDASDF+' h</b> = referencia neta <b>'+annRefEfectiva+' h</b>. El balance es horas realizadas menos la referencia neta.<br>Referencia bruta del periodo completo: <b>'+annRefH+' h</b>.';
   if(annCounts.DSJ>0) addAnnCard('⏳', annCounts.DSJ, 'DSJ usados', '#b45309');
   if(annCounts.PSS>0) addAnnCard('✝️', annCounts.PSS, 'Perm. S.S.', '#6d28d9');
   if(annCounts.PNV>0) addAnnCard('🎄', annCounts.PNV, 'Perm. Nav.', '#dc2626');
@@ -5778,7 +5782,7 @@ function calcNomina(noReloadInputs){
   
   var div=document.getElementById('nominaCard');
   var refMesLabel = MESES[refMonth] + ' ' + refYear;
-  div.innerHTML='<div class="nom-card"><h3>💰 PREVISION NETO A PERCIBIR</h3><div style="font-size:10px;color:#94a3b8;margin-bottom:8px">Conceptos variables (INCENTIVOS/CREX/Serv.Ext.) corresponden a: <strong style=\"color:#5eead4\">'+refMesLabel+'</strong></div><div class="nom-tot"><span class="ntl">Liquido estimado en cuenta:</span><strong class="ntv">'+neto.toFixed(2)+' €</strong></div><div style="margin-top:12px"><div class="nom-row"><span>Sueldo Bruto Fijo base:</span><strong>'+baseBruto.toFixed(2)+' €</strong></div>'+(esRegimenConICRES()?'<div class="nom-row var"><span>+ Complemento INCENTIVOS / ICRES:</span><strong>'+impIncentivos.toFixed(2)+' €</strong></div>':'<div class="nom-row var" style="color:#065f46"><span>+ Productividad estructural (EFA/EFM):</span><strong>'+impIncentivos.toFixed(2)+' €</strong></div>')+''+modificacionesRow+crexRow+sExtRow+pagaExtraRow+atrasosRow+'<div class="nom-row"><span>Bruto Total del mes:</span><strong>'+brutoTotal.toFixed(2)+' €</strong></div><div class="nom-row" style="color:#fca5a5"><span>- Retencion IRPF ('+irpfMes+'%):</span><strong>-'+retIrpf.toFixed(2)+' €</strong></div><div class="nom-row" style="color:#fca5a5"><span>- Derechos Pasivos / Mutualidad'+(esMesExtra?' (×2 paga extra)':'')+' :</span><strong>-'+((cfg.pasivos+cfg.mutualidad)*factorExtra).toFixed(2)+' €</strong></div>'+(dedNF>0?'<div class="nom-row" style="color:#fca5a5"><span>- Deducciones no formalizables:</span><strong>-'+dedNF.toFixed(2)+' €</strong></div>':'')+'</div></div>';
+  div.innerHTML='<div class="nom-card"><h3>💰 PREVISION NETO A PERCIBIR</h3><div style="font-size:10px;color:#94a3b8;margin-bottom:8px">Conceptos variables (INCENTIVOS/CREX/Serv.Ext.) corresponden a: <strong style=\"color:#5eead4\">'+refMesLabel+'</strong></div><div class="nom-tot"><span class="ntl">Liquido estimado en cuenta:</span><strong class="ntv">'+neto.toFixed(2)+' €</strong></div><div style="margin-top:12px"><div class="nom-row"><span>Sueldo Bruto Fijo base:</span><strong>'+baseBruto.toFixed(2)+' €</strong></div>'+(esRegimenConICRES()?'<div class="nom-row var"><span>+ Complemento INCENTIVOS / ICRES:</span><strong>'+impIncentivos.toFixed(2)+' €</strong></div>':'<div class="nom-row var" style="color:#065f46"><span>+ Productividad estructural (EFA/EFM):</span><strong>'+impIncentivos.toFixed(2)+' €</strong></div>')+''+modificacionesRow+crexRow+sExtRow+pagaExtraRow+atrasosRow+'<div class="nom-row"><span>Bruto Total del mes:</span><strong>'+brutoTotal.toFixed(2)+' €</strong></div><div class="nom-row" style="color:#fca5a5"><span>- Retencion IRPF ('+irpfMes+'%):</span><strong>-'+retIrpf.toFixed(2)+' €</strong></div><div class="nom-row" style="color:#fca5a5"><span>- Derechos Pasivos / ISFAS'+(esMesExtra?' (×2 paga extra)':'')+' :</span><strong>-'+((cfg.pasivos+cfg.mutualidad)*factorExtra).toFixed(2)+' €</strong></div>'+(dedNF>0?'<div class="nom-row" style="color:#fca5a5"><span>- Deducciones no formalizables:</span><strong>-'+dedNF.toFixed(2)+' €</strong></div>':'')+'</div></div>';
   
   // Detalle INCENTIVOS en nómina
   var det=document.getElementById('nominaIncentivosDetail');
@@ -7657,6 +7661,76 @@ function formatNumeroInput(v){
 }
 
 // ===========================================================================
+// DATOS FISCALES (año natural, acumulado hasta el mes elegido)
+// ===========================================================================
+function nominaDatosMes(py,pm){
+  var o={y:year,m:month,off:nominaMesOffset}, r=null;
+  try{
+    year=py; month=pm; nominaMesOffset=0; actualizarPeriodoNominaPago();
+    var tabla=getTablaVigente(cfg.tablaHistorial, ymFrom(py,pm), cfg);
+    var baseBruto=tabla.base+tabla.destino+tabla.espG+tabla.espS+tabla.res+tabla.vest+(cfg.trienios*(tabla.importeTrienio||32.96))+tabla.erg3+(tabla.o3||0);
+    var dev=getPeriodoDevengoNomina();
+    var impInc, impMod, crex, sExt;
+    year=dev.year; month=dev.month;
+    try{
+      impInc = esRegimenConICRES() ? getIncentivosImporte(calcIncentivosMesPoints()) : getProdEstructuralMes();
+      impMod = getModificacionesImporte(calcModificacionesMesPoints());
+      crex = calcCrexMes(); sExt = calcServiciosExtraordinariosMes();
+    } finally { year=py; month=pm; }
+    var extra = (pm===5||pm===11);
+    var pagaExtra = extra ? ((tabla.extraSalario||0)+((tabla.extraTrienio||0)*(cfg.trienios||0))+(tabla.extraDestino||0)+(tabla.extraEspG||0)) : 0;
+    var bruto = baseBruto+impInc+impMod+crex.importe+sExt.importe+pagaExtra+getAtrasosMes();
+    var irpf = irpfDeMes(py,pm);
+    var f = extra?2:1;
+    r = { bruto:bruto, irpfPct:irpf.val, irpfReal:irpf.exp, irpf:bruto*(irpf.val/100),
+          pasivos:(cfg.pasivos||0)*f, mutual:(cfg.mutualidad||0)*f,
+          socorros:getSocorrosMes()||0, huerfanos: extra?(cfg.huerfanosExtra||0):(cfg.huerfanosOrd||0) };
+    r.neto = r.bruto-r.irpf-r.pasivos-r.mutual-r.socorros-r.huerfanos;
+  }catch(e){ r=null; }
+  finally{ year=o.y; month=o.m; nominaMesOffset=o.off; actualizarPeriodoNominaPago(); }
+  return r;
+}
+var _fiscHasta=null, _fiscClave='';
+function fiscCambiar(v){ _fiscHasta=parseInt(v,10); renderFiscal(); }
+function renderFiscal(){
+  var box=document.getElementById('fiscContent'); if(!box) return;
+  var clave=year+'_'+month; if(_fiscClave!==clave){ _fiscClave=clave; _fiscHasta=month; }
+  var hasta=(_fiscHasta==null)?month:_fiscHasta;
+  var MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  var cort=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  var T={bruto:0,irpf:0,pasivos:0,mutual:0,socorros:0,huerfanos:0,neto:0}, filas='', reales=0, fut=0, m, d;
+  var hoy=new Date(), hoyN=hoy.getFullYear()*12+hoy.getMonth();
+  for(m=0;m<=hasta;m++){
+    d=nominaDatosMes(year,m); if(!d) continue;
+    ['bruto','irpf','pasivos','mutual','socorros','huerfanos','neto'].forEach(function(k){ T[k]+=d[k]; });
+    if(d.irpfReal) reales++;
+    var esFut=(year*12+m)>hoyN; if(esFut) fut++;
+    filas+='<tr style="'+(esFut?'opacity:.55':'')+'"><td>'+cort[m]+(esFut?' *':'')+'</td><td style="text-align:right">'+_eur(d.bruto)+'</td><td style="text-align:right">'+_eur(d.irpf)+'</td><td style="text-align:right">'+_eur(d.neto)+'</td></tr>';
+  }
+  var ded=T.pasivos+T.mutual+T.socorros+T.huerfanos, tot=T.irpf+ded;
+  var pc=function(x){ return T.bruto>0?Math.round(x/T.bruto*1000)/10:0; };
+  var opts=''; for(m=0;m<12;m++) opts+='<option value="'+m+'"'+(m===hasta?' selected':'')+'>'+MES[m]+'</option>';
+  var row=function(l,v,c,b){ return '<div class="bal-row" style="display:flex;justify-content:space-between;padding:4px 0;'+(b?'font-weight:800;':'')+(c?'color:'+c+';':'')+'"><span>'+l+'</span><span>'+v+'</span></div>'; };
+  var h='<div style="font-size:12px;margin-bottom:8px">Nóminas de <b>enero</b> hasta <select onchange="fiscCambiar(this.value)" style="font-size:12px;padding:3px 6px;border-radius:6px">'+opts+'</select> de '+year+'</div>';
+  h+=row('💶 Bruto ganado',_eur(T.bruto),'',true);
+  h+=row('− IRPF retenido (media '+_irpfTxt(T.bruto>0?T.irpf/T.bruto*100:0)+' %)','−'+_eur(T.irpf),'#dc2626');
+  h+=row('− Derechos pasivos','−'+_eur(T.pasivos),'#dc2626');
+  h+=row('− ISFAS (mutualidad)','−'+_eur(T.mutual),'#dc2626');
+  if(T.socorros>0) h+=row('− Asociación socorros mutuos','−'+_eur(T.socorros),'#dc2626');
+  if(T.huerfanos>0) h+=row('− Asociación huérfanos','−'+_eur(T.huerfanos),'#dc2626');
+  h+='<div style="border-top:2px solid rgba(128,128,128,.4);margin:6px 0"></div>';
+  h+=row('Líquido (tras IRPF, pasivos e ISFAS)',_eur(T.neto+T.socorros+T.huerfanos),'',false);
+  h+=row('💰 Neto cobrado (tras asociaciones)',_eur(T.neto),'#16a34a',true);
+  h+=row('🏛️ Se llevan en total',_eur(tot)+' ('+_irpfTxt(pc(tot))+' %)','#dc2626',true);
+  h+='<div style="font-size:12px;margin-top:6px;opacity:.85">De cada 100 € brutos cobras <b>'+_irpfTxt(100-pc(tot))+' €</b> y se van <b>'+_irpfTxt(pc(tot))+' €</b>.</div>';
+  h+='<details style="margin-top:8px"><summary style="font-size:12px;cursor:pointer;font-weight:700">Desglose por mes</summary><table style="width:100%;font-size:12px;margin-top:6px;border-collapse:collapse"><tr style="opacity:.6"><td></td><td style="text-align:right">Bruto</td><td style="text-align:right">IRPF</td><td style="text-align:right">Neto</td></tr>'+filas+'</table></details>';
+  h+='<div style="font-size:10px;opacity:.65;margin-top:8px;line-height:1.4">Calculado con la misma fórmula de la pestaña Nómina, mes de pago. IRPF real introducido en '+reales+' de '+(hasta+1)+' meses; en el resto usa el último que pusiste (o el de Ajustes).'+(fut?' Los meses marcados con * aún no han llegado: son una estimación con lo que tienes grabado.':'')+'</div>';
+  box.innerHTML=h;
+  var an=document.getElementById('fiscAnio'); if(an) an.textContent=year;
+}
+function _eur(v){ return (Math.round(v*100)/100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'; }
+
+// ===========================================================================
 // IRPF POR MES
 // ===========================================================================
 function getIrpfKey(){ var p=actualizarPeriodoNominaPago(); return 'irpf_'+p.year+'_'+p.month; }
@@ -7698,7 +7772,7 @@ function renderIrpfHist(){
   }
   box.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:6px">'+h+'</div><div style="font-size:12px;margin-top:8px;font-weight:700">'+(n?'Media de '+year+': '+_irpfTxt(suma/n)+' %':'Sin datos de '+year)+'</div><div style="font-size:10px;opacity:.7;margin-top:2px">Mes de pago de la nómina. En tono más suave: se mantiene el último % que pusiste.</div>';
 }
-(function(){ var o=calcResumen; calcResumen=function(){ o.apply(this,arguments); try{ renderIrpfHist(); }catch(e){} try{ renderDescResumen(); }catch(e){} }; })();
+(function(){ var o=calcResumen; calcResumen=function(){ o.apply(this,arguments); try{ renderIrpfHist(); }catch(e){} try{ renderFiscal(); }catch(e){} try{ renderDescResumen(); }catch(e){} }; })();
 
 function saveIrpfMes(){
   var input = document.getElementById('irpfMesInput');
@@ -7883,7 +7957,7 @@ function varEdit(t,i,k,val){ var v=varArr(t)[i]; if(!v) return; v[k]=(k==='e')?S
 function varAdd(t){ var d=TURNO_HORAS_DEF[t]||{}; varArr(t).push({id:'v'+Date.now(),n:'',e:'',ini:d.ini||'07:00',fin:d.fin||'14:30'}); saveCfg(); renderVariantesUI(); }
 function varDel(t,i){ if(!confirm('¿Eliminar esta variante? Los días ya grabados conservan su horario.')) return; varArr(t).splice(i,1); saveCfg(); renderVariantesUI(); if(typeof renderAll==='function') renderAll(); }
 
-var APP_VERSION_NOVEDADES='2.5';
+var APP_VERSION_NOVEDADES='2.6';
 function mostrarNovedadesSiProcede(){
   try{ if(localStorage.getItem('cuadrante_novedades_visto')===APP_VERSION_NOVEDADES) return; }catch(e){ /* sin almacenamiento: se muestra igualmente */ }
   var ov=document.getElementById('novedadesOverlay'); if(ov) ov.classList.add('open');
