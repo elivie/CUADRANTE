@@ -122,7 +122,7 @@ main{max-width:700px;margin:0 auto;padding:14px 10px 60px;}
 
 .ig{display:flex;flex-direction:column;gap:3px;margin-bottom:10px;}
 .il{font-size:11px;color:#666;font-weight:600;}
-input[type=number],input[type=text],input[type=time],select{border:2px solid #ddd;border-radius:9px;padding:9px 11px;font-size:14px;font-weight:700;color:var(--texto);outline:none;width:100%;background:#fff;-webkit-appearance:none;appearance:none;font-family:inherit;}
+input[type=number],input[type=text],input[type=password],input[type=time],select{border:2px solid #ddd;border-radius:9px;padding:9px 11px;font-size:14px;font-weight:700;color:var(--texto);outline:none;width:100%;background:#fff;-webkit-appearance:none;appearance:none;font-family:inherit;}
 input:focus,select:focus{border-color:var(--verde);}
 .ig2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
 .ig3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
@@ -330,7 +330,7 @@ body.pro .ajustes-acc{border:1px solid #e2e8f0;border-radius:6px;box-shadow:none
 body.pro .ajustes-acc>summary{background:#f8fafc;color:#1e293b;font-size:13px;font-weight:600;}
 body.pro .ajustes-acc>summary::after{color:#64748b;}
 body.pro .ajustes-acc[open]>summary{border-bottom:1px solid #e2e8f0;}
-body.pro input[type=number],body.pro input[type=text],body.pro input[type=time],body.pro input[type=date],body.pro select{border:1px solid #cbd5e1;border-radius:5px;font-weight:600;}
+body.pro input[type=number],body.pro input[type=text],body.pro input[type=password],body.pro input[type=time],body.pro input[type=date],body.pro select{border:1px solid #cbd5e1;border-radius:5px;font-weight:600;}
 body.pro input:focus,body.pro select:focus{border-color:var(--azul);}
 body.pro .info-box{background:#f8fafc;border-left:3px solid var(--azul);border-radius:3px;color:#475569;}
 body.pro .il{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#64748b;}
@@ -338,7 +338,7 @@ body.pro .divider{opacity:.5;}
 body.pro.dark-mode .ajustes-acc{border-color:#27303d;}
 body.pro.dark-mode .ajustes-acc>summary{background:#151c27;color:#e2e8f0;}
 body.pro.dark-mode .ajustes-acc[open]>summary{border-bottom-color:#27303d;}
-body.pro.dark-mode input[type=number],body.pro.dark-mode input[type=text],body.pro.dark-mode input[type=time],body.pro.dark-mode input[type=date],body.pro.dark-mode select{border-color:#334155;}
+body.pro.dark-mode input[type=number],body.pro.dark-mode input[type=text],body.pro.dark-mode input[type=password],body.pro.dark-mode input[type=time],body.pro.dark-mode input[type=date],body.pro.dark-mode select{border-color:#334155;}
 body.pro.dark-mode .info-box{background:#111720;color:#cbd5e1;}
 body.pro.dark-mode .il{color:#94a3b8;}
 
@@ -1085,38 +1085,44 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     </details>
     <div class="ajustes-grupo"><b>Tus datos</b><span>Copias de seguridad y uso en varios dispositivos.</span></div>
     <details class="ajustes-acc"><summary><span class="acc-t">📱 Sincronizar con mis otros dispositivos (PIN)<small class="acc-sub">Usa tus datos en el móvil y la tablet con un PIN.</small></span></summary>
-    <div class="info-box" style="margin-bottom:10px">Es totalmente <strong>opcional</strong>. Si no lo activas, tus datos se quedan solo en este dispositivo. Tus datos van siempre <strong>cifrados</strong> antes de subirse — sin tu contraseña, nadie puede leerlos.</div>
+    <div class="info-box" style="margin-bottom:10px">Sirve para tener <strong>el mismo cuadrante en el iPhone, el iPad y el Mac</strong>. Es opcional: si no lo activas, tus datos se quedan solo en este dispositivo. Se suben <strong>cifrados</strong> con tu contraseña, y nadie más puede leerlos.</div>
     <label style="display:flex;align-items:center;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:9px 10px;margin-bottom:10px;cursor:pointer">
       <input type="checkbox" id="cfgPinEnabled" onchange="togglePinSync()" style="width:18px;height:18px;accent-color:var(--verde)">
       <span style="font-size:12px;font-weight:700;color:#333">Activar sincronización por PIN</span>
     </label>
     <div id="pinSetupBlock" style="display:none">
+      <div style="font-size:13px;font-weight:800;margin:4px 0 6px">Paso 1 · Elige una contraseña</div>
       <div class="ig">
-        <label class="il">🔐 Contraseña de cifrado (elige una, mín. 8 caracteres)</label>
         <div style="display:flex;gap:6px;align-items:center">
-          <input type="password" id="cfgPinPassword" placeholder="Mínimo 8 caracteres" oninput="savePinPassword()" autocomplete="new-password" style="flex:1">
-          <button type="button" id="btnTogglePinPassword" onclick="togglePinPasswordVis()" aria-label="Mostrar u ocultar contraseña" style="width:46px;height:40px;border:2px solid #ddd;border-radius:9px;background:#fff;font-size:18px;cursor:pointer">👁️</button>
+          <input type="password" id="cfgPinPassword" placeholder="Mínimo 8 caracteres" oninput="savePinPassword()" autocomplete="new-password" style="flex:1;height:46px;font-size:16px;padding:10px 12px">
+          <button type="button" id="btnTogglePinPassword" onclick="togglePinPasswordVis()" aria-label="Mostrar u ocultar contraseña" style="width:52px;height:46px;border:2px solid #ddd;border-radius:9px;background:#fff;font-size:18px;cursor:pointer">👁️</button>
         </div>
-        <div style="font-size:10px;color:#666;margin-top:5px;line-height:1.35">Úsala también en tus otros dispositivos. Si la olvidas, NADIE puede recuperar los datos.</div>
+        <div style="font-size:11px;opacity:.85;margin-top:5px;line-height:1.4">Debe ser <b>la misma en todos tus dispositivos</b>. Si la olvidas, nadie puede recuperar los datos.</div>
       </div>
-      <label style="display:flex;align-items:flex-start;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:9px 10px;margin-bottom:10px;cursor:pointer">
+      <label style="display:flex;align-items:flex-start;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:9px 10px;margin-bottom:12px;cursor:pointer">
         <input type="checkbox" id="cfgRememberPinPassword" onchange="savePinPassword()" style="width:18px;height:18px;margin-top:1px;accent-color:var(--verde)">
-        <span style="font-size:11px;color:#555;line-height:1.35">Recordar la contraseña en este dispositivo.</span>
+        <span style="font-size:11px;color:#555;line-height:1.35">Recordar la contraseña en este dispositivo (recomendado: si no, tendrás que escribirla cada vez que abras la app para que sincronice).</span>
       </label>
-      <button type="button" class="btn-export" style="width:100%;margin-bottom:10px" onclick="generarPinNuevo()">✨ Generar mi PIN (primer dispositivo)</button>
-      <div class="divider" style="margin:6px 0"></div>
-      <div class="ig">
-        <label class="il">📲 O escribe un PIN que ya tengas (otro dispositivo)</label>
-        <input type="text" id="cfgPinJoin" placeholder="Ej: 483920" maxlength="6" inputmode="numeric">
+      <div style="font-size:13px;font-weight:800;margin:4px 0 6px">Paso 2 · ¿Qué dispositivo es este?</div>
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px;color:#333">
+        <div style="font-size:13px;font-weight:800">🆕 Es el primero</div>
+        <div style="font-size:11px;line-height:1.4;margin:3px 0 8px">Sube tus datos y te da un <b>PIN de 6 números</b> para usar en los demás.</div>
+        <button type="button" class="btn-export" style="width:100%" onclick="generarPinNuevo()">Crear mi PIN y subir mis datos</button>
       </div>
-      <button type="button" class="btn-import" style="width:100%" onclick="unirsePinExistente()">🔗 Unirme con ese PIN</button>
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:6px;color:#333">
+        <div style="font-size:13px;font-weight:800">🔗 Ya lo uso en otro dispositivo</div>
+        <div style="font-size:11px;line-height:1.4;margin:3px 0 8px">Escribe el PIN que te dio el primero. <b>⚠ Los datos de este dispositivo se sustituyen por los de ese.</b></div>
+        <input type="text" id="cfgPinJoin" placeholder="PIN de 6 números, ej.: 483920" maxlength="6" inputmode="numeric" style="width:100%;margin-bottom:8px;height:46px;font-size:16px;padding:10px 12px">
+        <button type="button" class="btn-import" style="width:100%" onclick="unirsePinExistente()">Descargar los datos de ese PIN</button>
+      </div>
     </div>
     <div id="pinActiveBlock" style="display:none">
       <div style="background:#f0fdf4;border:2px solid #86efac;border-radius:10px;padding:12px;text-align:center;margin-bottom:10px">
         <div style="font-size:11px;color:#555;margin-bottom:4px">Tu PIN de sincronización</div>
         <div id="pinShown" style="font-size:26px;font-weight:800;letter-spacing:3px;color:var(--verde)">------</div>
-        <div style="font-size:10px;color:#666;margin-top:4px">Apunta este PIN y tu contraseña. Úsalos en tus otros dispositivos para unirte al mismo cuadrante.</div>
+        <div style="font-size:11px;color:#555;margin-top:6px;line-height:1.4">Apunta el PIN y tu contraseña. Para añadir otro dispositivo: actívalo allí, pon la misma contraseña, elige «Ya lo uso en otro dispositivo» y escribe este PIN.</div>
       </div>
+      <div style="font-size:11px;opacity:.75;margin-bottom:8px;line-height:1.4">Tus cambios se suben solos unos segundos después de editar, y al abrir la app se descargan los más recientes. Sin cobertura se sincroniza al volver la red.</div>
       <button type="button" class="btn-export" style="width:100%;margin-bottom:8px" onclick="pinPush()">🔒 Sincronizar ahora</button>
       <button type="button" onclick="olvidarPin()" style="background:none;border:none;color:#64748b;text-decoration:underline;font-size:11px;cursor:pointer;padding:2px 0 8px;width:100%">Desactivar en este dispositivo</button>
     </div>
@@ -1231,6 +1237,15 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <div class="rule-row"><span>Quitar todos los turnos</span><strong>Elimina el calendario «Cuadrante» y se van todos de golpe</strong></div>
       <div class="rule-row"><span>Si los guardas en tu calendario de siempre</span><strong>Para quitarlos hay que borrarlos uno a uno</strong></div>
       <div class="rule-row"><span>En Android (sin probar)</span><strong>El botón descarga un archivo .ics. Ábrelo desde las descargas con el Calendario de Google para importarlo</strong></div>
+    </div>
+
+    <div class="sec-title" style="font-size:14px" id="ayudaPin">📱 Sincronizar entre dispositivos (PIN)</div>
+    <div class="rule-card" style="margin-bottom:10px">
+      <div class="rule-row"><span>Para qué</span><strong>Tener el mismo cuadrante en el iPhone, el iPad y el Mac. Es opcional. Los datos se suben cifrados con tu contraseña</strong></div>
+      <div class="rule-row"><span>Primer dispositivo</span><strong>Ajustes → Tus datos → «Sincronizar con mis otros dispositivos». Actívalo, elige una contraseña (mínimo 8 caracteres) y pulsa «Crear mi PIN y subir mis datos». Apunta el PIN de 6 números y la contraseña</strong></div>
+      <div class="rule-row"><span>Añadir otro dispositivo</span><strong>Actívalo en el otro, escribe la misma contraseña y, en «Ya lo uso en otro dispositivo», pon el PIN y pulsa «Descargar los datos de ese PIN». Los datos de ese dispositivo se sustituyen por los de la nube</strong></div>
+      <div class="rule-row"><span>Después</span><strong>Los cambios se suben solos unos segundos después de editar, y al abrir la app se descargan los más recientes. Con «Sincronizar ahora» lo fuerzas</strong></div>
+      <div class="rule-row"><span>Importante</span><strong>Si olvidas la contraseña, nadie puede recuperar los datos. Marca «Recordar la contraseña» para no escribirla cada vez. «Desactivar» solo quita la sincronización en ese dispositivo y no borra nada de la nube</strong></div>
     </div>
 
     <div class="sec-title" style="font-size:14px" id="ayudaCompartir">🤝 Compartir tu configuración con un compañero</div>
@@ -1398,7 +1413,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 26/12/2026 12:00)</span> · Todos los derechos reservados ·
+  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 26/12/2026 12:14)</span> · Todos los derechos reservados ·
   <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button> ·
   <a class="license-link" href="mailto:elivie@outlook.es">Contacto: elivie@outlook.es</a>
 </footer>
