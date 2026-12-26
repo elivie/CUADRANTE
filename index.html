@@ -725,6 +725,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <div class="sec-title" id="cuatrimTit"></div>
       <div class="card-grid" id="cuatrimCards"></div>
       <div class="bal-card"><h3>⏱️ Balance cuatrimestral</h3><div id="cuatrimContent"></div></div>
+      <div class="bal-card" id="cuatrimProgCard" style="display:none"><h3>📊 Progreso y previsión del cuatrimestre</h3><div id="cuatrimProg"></div></div>
     </div>
     <div class="divider"></div>
     <div class="sec-title" id="annTit"></div>
@@ -830,6 +831,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <div class="ig"><label class="il">Fecha de inicio del patrón</label><input type="date" id="cfgCadenciaInicio" oninput="saveCfg()"></div>
       <div class="ig"><label class="il">Aplicar hasta</label><input type="date" id="cfgCadenciaHasta" oninput="saveCfg()"></div>
     </div>
+    <div class="ig"><label class="il">Servicios adicionales permitidos por cuatrimestre (opcional)</label><input type="number" min="0" max="20" inputmode="numeric" id="cfgCadAdic" placeholder="Ej.: 3 (solo si tu cadencia lo indica)" oninput="saveCfg()"></div>
     <button class="btn-ok" style="width:100%;margin-top:4px" onclick="aplicarCadencia()">🔁 Generar cuadrante con esta cadencia</button>
     </div>
     <div class="divider" id="dividerMidCadencia" style="margin:14px 0 10px"></div>
@@ -1305,6 +1307,13 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <div class="rule-row"><span>Cambiarlo</span><strong>Ajustes → «Fin de periodo»: día límite, con cuántos días de antelación avisa, y se puede desactivar</strong></div>
     </div>
 
+    <div class="sec-title" style="font-size:14px" id="ayudaCuatrim">📊 Progreso del cuatrimestre (turno fijo)</div>
+    <div class="rule-card" style="margin-bottom:10px">
+      <div class="rule-row"><span>Dónde</span><strong>Resumen → «Progreso y previsión del cuatrimestre»</strong></div>
+      <div class="rule-row"><span>Previsión</span><strong>Horas ya grabadas + las de tu cadencia en los días futuros que no tengas grabados. Necesita la cadencia configurada</strong></div>
+      <div class="rule-row"><span>Servicios adicionales</span><strong>Turnos grabados en días que tu cadencia marca como libres. Si tu cadencia indica un máximo (p. ej. 3), ponlo en Ajustes → Cadencia y verás «2 de 3»</strong></div>
+      <div class="rule-row"><span>Ojo</span><strong>Es orientativo: la app no distingue un adicional de un servicio extraordinario</strong></div>
+    </div>
     <div class="sec-title" style="font-size:14px" id="ayudaCadencias">🔁 Cadencias oficiales (turno fijo)</div>
     <div class="rule-card" style="margin-bottom:10px">
       <div class="rule-row"><span>Elegir</span><strong>Ajustes → Cadencia → «Cadencia oficial (anexo III)». Rellena el patrón. También puedes escribir el tuyo a mano</strong></div>
@@ -1413,7 +1422,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 26/12/2026 12:14)</span> · Todos los derechos reservados ·
+  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 26/12/2026 12:22)</span> · Todos los derechos reservados ·
   <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button> ·
   <a class="license-link" href="mailto:elivie@outlook.es">Contacto: elivie@outlook.es</a>
 </footer>
@@ -1576,6 +1585,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <p><strong>7.</strong> <strong>Calculadora de vacaciones</strong> (Resumen → Vacaciones y AP): cuánto crédito gastas entre dos fechas (sábados, domingos y festivos no cuentan), las mejores fechas para un número de días y el contador de días sueltos (máximo 6, de 2 en 2 como mínimo). Con «varios días» marcados en el calendario ves el gasto en directo y puedes grabar las vacaciones, con aviso si repites el mismo turno (verano, Semana Santa, Navidad) que el año pasado.</p>
       <p><strong>8.</strong> <strong>Festivos de enero</strong> del año siguiente bien contados en el periodo, modo oscuro por defecto y fecha de compilación en el pie.</p>
           <p><strong>9.</strong> <strong>Funciona sin conexión.</strong> Si abres la app con cobertura después de actualizar, queda guardada en el móvil y se abre aunque no tengas cobertura. Con red sigue cogiendo siempre la última versión. La sincronización se retoma sola al volver la red.</p>
+          <p><strong>10.</strong> <strong>Turno fijo: progreso del cuatrimestre.</strong> Barra de avance, horas que te faltan, previsión al cierre siguiendo tu cadencia y contador de servicios adicionales.</p>
     </div>
     <div class="modal-btns"><button type="button" class="btn-ok" onclick="cerrarNovedades()">Aceptar</button></div>
   </div>
@@ -2356,6 +2366,7 @@ function saveCfg(){
   cfg.cadenciaExtra=(document.getElementById('cfgCadenciaExtra')||{}).value||'';
   cfg.cadenciaInicio=document.getElementById('cfgCadenciaInicio').value||'';
   cfg.cadenciaHasta=document.getElementById('cfgCadenciaHasta').value||'';
+  cfg.cadAdicMax=parseInt((document.getElementById('cfgCadAdic')||{}).value,10)||0;
   cfg.regimen=document.getElementById('cfgRegimen') ? document.getElementById('cfgRegimen').value : (cfg.regimen||'general');
   actualizarRegimenInfo();
   cfg.irpf=parseFloat(document.getElementById('cfgIrpf').value)||20.32;
@@ -2433,6 +2444,7 @@ function applyConfig(){
   try{ var e9=document.getElementById('cfgCadencia9h'); if(e9) e9.value=cfg.cadencia9h||''; var eX=document.getElementById('cfgCadenciaExtra'); if(eX) eX.value=cfg.cadenciaExtra||''; cadSyncPreset(); cadNumeros(); }catch(e){}
   document.getElementById('cfgCadenciaInicio').value=cfg.cadenciaInicio||'';
   document.getElementById('cfgCadenciaHasta').value=cfg.cadenciaHasta||'';
+  if(document.getElementById('cfgCadAdic')) document.getElementById('cfgCadAdic').value=cfg.cadAdicMax||'';
   document.getElementById('cfgIrpf').value=cfg.irpf;
   try{ loadDescCfg(); }catch(e){}
   try{ loadPlazoCfg(); }catch(e){}
@@ -5488,6 +5500,63 @@ function calcResumen(){
   addCRow('Balance ('+(qDiff>=0?'exceso':'déficit')+')', (qDiff>=0?'+':'')+qDiff+'h', true);
   if(esFijo && qCrexH > 0) addCRow('CREX estimado ('+qCrexH+'h × 12 €)', (qCrexH*12).toFixed(2)+' €', false);
   if(!esFijo && qDiff > 0) addCRow('DSJ orientativo', qDsj+' día(s) completo(s) por exceso sobre 40 h/sem', false);
+  try{ renderCuatrimProg(esFijo, qStart, qEnd, qH, qRefHours, qLimit); }catch(e){ console.warn('cuatrimProg',e); }
+}
+
+// Progreso, previsión y servicios adicionales del cuatrimestre (solo turno fijo)
+function renderCuatrimProg(esFijo, qStart, qEnd, qH, qRef, qLimit){
+  var card=document.getElementById('cuatrimProgCard'), box=document.getElementById('cuatrimProg');
+  if(!card||!box) return;
+  if(!esFijo){ card.style.display='none'; return; }
+  card.style.display='block';
+  var hoy=new Date(); hoy.setHours(12,0,0,0);
+  var ini=new Date(qStart.getFullYear(),qStart.getMonth(),qStart.getDate(),12);
+  var fin=new Date(qEnd.getFullYear(),qEnd.getMonth(),qEnd.getDate(),12);
+  var total=Math.round((fin-ini)/86400000)+1;
+  var trans=Math.min(total,Math.max(0,Math.round((hoy-ini)/86400000)+1));
+  var quedan=total-trans;
+  var tieneCad=!!(cfg.cadenciaPatron&&cfg.cadenciaInicio);
+  // previsión: horas ya grabadas + cadencia en días futuros vacíos
+  var prev=qH, adic=0, adicDias=[];
+  var r=new Date(ini);
+  while(r<=fin){
+    var k=dStr(r.getFullYear(),r.getMonth(),r.getDate());
+    var reg=shifts[k], cad=tieneCad?getTurnoCadenciaParaFecha(k):'';
+    if(r>hoy && !(reg&&reg.t) && cad && esTurnoServicioCadencia(cad)){
+      prev+=getHorasCadenciaFijo(cad,TURNO_HORAS_DEF[cad]);
+    }
+    if(reg&&reg.t&&esTurnoServicioCadencia(reg.t)&&cad&&!esTurnoServicioCadencia(cad)){ adic++; adicDias.push(k); }
+    r.setDate(r.getDate()+1);
+  }
+  prev=Math.round(prev*10)/10;
+  var pct=Math.min(100,Math.round(trans/total*100));
+  var pH=Math.min(100,Math.round(qH/qRef*100));
+  var dP=Math.round((prev-qRef)*10)/10;
+  var h='';
+  h+='<div class="br"><span>Días transcurridos</span><strong>'+trans+' de '+total+' · quedan '+quedan+'</strong></div>';
+  h+='<div style="height:8px;border-radius:5px;background:rgba(128,128,128,.25);margin:4px 0 8px"><div style="height:8px;border-radius:5px;background:var(--azul);width:'+pct+'%"></div></div>';
+  h+='<div class="br"><span>Horas hechas / referencia</span><strong>'+qH+' / '+qRef+' h ('+pH+'%)</strong></div>';
+  h+='<div style="height:8px;border-radius:5px;background:rgba(128,128,128,.25);margin:4px 0 8px"><div style="height:8px;border-radius:5px;background:var(--verde);width:'+pH+'%"></div></div>';
+  h+='<div class="br"><span>Te faltan para la referencia</span><strong>'+Math.max(0,Math.round((qRef-qH)*10)/10)+' h</strong></div>';
+  if(tieneCad&&quedan>0){
+    var col=dP>=0?'var(--verde)':'var(--rojo)';
+    h+='<div class="br tot"><span>Previsión al cierre (si sigues tu cadencia)</span><strong style="color:'+col+'">'+prev+' h ('+(dP>=0?'+':'')+dP+')</strong></div>';
+    if(dP>0){
+      var exc=Math.min(dP,Math.max(0,qLimit-qRef));
+      h+='<div style="font-size:12px;opacity:.8;margin-top:4px">Exceso previsto: se compensa con descansos compensatorios (24 h por cada exceso igual a las horas del servicio de tu cadencia, a disfrutar en el cuatrimestre siguiente) o se paga como CREX si no se compensa. Orientativo.</div>';
+    } else if(dP<0){
+      h+='<div style="font-size:12px;opacity:.8;margin-top:4px">Con tu cadencia llegarías por debajo de la referencia. Puede ser por vacaciones, permisos o días sin grabar. Revisa los días vacíos.</div>';
+    }
+  } else if(!tieneCad){
+    h+='<div style="font-size:12px;opacity:.8;margin-top:4px">Para ver la previsión al cierre, configura tu cadencia en Ajustes.</div>';
+  }
+  var mx=cfg.cadAdicMax||0;
+  h+='<div class="br" style="margin-top:8px"><span>➕ Servicios adicionales (fuera de cadencia)</span><strong style="color:'+(mx&&adic>mx?'var(--rojo)':'inherit')+'">'+adic+(mx?' de '+mx:'')+'</strong></div>';
+  if(adic){
+    h+='<details style="margin-top:4px"><summary style="font-size:12px;cursor:pointer">Ver días</summary><div style="font-size:12px;padding:4px 0">'+adicDias.map(function(k){var a=k.split('-');return a[2]+'/'+a[1];}).join(' · ')+'</div></details>';
+  }
+  h+='<div style="font-size:11px;opacity:.7;margin-top:6px">Un servicio adicional es un turno grabado en un día que tu cadencia marca como libre o saliente. Los cambios de turno (otro servicio en día de servicio) no cuentan. Orientativo.</div>';
+  box.innerHTML=h;
 }
 
 // ==========================================
