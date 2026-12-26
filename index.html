@@ -703,6 +703,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
   <div id="vResumen" style="display:none">
     <div class="sec-title" id="resTit"></div>
     <div class="card-grid" id="resCards"></div>
+    <div class="bal-card" id="plazoCard" style="display:none"></div>
     <div class="bal-card" id="balHoras"><h3>⏱️ Balance de jornada</h3><div id="balContent"></div></div>
     <div class="bal-card" id="descCard"><h3>😴 Descanso entre servicios</h3><div id="descContent"></div></div>
     <div class="bal-card" id="irpfHistCard"><h3>📈 IRPF por mes</h3><div id="irpfHistContent"></div></div>
@@ -1034,6 +1035,12 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <div class="ig"><label class="il">…y en verano (15 jun – 15 sep)</label><input type="text" inputmode="numeric" id="cfgDescFindeVer" onchange="saveDescCfg()"></div>
       <div style="font-size:11px;color:#64748b;line-height:1.4">Descanso entre servicios (art. 14): solo régimen general. Fines de semana (art. 15): todos menos turno fijo. Valores de la OG 11/2014. Cámbialos si la norma cambia o prefieres ser más estricto.</div>
     </details>
+    <details class="ajustes-acc" id="accPlazo"><summary><span class="acc-t">⏰ Fin de periodo<small class="acc-sub">Aviso de vacaciones, AP y DF sin gastar antes del 31 de enero.</small></span></summary>
+      <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:10px"><input type="checkbox" id="cfgPlazoOn" style="width:22px;height:22px" onchange="savePlazoCfg()"> Mostrar el aviso (tarjeta en Resumen y mensaje al abrir)</label>
+      <div class="ig"><label class="il">Día límite para pedir vacaciones y AP de enero (del mes anterior)</label><input type="text" inputmode="numeric" id="cfgPlazoDia" onchange="savePlazoCfg()"></div>
+      <div class="ig"><label class="il">Empezar a avisar (días antes del límite)</label><input type="text" inputmode="numeric" id="cfgPlazoAviso" onchange="savePlazoCfg()"></div>
+      <div style="font-size:11px;color:#64748b;line-height:1.4">El periodo acaba el 31 de enero y lo que no se haya gastado se pierde. Los DF los nombra tu mando, por eso solo se muestran como recordatorio.</div>
+    </details>
     <details class="ajustes-acc"><summary><span class="acc-t">🎨 Apariencia<small class="acc-sub">Modo claro u oscuro, estilo y colores de los turnos.</small></span></summary>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
       <button type="button" id="cfgThemeLight" class="theme-btn" onclick="setTheme('light')" style="border:2px solid #ddd;border-radius:9px;padding:10px 4px;background:#fff;cursor:pointer;font-size:12px;font-weight:700">☀️<br>Claro</button>
@@ -1342,7 +1349,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 26/12/2026 10:34)</span> · Todos los derechos reservados ·
+  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 26/12/2026 10:56)</span> · Todos los derechos reservados ·
   <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button> ·
   <a class="license-link" href="mailto:elivie@outlook.es">Contacto: elivie@outlook.es</a>
 </footer>
@@ -1484,7 +1491,8 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <p><strong>3.</strong> <strong>Compartir mi configuración</strong> con compañeros de confianza (enlace, archivo o pegado): horarios, cadencia, nómina, festivos… Nunca incluye tu nombre, antigüedad, IRPF ni tus turnos.</p>
       <p><strong>4.</strong> <strong>Acumulados por periodo de febrero a enero</strong>, igual que DF y vacaciones, con botón para ver enero–diciembre. El balance de horas se calcula hasta el mes que miras, y las tarjetas lo dejan claro.</p>
       <p><strong>5.</strong> <strong>Datos fiscales</strong> al final de Resumen: bruto ganado, IRPF, derechos pasivos, ISFAS, asociaciones, líquido y neto del año, sumados desde enero hasta el mes que elijas (con desglose por mes). Usa el IRPF real que vayas metiendo en cada nómina.</p>
-      <p><strong>6.</strong> <strong>Festivos de enero</strong> del año siguiente bien contados en el periodo, modo oscuro por defecto y fecha de compilación en el pie.</p>
+      <p><strong>6.</strong> <strong>Aviso de fin de periodo:</strong> cuando se acerca el plazo para pedir vacaciones y AP de enero, la app te recuerda cuántos días te quedan (y los DF sin nombrar) antes de que se pierdan el 31 de enero. Se configura en Ajustes → Fin de periodo.</p>
+      <p><strong>7.</strong> <strong>Festivos de enero</strong> del año siguiente bien contados en el periodo, modo oscuro por defecto y fecha de compilación en el pie.</p>
     </div>
     <div class="modal-btns"><button type="button" class="btn-ok" onclick="cerrarNovedades()">Aceptar</button></div>
   </div>
@@ -2344,6 +2352,7 @@ function applyConfig(){
   document.getElementById('cfgCadenciaHasta').value=cfg.cadenciaHasta||'';
   document.getElementById('cfgIrpf').value=cfg.irpf;
   try{ loadDescCfg(); }catch(e){}
+  try{ loadPlazoCfg(); }catch(e){}
   document.getElementById('cfgPasivos').value=cfg.pasivos;
   document.getElementById('cfgMutualidad').value=cfg.mutualidad;
   document.getElementById('cfgVacTotales').value=cfg.vacTotales||22;
@@ -8269,6 +8278,63 @@ function loadDescCfg(){
   var on=document.getElementById('cfgDescOn'); if(on) on.checked=c.on;
   set('cfgDescDiario',c.diario); set('cfgDescNoche',c.noche); set('cfgDescMin',c.min); set('cfgDescSemanal',c.semanal); set('cfgDescDasDf',c.dasdf); set('cfgDescFinde',c.finde); set('cfgDescFindeVer',c.findeVer);
 }
+// ===== Aviso de fin de periodo (vacaciones, AP y DF sin gastar antes del 31 de enero)
+function plazoCfg(){ var d=parseInt(cfg.plazoDia,10), a=parseInt(cfg.plazoAviso,10); return {on:cfg.plazoOn!==false, dia:(d>=1&&d<=28)?d:5, aviso:(a>=1&&a<=120)?a:30}; }
+function savePlazoCfg(){
+  cfg.plazoOn=document.getElementById('cfgPlazoOn').checked;
+  cfg.plazoDia=(document.getElementById('cfgPlazoDia').value||'').trim(); cfg.plazoAviso=(document.getElementById('cfgPlazoAviso').value||'').trim();
+  try{ localStorage.setItem('cuadrante_cfg',JSON.stringify(cfg)); }catch(e){}
+  try{ scheduleGistPush(); schedulePinPush(); }catch(e){}
+  try{ renderPlazo(); }catch(e){}
+}
+function loadPlazoCfg(){
+  var c=plazoCfg(), on=document.getElementById('cfgPlazoOn'); if(on) on.checked=c.on;
+  var d=document.getElementById('cfgPlazoDia'); if(d) d.value=c.dia; var a=document.getElementById('cfgPlazoAviso'); if(a) a.value=c.aviso;
+}
+function plazoDatos(){
+  var c=plazoCfg(); if(!c.on) return null;
+  var hoy=new Date(); hoy=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate());
+  var y=hoy.getMonth()>=1?hoy.getFullYear():hoy.getFullYear()-1;
+  var limite=new Date(y,11,c.dia), ini=new Date(limite.getTime()-c.aviso*86400000), fin=new Date(y+1,0,31);
+  if(hoy<ini||hoy>fin) return null;
+  var vac=Math.round((totalVacAnio(y)-calcVacConsumidas(y))*10)/10, ap=Math.round((totalApAnio(y)-calcApConsumidos(y))*10)/10, df=calcDFAnio(y).disponibles||0;
+  if(vac<=0) vac=0; if(ap<=0) ap=0; if(df<=0) df=0;
+  if(!vac&&!ap&&!df) return null;
+  var dias=Math.round((limite-hoy)/86400000), finDias=Math.round((fin-hoy)/86400000);
+  return {y:y,vac:vac,ap:ap,df:df,dias:dias,finDias:finDias,limite:limite,pasado:dias<0,dia:c.dia};
+}
+function _plazoTxt(d){
+  var MESES_C=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  var lim=d.dia+' de '+MESES_C[d.limite.getMonth()];
+  var t=[];
+  if(d.vac||d.ap){
+    t.push('Te quedan '+[d.vac?d.vac+' de vacaciones':'',d.ap?d.ap+' de AP':''].filter(Boolean).join(' y ')+' sin pedir.');
+    t.push(d.pasado?'El plazo para pedirlos para enero (límite '+lim+') ya ha pasado. Si aún te quedan, pregunta en tu unidad si se pueden conceder.':'Plazo para pedirlos para enero: <b>'+lim+'</b> ('+(d.dias===0?'es hoy':d.dias===1?'queda 1 día':'quedan '+d.dias+' días')+').');
+  }
+  if(d.df) t.push('Tienes '+d.df+' DF sin nombrar (los nombra tu mando).');
+  t.push('El 31 de enero (en '+d.finDias+' días) se pierde lo que no se haya disfrutado.');
+  return t;
+}
+function renderPlazo(){
+  var box=document.getElementById('plazoCard'); if(!box) return;
+  var d=null; try{ d=plazoDatos(); }catch(e){}
+  if(!d){ box.style.display='none'; return; }
+  var urgente=d.pasado||d.dias<=3, medio=d.dias<=14;
+  var col=urgente?'#dc2626':(medio?'#d97706':'#0e7490');
+  box.style.display=''; box.style.borderLeft='4px solid '+col;
+  box.innerHTML='<h3 style="color:'+col+'">⏰ Fin de periodo '+d.y+'/'+(d.y+1)+'</h3><div style="font-size:13px;line-height:1.5">'+_plazoTxt(d).map(function(x){ return '<div style="margin-bottom:4px">'+x+'</div>'; }).join('')+'</div>';
+}
+(function(){ var o=calcResumen; calcResumen=function(){ o.apply(this,arguments); try{ renderPlazo(); }catch(e){} }; })();
+function plazoBanner(){
+  try{
+    var d=plazoDatos(); if(!d||d.pasado||d.dias>15) return;
+    var hoy=new Date().toISOString().slice(0,10); if(localStorage.getItem('cuadrante_plazo_banner')===hoy) return;
+    localStorage.setItem('cuadrante_plazo_banner',hoy);
+    descBanner('⏰ Fin de periodo<br>'+_plazoTxt(d).join(' '));
+  }catch(e){}
+}
+setTimeout(plazoBanner,2500);
+
 // ===== Cadencias oficiales (anexo III OG 27/2023). "M/N" = mañana y entrante de noche el mismo día = D (doblete)
 var CADENCIAS_OFICIALES=[
  ['Servicios de 8 horas',[['T-T-M-M/N-N-S-L-L-L-L',''],['T-T-M-L-L-M/N-N-S-L-L',''],['M-M-T-T-N-N-S-L-L-L','']]],
