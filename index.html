@@ -1241,6 +1241,17 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <div class="rule-row"><span>Importante</span><strong>Es una ayuda orientativa. Si pediste que no se aplique el fin de semana, ignora ese aviso. Ante la duda, mira la norma</strong></div>
     </div>
 
+    <div class="sec-title" style="font-size:14px" id="ayudaVacCalc">🧮 Calcular vacaciones</div>
+    <div class="rule-card" style="margin-bottom:10px">
+      <div class="rule-row"><span>Dónde</span><strong>Resumen → «Vacaciones y AP — Saldo disponible» → botón «Calcular vacaciones»</strong></div>
+      <div class="rule-row"><span>Del … al …</span><strong>Eliges dos fechas y te dice los días de crédito que gastas, cuáles no cuentan (sábados, domingos y festivos) y el saldo que te quedaría. No graba nada</strong></div>
+      <div class="rule-row"><span>Mejores fechas</span><strong>Pones cuántos días de crédito quieres gastar y desde cuándo puedes salir: te propone las 3 salidas con más días seguidos fuera. «Calcular estas fechas» pasa la opción al bloque de arriba</strong></div>
+      <div class="rule-row"><span>Días sueltos</span><strong>Se pueden coger hasta 6 días del crédito en tramos de menos de 5 días hábiles, siempre de 2 como mínimo. La tarjeta muestra cuántos llevas</strong></div>
+      <div class="rule-row"><span>En el calendario</span><strong>Con «varios días» marcados, la línea de arriba dice cuánto crédito gastarías si fueran vacaciones y tiene un botón «Poner vacaciones» que las graba (pide confirmación)</strong></div>
+      <div class="rule-row"><span>Mismo turno que el año pasado</span><strong>Si las fechas caen en el mismo turno de verano, Semana Santa o Navidad que disfrutaste el año anterior, te avisa para que consultes las preferencias de tu unidad (usa los turnos de Ajustes → Preferencias)</strong></div>
+      <div class="rule-row"><span>Reglas</span><strong>La solicitud no puede empezar ni acabar en sábado, domingo o festivo (OG 1/2016, art. 6, modificado por la OG 27/2023). En turno fijo se cuentan los días con servicio de la cadencia</strong></div>
+    </div>
+
     <div class="sec-title" style="font-size:14px" id="ayudaFiscal">🏛️ Datos fiscales (Resumen)</div>
     <div class="rule-card" style="margin-bottom:10px">
       <div class="rule-row"><span>Qué es</span><strong>Al final de Resumen: lo que has ganado y lo que se llevan las retenciones en el año (enero–diciembre), sumado hasta el mes que elijas</strong></div>
@@ -1366,7 +1377,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 26/12/2026 11:07)</span> · Todos los derechos reservados ·
+  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 26/12/2026 11:49)</span> · Todos los derechos reservados ·
   <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button> ·
   <a class="license-link" href="mailto:elivie@outlook.es">Contacto: elivie@outlook.es</a>
 </footer>
@@ -1499,6 +1510,23 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     <div style="text-align:center;margin-top:10px;font-size:12px;line-height:1.9"><a href="#" onclick="exportarIcs('share');return false" style="color:#1e3a6e;text-decoration:underline">Compartir o guardar en Archivos</a><br><a href="#" onclick="exportarIcs('file');return false" style="color:#1e3a6e;text-decoration:underline">Descargar el archivo (.ics)</a></div>
   </div>
 </div>
+<div class="modal-overlay" id="vacCalcOverlay">
+  <div class="modal" style="border-radius:20px;max-width:520px;padding:18px 16px 20px;max-height:88vh;overflow-y:auto">
+    <h3>🧮 Calcular vacaciones</h3>
+    <div style="font-size:12px;opacity:.75;margin-bottom:10px;line-height:1.4">No graba nada: solo calcula cuánto crédito gastas. Sábados, domingos y festivos (de cualquier tipo) no cuentan, y el inicio y el final deben ser días hábiles.</div>
+    <div style="font-weight:800;font-size:13px;margin:6px 0">1 · ¿Cuánto gasto si pido del … al …?</div>
+    <div class="ig2"><div class="ig"><label class="il">Desde</label><input type="date" id="vcDesde"></div><div class="ig"><label class="il">Hasta</label><input type="date" id="vcHasta"></div></div>
+    <button type="button" class="btn-ok" style="margin:6px 0 8px" onclick="vacCalcular()">Calcular</button>
+    <div id="vcRes1" style="font-size:13px;line-height:1.5"></div>
+    <div style="border-top:1px solid rgba(128,128,128,.35);margin:14px 0 10px"></div>
+    <div style="font-weight:800;font-size:13px;margin:6px 0">2 · Quiero gastar N días de crédito: ¿qué fechas me salen mejor?</div>
+    <div class="ig"><label class="il">Días de crédito que quiero gastar</label><input type="text" inputmode="numeric" id="vcN" placeholder="Ej.: 12"></div>
+    <div class="ig2"><div class="ig"><label class="il">Puedo salir desde</label><input type="date" id="vcSalirDesde"></div><div class="ig"><label class="il">…hasta (opcional)</label><input type="date" id="vcSalirHasta"></div></div>
+    <button type="button" class="btn-ok" style="margin:6px 0 8px" onclick="vacSugerirUI()">Buscar fechas</button>
+    <div id="vcRes2" style="font-size:13px;line-height:1.5"></div>
+    <div class="modal-btns" style="margin-top:12px"><button type="button" class="btn-cancel" onclick="vacCalcCerrar()">Cerrar</button></div>
+  </div>
+</div>
 <div class="modal-overlay" id="novedadesOverlay">
   <div class="modal" style="border-radius:20px;max-width:500px;padding:20px 16px 24px;max-height:85vh;overflow-y:auto">
     <h3>🆕 Novedades · Versión 2.6</h3>
@@ -1509,7 +1537,8 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <p><strong>4.</strong> <strong>Acumulados por periodo de febrero a enero</strong>, igual que DF y vacaciones, con botón para ver enero–diciembre. El balance de horas se calcula hasta el mes que miras, y las tarjetas lo dejan claro.</p>
       <p><strong>5.</strong> <strong>Datos fiscales</strong> al final de Resumen: bruto ganado, IRPF, derechos pasivos, ISFAS, asociaciones, líquido y neto del año, sumados desde enero hasta el mes que elijas (con desglose por mes). Usa el IRPF real que vayas metiendo en cada nómina.</p>
       <p><strong>6.</strong> <strong>Aviso de fin de periodo:</strong> cuando se acerca el plazo para pedir vacaciones y AP de enero, la app te recuerda cuántos días te quedan (y los DF sin nombrar) antes de que se pierdan el 31 de enero. Se configura en Ajustes → Fin de periodo.</p>
-      <p><strong>7.</strong> <strong>Festivos de enero</strong> del año siguiente bien contados en el periodo, modo oscuro por defecto y fecha de compilación en el pie.</p>
+      <p><strong>7.</strong> <strong>Calculadora de vacaciones</strong> (Resumen → Vacaciones y AP): cuánto crédito gastas entre dos fechas (sábados, domingos y festivos no cuentan), las mejores fechas para un número de días y el contador de días sueltos (máximo 6, de 2 en 2 como mínimo). Con «varios días» marcados en el calendario ves el gasto en directo y puedes grabar las vacaciones, con aviso si repites el mismo turno (verano, Semana Santa, Navidad) que el año pasado.</p>
+      <p><strong>8.</strong> <strong>Festivos de enero</strong> del año siguiente bien contados en el periodo, modo oscuro por defecto y fecha de compilación en el pie.</p>
     </div>
     <div class="modal-btns"><button type="button" class="btn-ok" onclick="cerrarNovedades()">Aceptar</button></div>
   </div>
@@ -3622,7 +3651,7 @@ function updateMultiSelectUI(){
   if(multiSelectMode){
     btn.classList.add('active');
     if(selectedDays.size>0){
-      hint.innerHTML='<strong>'+selectedDays.size+'</strong> día'+(selectedDays.size===1?'':'s')+' marcado'+(selectedDays.size===1?'':'s')+'. Toca un turno arriba para aplicarlo a todos.<span class="msel-cancel-link" onclick="cancelMultiSelect()">✕ cancelar</span>';
+      hint.innerHTML='<strong>'+selectedDays.size+'</strong> día'+(selectedDays.size===1?'':'s')+' marcado'+(selectedDays.size===1?'':'s')+'. Toca un turno arriba para aplicarlo a todos.<span class="msel-cancel-link" onclick="cancelMultiSelect()">✕ cancelar</span>'+(function(){ try{ return vacSeleccionLinea(); }catch(e){ return ''; } })();
     } else {
       hint.innerHTML='Modo selección múltiple: toca los días del cuadrante que quieras marcar.<span class="msel-cancel-link" onclick="cancelMultiSelect()">✕ cancelar</span>';
     }
@@ -8295,6 +8324,162 @@ function loadDescCfg(){
   var on=document.getElementById('cfgDescOn'); if(on) on.checked=c.on;
   set('cfgDescDiario',c.diario); set('cfgDescNoche',c.noche); set('cfgDescMin',c.min); set('cfgDescSemanal',c.semanal); set('cfgDescDasDf',c.dasdf); set('cfgDescFinde',c.finde); set('cfgDescFindeVer',c.findeVer);
 }
+// ===== Calculadora de vacaciones (OG 1/2016 art. 5 y 6, modificados por la OG 27/2023)
+var VAC_SUELTOS_MAX=6, VAC_BLOQUE_MIN=5;
+var _VDS=['dom','lun','mar','mié','jue','vie','sáb'], _VMS=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function vacFmt(k){ var d=new Date(k+'T12:00:00'); return _VDS[d.getDay()]+' '+d.getDate()+' '+_VMS[d.getMonth()]; }
+function vacSuma(k,n){ var d=new Date(k+'T12:00:00'); d.setDate(d.getDate()+n); return dStr(d.getFullYear(),d.getMonth(),d.getDate()); }
+function vacEsFijo(){ return (cfg.regimen||'general')==='fijo'; }
+// Día que cuenta como crédito: lunes–viernes sin festivo (general) o día con servicio de la cadencia (turno fijo)
+function vacEsHabil(k){
+  if(vacEsFijo()){ var t=getTurnoCadenciaParaFecha(k); return !t || esTurnoServicioCadencia(t); }
+  var w=new Date(k+'T12:00:00').getDay(); return w!==0 && w!==6 && !isFestNac(k);
+}
+function vacCoste(a,b){
+  var r={nat:0,cred:0,finde:0,fest:0,libres:0,ocupados:0,iniMal:!vacEsHabil(a),finMal:!vacEsHabil(b)}, k=a, n=0;
+  while(k<=b && n<400){
+    r.nat++;
+    if(vacEsHabil(k)) r.cred++;
+    else if(vacEsFijo()) r.libres++;
+    else if(isWeekend(k)) r.finde++; else r.fest++;
+    var sh=shifts[k]; if(sh && sh.t && sh.t!=='V' && sh.t!=='L') r.ocupados++;
+    k=vacSuma(k,1); n++;
+  }
+  return r;
+}
+function vacHasta(a,N){
+  var k=a, c=0, n=0;
+  while(n<400){ if(vacEsHabil(k)){ c++; if(c>=N) return k; } k=vacSuma(k,1); n++; }
+  return k;
+}
+function vacPegados(a,b){ // días libres (no hábiles) pegados antes del inicio y después del final
+  var n=0,k=vacSuma(a,-1); while(!vacEsHabil(k) && n<15){ n++; k=vacSuma(k,-1); }
+  var m=0; k=vacSuma(b,1); while(!vacEsHabil(k) && m<15){ m++; k=vacSuma(k,1); }
+  return n+m;
+}
+function vacSueltos(y,extra){
+  var k=dStr(y,1,1), fin=dStr(y+1,0,31), cur=0, bloques=[], n=0;
+  while(k<=fin && n<400){
+    if(vacEsHabil(k)){ var sh=shifts[k]; if((sh && sh.t==='V')||(extra&&extra[k])) cur++; else if(cur){ bloques.push(cur); cur=0; } }
+    k=vacSuma(k,1); n++;
+  }
+  if(cur) bloques.push(cur);
+  var sueltos=0, aislados=0; bloques.forEach(function(b){ if(b<VAC_BLOQUE_MIN) sueltos+=b; if(b===1) aislados++; });
+  return {sueltos:sueltos,aislados:aislados,max:VAC_SUELTOS_MAX};
+}
+function vacSaldo(y){ return Math.round((totalVacAnio(y)-calcVacConsumidas(y))*10)/10; }
+function vacExtraCard(y){
+  var box=document.getElementById('vacApContent'); if(!box) return;
+  var sv=vacSueltos(y), col=sv.sueltos>sv.max?'#dc2626':(sv.sueltos===sv.max?'#d97706':'inherit');
+  var h='<div class="saldo-permiso" style="border-left:4px solid #0e7490;border-radius:8px;padding:8px 10px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>Días sueltos (tramos de menos de '+VAC_BLOQUE_MIN+')</span><strong style="color:'+col+'">'+sv.sueltos+' de '+sv.max+'</strong></div>';
+  if(sv.aislados) h+='<div style="font-size:11px;color:#b45309;margin-top:4px">⚠ Tienes '+sv.aislados+' día'+(sv.aislados>1?'s':'')+' de vacaciones aislado'+(sv.aislados>1?'s':'')+'. Los tramos sueltos deben ser de al menos 2 días seguidos.</div>';
+  h+='</div><button type="button" class="btn-ok" style="width:100%" onclick="vacCalcAbrir()">🧮 Calcular vacaciones</button>';
+  var d=document.createElement('div'); d.style.marginTop='10px'; d.innerHTML=h; box.insertBefore(d,box.firstChild);
+}
+(function(){ var o=renderVacApContent; renderVacApContent=function(y){ o.apply(this,arguments); try{ vacExtraCard(y); }catch(e){} }; })();
+function prefAviso(dias,t){
+  var cat=t==='V'?'verano':(t==='PSS'?'ss':(t==='PNV'?'nav':'')); if(!cat||!dias.length) return '';
+  var d=dias.slice().sort(), ini=d[0], fin=d[d.length-1], y=parseInt(ini.slice(0,4),10);
+  var pp=getPreferenciaPeriodos(y)[cat], best=-1, bo=0;
+  pp.forEach(function(per,idx){
+    if(!per||!per.ini||!per.fin||!rangesOverlap(ini,fin,per.ini,per.fin)) return;
+    var a1=Math.max(new Date(ini+'T12:00:00'),new Date(per.ini+'T12:00:00')), a2=Math.min(new Date(fin+'T12:00:00'),new Date(per.fin+'T12:00:00'));
+    var ov=Math.round((a2-a1)/86400000)+1; if(ov>bo){ bo=ov; best=idx; }
+  });
+  if(best<0) return '';
+  var prev=detectarTurnoPreferencia(y-1,cat);
+  if(!prev||prev.turno!==best+1) return '';
+  var nom={verano:'vacaciones de verano',ss:'Semana Santa',nav:'Navidad'}[cat];
+  return 'Ojo: estas fechas caen en el '+(best+1)+'º turno de '+nom+', el mismo que disfrutaste en '+(y-1)+' ('+fmtDM(prev.ini)+'–'+fmtDM(prev.fin)+'). Consulta las preferencias de tu unidad.';
+}
+function vacSeleccionDatos(){
+  var dias=Array.from(selectedDays).sort(); if(dias.length<2) return null;
+  var y=getAnioVacacional(dias[0]), extra={}, cred=0, no=0;
+  dias.forEach(function(k){ var sh=shifts[k]; extra[k]=1; if(sh&&sh.t==='V') return; if(vacEsHabil(k)) cred++; else no++; });
+  var saldo=vacSaldo(y), sv0=vacSueltos(y).sueltos, sv1=vacSueltos(y,extra).sueltos, av=[];
+  if(!vacEsHabil(dias[0])) av.push('no puede empezar en día no hábil');
+  if(!vacEsHabil(dias[dias.length-1])) av.push('no puede acabar en día no hábil');
+  if(sv1>sv0) av.push('días sueltos: '+sv1+' de '+VAC_SUELTOS_MAX+(sv1>VAC_SUELTOS_MAX?' (te pasas)':''));
+  if(saldo-cred<0) av.push('no te llega el saldo');
+  var pref=''; try{ pref=prefAviso(dias,'V'); }catch(e){}
+  return {dias:dias,cred:cred,no:no,saldo:saldo,av:av,pref:pref};
+}
+function vacSeleccionLinea(){
+  var d=vacSeleccionDatos(); if(!d) return '';
+  var av=d.av.slice(); if(d.pref) av.push('mismo turno que el año pasado');
+  return '<div style="font-size:12px;margin-top:4px">🏖️ Si fueran vacaciones: gastas <b>'+d.cred+'</b> día'+(d.cred===1?'':'s')+' de crédito ('+d.no+' no cuenta'+(d.no===1?'':'n')+') · saldo '+d.saldo+' → '+Math.round((d.saldo-d.cred)*10)/10+(av.length?' <span style="color:#b45309;font-weight:700">· ⚠ '+av.join(' · ⚠ ')+'</span>':'')+'<br><button type="button" class="btn-ok" style="margin-top:6px;padding:6px 12px;font-size:12px" onclick="vacPonerSeleccion()">Poner vacaciones</button></div>';
+}
+var _vacSinBanner=false;
+function vacPonerSeleccion(){
+  var d=vacSeleccionDatos(); if(!d){ alert('Marca al menos 2 días.'); return; }
+  var m='Vas a grabar vacaciones del '+vacFmt(d.dias[0])+' al '+vacFmt(d.dias[d.dias.length-1])+' ('+d.dias.length+' días marcados).\n\nGastas '+d.cred+' día'+(d.cred===1?'':'s')+' de crédito ('+d.no+' no cuentan).\nSaldo: '+d.saldo+' → '+Math.round((d.saldo-d.cred)*10)/10+'.';
+  if(d.av.length) m+='\n\n⚠ '+d.av.join('\n⚠ ');
+  if(d.pref) m+='\n\n⚠ '+d.pref;
+  m+='\n\n¿Confirmar?';
+  if(!confirm(m)) return;
+  _vacSinBanner=true; try{ assignToSelection('V'); } finally { _vacSinBanner=false; }
+}
+(function(){ var o=assignToSelection; assignToSelection=function(t){
+  var av=''; try{ if(!_vacSinBanner && (t==='V'||t==='PSS'||t==='PNV')) av=prefAviso(Array.from(selectedDays),t); }catch(e){}
+  var r=o.apply(this,arguments);
+  if(av) setTimeout(function(){ if(selectedDays.size===0) descBanner('⚠ '+av); },400);
+  return r;
+}; })();
+function vacCalcAbrir(){ var ov=document.getElementById('vacCalcOverlay'); if(ov) ov.classList.add('open'); }
+function vacCalcCerrar(){ var ov=document.getElementById('vacCalcOverlay'); if(ov) ov.classList.remove('open'); }
+function vacCalcular(){
+  var a=document.getElementById('vcDesde').value, b=document.getElementById('vcHasta').value, box=document.getElementById('vcRes1');
+  if(!a||!b){ box.innerHTML='Elige las dos fechas.'; return; }
+  if(b<a){ box.innerHTML='La fecha final es anterior a la inicial.'; return; }
+  var r=vacCoste(a,b), y=getAnioVacacional(a), saldo=vacSaldo(y), fijo=vacEsFijo();
+  var h='<div><b>'+vacFmt(a)+' → '+vacFmt(b)+'</b> · '+r.nat+' días naturales</div>';
+  h+='<div style="font-size:15px;margin:4px 0"><b>Gastas '+r.cred+' día'+(r.cred===1?'':'s')+' de crédito</b></div>';
+  h+='<div>No cuentan: '+(fijo?r.libres+' día'+(r.libres===1?'':'s')+' sin servicio':r.finde+' día'+(r.finde===1?'':'s')+' de fin de semana y '+r.fest+' festivo'+(r.fest===1?'':'s'))+'.</div>';
+  h+='<div>Saldo de vacaciones: '+saldo+' → quedarían <b style="color:'+(saldo-r.cred<0?'#dc2626':'#16a34a')+'">'+Math.round((saldo-r.cred)*10)/10+'</b>.</div>';
+  var av=[];
+  if(r.iniMal) av.push('El primer día ('+vacFmt(a)+') no es hábil: la solicitud no puede empezar en sábado, domingo, festivo'+(fijo?' ni en un día sin servicio':'')+'.');
+  if(r.finMal) av.push('El último día ('+vacFmt(b)+') no es hábil: la solicitud no puede acabar en sábado, domingo, festivo'+(fijo?' ni en un día sin servicio':'')+'.');
+  if(r.cred>0 && r.cred<VAC_BLOQUE_MIN){
+    var sv=vacSueltos(y), tot=sv.sueltos+r.cred;
+    var ln='Son menos de '+VAC_BLOQUE_MIN+' días hábiles seguidos: cuentan como días sueltos ('+sv.sueltos+' usados → '+tot+' de '+VAC_SUELTOS_MAX+').';
+    if(tot>VAC_SUELTOS_MAX) ln+=' <b>Te pasas del máximo.</b>';
+    if(r.cred===1) ln+=' Un solo día suelto solo se admite si se incorporó al crédito inicial o recupera días no disfrutados.';
+    av.push(ln);
+  }
+  if(saldo-r.cred<0) av.push('No te llega el saldo de vacaciones.');
+  if(r.ocupados) av.push('Ya tienes turnos puestos en '+r.ocupados+' de esos días.');
+  if(av.length) h+='<div style="background:#fef3c7;color:#92400e;border-radius:8px;padding:8px 10px;margin-top:6px;font-size:12px;line-height:1.4">⚠ '+av.join('<br>⚠ ')+'</div>';
+  box.innerHTML=h;
+}
+function vacSugerir(N,d1,d2){
+  var res=[], k=d1, n=0;
+  while(k<=d2 && n<60){
+    if(vacEsHabil(k)){
+      var e=vacHasta(k,N), c=vacCoste(k,e), peg=vacPegados(k,e);
+      res.push({ini:k,fin:e,nat:c.nat,cred:c.cred,finde:c.finde,fest:c.fest,libres:c.libres,peg:peg,ext:c.nat+peg});
+    }
+    k=vacSuma(k,1); n++;
+  }
+  res.sort(function(x,y){ return (y.ext-x.ext)||(x.ini<y.ini?-1:1); });
+  return res.slice(0,3);
+}
+function vacSugerirUI(){
+  var N=parseInt(document.getElementById('vcN').value,10), d1=document.getElementById('vcSalirDesde').value, d2=document.getElementById('vcSalirHasta').value||d1, box=document.getElementById('vcRes2');
+  if(!(N>=1)||!d1){ box.innerHTML='Pon los días de crédito y desde qué fecha puedes salir.'; return; }
+  if(d2<d1){ box.innerHTML='La fecha «hasta» es anterior a «desde».'; return; }
+  var r=vacSugerir(N,d1,d2), fijo=vacEsFijo();
+  if(!r.length){ box.innerHTML='En ese rango no hay ningún día hábil para empezar.'; return; }
+  var h='<div style="font-size:12px;opacity:.75;margin-bottom:4px">Ordenado por días seguidos fuera, contando el fin de semana o festivo pegado antes y después.</div>';
+  r.forEach(function(o,i){
+    h+='<div style="border:1px solid rgba(128,128,128,.4);border-radius:10px;padding:8px 10px;margin-bottom:6px"><div><b>'+(i===0?'⭐ ':'')+vacFmt(o.ini)+' → '+vacFmt(o.fin)+'</b></div>'
+      +'<div>Gastas '+o.cred+' · fuera '+o.nat+' días ('+o.ext+' con los libres pegados)</div>'
+      +'<div style="font-size:12px;opacity:.8">Dentro: '+(fijo?o.libres+' sin servicio':o.finde+' día'+(o.finde===1?'':'s')+' de fin de semana y '+o.fest+' festivo'+(o.fest===1?'':'s'))+'</div>'
+      +'<button type="button" class="btn-cancel" style="margin-top:4px;padding:5px 10px;font-size:12px" onclick="vacUsar(\''+o.ini+'\',\''+o.fin+'\')">Calcular estas fechas</button></div>';
+  });
+  box.innerHTML=h;
+}
+function vacUsar(a,b){ document.getElementById('vcDesde').value=a; document.getElementById('vcHasta').value=b; vacCalcular(); var r=document.getElementById('vcRes1'); if(r&&r.scrollIntoView) r.scrollIntoView({block:'center'}); }
+
 // ===== Aviso de fin de periodo (vacaciones, AP y DF sin gastar antes del 31 de enero)
 function plazoCfg(){ var d=parseInt(cfg.plazoDia,10), a=parseInt(cfg.plazoAviso,10); return {on:cfg.plazoOn!==false, dia:(d>=1&&d<=28)?d:5, aviso:(a>=1&&a<=120)?a:30}; }
 function savePlazoCfg(){
