@@ -1241,6 +1241,13 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <div class="rule-row"><span>En Android (sin probar)</span><strong>El botón descarga un archivo .ics. Ábrelo desde las descargas con el Calendario de Google para importarlo</strong></div>
     </div>
 
+    <div class="sec-title" style="font-size:14px" id="ayudaInstalar">📲 Instalar la app en el móvil</div>
+    <div class="rule-card" style="margin-bottom:10px">
+      <div class="rule-row"><span>iPhone / iPad</span><strong>En Safari: Compartir ⬆️ → «Añadir a pantalla de inicio» → Añadir. Tiene que ser Safari, no el navegador de otra app</strong></div>
+      <div class="rule-row"><span>Android</span><strong>En Chrome: menú ⋮ → «Instalar app» o «Añadir a pantalla de inicio»</strong></div>
+      <div class="rule-row"><span>Después</span><strong>Abre la app una vez con cobertura para que funcione sin conexión. Si cierras el aviso azul, puedes volver a ver esta guía aquí con el botón de abajo</strong></div>
+      <div class="rule-row"><span>Guía</span><strong><button type="button" class="btn-import" onclick="guiaInstalar()">📲 Ver pasos</button></strong></div>
+    </div>
     <div class="sec-title" style="font-size:14px" id="ayudaPin">📱 Sincronizar entre dispositivos (PIN)</div>
     <div class="rule-card" style="margin-bottom:10px">
       <div class="rule-row"><span>Para qué</span><strong>Tener el mismo cuadrante en el iPhone, el iPad y el Mac. Es opcional. Los datos se suben cifrados con tu contraseña</strong></div>
@@ -1422,7 +1429,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 26/12/2026 12:22)</span> · Todos los derechos reservados ·
+  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 26/12/2026 12:27)</span> · Todos los derechos reservados ·
   <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button> ·
   <a class="license-link" href="mailto:elivie@outlook.es">Contacto: elivie@outlook.es</a>
 </footer>
@@ -1586,6 +1593,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <p><strong>8.</strong> <strong>Festivos de enero</strong> del año siguiente bien contados en el periodo, modo oscuro por defecto y fecha de compilación en el pie.</p>
           <p><strong>9.</strong> <strong>Funciona sin conexión.</strong> Si abres la app con cobertura después de actualizar, queda guardada en el móvil y se abre aunque no tengas cobertura. Con red sigue cogiendo siempre la última versión. La sincronización se retoma sola al volver la red.</p>
           <p><strong>10.</strong> <strong>Turno fijo: progreso del cuatrimestre.</strong> Barra de avance, horas que te faltan, previsión al cierre siguiendo tu cadencia y contador de servicios adicionales.</p>
+          <p><strong>11.</strong> <strong>Instalar en el móvil.</strong> Aviso azul (solo si aún no la tienes instalada) con una guía para añadirla a la pantalla de inicio. También en Ayuda.</p>
     </div>
     <div class="modal-btns"><button type="button" class="btn-ok" onclick="cerrarNovedades()">Aceptar</button></div>
   </div>
@@ -8128,6 +8136,40 @@ function cerrarNovedades(){
   try{ localStorage.setItem('cuadrante_novedades_visto',APP_VERSION_NOVEDADES); }catch(e){}
   var ov=document.getElementById('novedadesOverlay'); if(ov) ov.classList.remove('open');
 }
+
+// ===== Aviso para instalar la app en la pantalla de inicio =====
+function _esInstalada(){
+  try{ return window.navigator.standalone===true || (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches); }catch(e){ return false; }
+}
+function guiaInstalar(){
+  var ov=document.getElementById('instalarOverlay');
+  if(!ov){
+    ov=document.createElement('div'); ov.id='instalarOverlay';
+    ov.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:950;display:flex;align-items:center;justify-content:center;padding:14px';
+    ov.innerHTML='<div class="modal" style="max-width:420px;width:100%;max-height:88vh;overflow:auto"><h3 style="margin:0 0 10px">📲 Instalar como app</h3>'+INSTALAR_HTML+'<div class="modal-btns" style="margin-top:12px"><button type="button" class="btn-ok" onclick="document.getElementById(\'instalarOverlay\').remove()">Entendido</button></div></div>';
+    ov.onclick=function(e){ if(e.target===ov) ov.remove(); };
+    document.body.appendChild(ov);
+  }
+}
+function instalarCerrar(){
+  try{ localStorage.setItem('cuadrante_instalar_off','1'); }catch(e){}
+  var b=document.getElementById('instalarBar'); if(b) b.remove();
+}
+function mostrarAvisoInstalar(){
+  try{
+    if(_esInstalada()) return;
+    if(!/^https?:$/.test(location.protocol)) return;
+    if(localStorage.getItem('cuadrante_instalar_off')==='1') return;
+    if(!/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) return;
+    var h=document.querySelector('header'); if(!h||document.getElementById('instalarBar')) return;
+    var b=document.createElement('div'); b.id='instalarBar';
+    b.style.cssText='display:flex;align-items:center;gap:8px;padding:8px 12px;background:#1d4ed8;color:#fff;font-size:12px;font-weight:600';
+    b.innerHTML='<span style="flex:1">📲 Instálala como app en tu pantalla de inicio</span><button type="button" onclick="guiaInstalar()" style="background:#fff;color:#1d4ed8;border:0;border-radius:8px;padding:6px 10px;font-weight:800;font-size:12px">Ver cómo</button><button type="button" aria-label="Cerrar" onclick="instalarCerrar()" style="background:transparent;border:0;color:#fff;font-size:18px;padding:4px 6px">✕</button>';
+    h.insertAdjacentElement('afterend',b);
+  }catch(e){}
+}
+var INSTALAR_HTML="<div style=\"font-size:13px;line-height:1.5\">\n<div style=\"font-weight:800;margin-bottom:4px\">🍎 iPhone / iPad (Safari)</div>\n<ol style=\"margin:0 0 10px 18px;padding:0\"><li>Abre esta página en <strong>Safari</strong> (no en el navegador de otra app).</li><li>Pulsa el botón <strong>Compartir</strong> (cuadrado con una flecha hacia arriba ⬆️).</li><li>Baja y pulsa <strong>«Añadir a pantalla de inicio»</strong> y luego <strong>Añadir</strong>.</li></ol>\n<div style=\"font-weight:800;margin-bottom:4px\">🤖 Android (Chrome)</div>\n<ol style=\"margin:0 0 10px 18px;padding:0\"><li>Pulsa el menú <strong>⋮</strong> de arriba a la derecha.</li><li>Elige <strong>«Instalar app»</strong> o «Añadir a pantalla de inicio».</li></ol>\n<div style=\"opacity:.85\">Después abre la app <strong>una vez con cobertura</strong>: así queda guardada y funciona también sin conexión. Tus datos se mantienen.</div></div>";
+setTimeout(mostrarAvisoInstalar,700);
 
 // ===== Guía de inicio: asistente de 3 pasos =====
 var GUIA_REG=[
