@@ -739,6 +739,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     <div class="bal-card"><h3>🏛️ Días Festivos (DF) — Contador anual</h3><div id="dfContent"></div></div>
     <div class="bal-card"><h3>📅 Vacaciones y AP — Saldo disponible</h3><div id="vacApContent"></div></div>
     <div class="bal-card"><h3>🧭 Preferencias vacaciones / permisos</h3><div id="preferenciasContent"></div></div>
+    <div class="bal-card" id="coinCard"><h3>👥 Coincidencias con compañeros</h3><div id="coinContent"></div></div>
     <div class="bal-card" id="fiscCard"><h3>🏛️ Datos fiscales <span id="fiscAnio"></span></h3><div id="fiscContent"></div></div>
   </div>
 
@@ -1465,7 +1466,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 28/12/2026 20:08)</span> · Todos los derechos reservados ·
+  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 28/12/2026 20:39)</span> · Todos los derechos reservados ·
   <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button> ·
   <a class="license-link" href="mailto:elivie@outlook.es">Contacto: elivie@outlook.es</a>
 </footer>
@@ -9651,9 +9652,12 @@ function grRenderVista(){
   var first=new Date(v.y,v.m,1), off=(first.getDay()+6)%7, nd=new Date(v.y,v.m+1,0).getDate(), h='';
   ['L','M','X','J','V','S','D'].forEach(function(x){ h+='<div style="text-align:center;font-size:10px;color:#64748b;font-weight:700">'+x+'</div>'; });
   for(var i=0;i<off;i++) h+='<div></div>';
+  var nC=[], nD=[];
   for(var d=1;d<=nd;d++){ var key=dStr(v.y,v.m,d), c=mem.d[key], i2=c?grInfo(c):null;
-    h+='<div style="border-radius:7px;padding:3px 1px;text-align:center;min-height:44px;'+(i2?'background:'+i2.bg+';color:'+i2.color:'border:1px dashed rgba(128,128,128,.3);color:#94a3b8')+'"><div style="font-size:10px;font-weight:700">'+d+'</div><div style="font-size:13px">'+(i2?i2.icon:'')+'</div><div style="font-size:8px;font-weight:700">'+(c||'')+'</div></div>'; }
-  document.getElementById('grVerBody').innerHTML='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">'+h+'</div><div style="font-size:10px;color:#94a3b8;margin-top:8px">Actualizado '+(mem.ts?new Date(mem.ts).toLocaleString('es-ES'):'?')+'. Los días en blanco no están publicados.</div>';
+    var mi=shifts[key]&&shifts[key].t?grCodigo(shifts[key].t):'', coin=c&&GR_TRAB[c]&&mi===c, dist=c&&GR_TRAB[c]&&GR_TRAB[mi]&&mi!==c; if(coin) nC.push([d,c]); else if(dist) nD.push([d,mi,c]);
+    h+='<div style="border-radius:7px;padding:3px 1px;text-align:center;min-height:44px;'+(coin?'outline:2px solid #0f766e;':'')+(i2?'background:'+i2.bg+';color:'+i2.color:'border:1px dashed rgba(128,128,128,.3);color:#94a3b8')+'"><div style="font-size:10px;font-weight:700">'+d+'</div><div style="font-size:13px">'+(i2?i2.icon:'')+'</div><div style="font-size:8px;font-weight:700">'+(c||'')+'</div></div>'; }
+  var res='<div style="margin-top:10px;font-size:12px"><div style="font-weight:800">Coincidís en el mismo turno: '+nC.length+(nC.length===1?' día':' días')+'</div>'+(nC.length?'<div>'+nC.map(function(x){ return x[0]+' ('+x[1]+')'; }).join(', ')+'</div>':'')+(nD.length?'<div style="font-weight:800;margin-top:6px">Trabajáis los dos, en turnos distintos: '+nD.length+'</div><div>'+nD.map(function(x){ return x[0]+' (tú '+x[1]+', él '+x[2]+')'; }).join(', ')+'</div>':'')+'</div>';
+  document.getElementById('grVerBody').innerHTML='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">'+h+'</div>'+res+'<div style="font-size:10px;color:#94a3b8;margin-top:8px">Actualizado '+(mem.ts?new Date(mem.ts).toLocaleString('es-ES'):'?')+'. Los días en blanco no están publicados.</div>';
 }
 
 // ----- Enganches -----
@@ -9661,6 +9665,41 @@ function grRenderVista(){
 grLoad();
 if(grActivo()){ try{ renderCalendar(); }catch(e){} grPull(true).then(function(ok){ if(ok){ try{ renderCalendar(); }catch(e){} } }); }
 
+</script>
+<script>
+// ===== Coincidencias con compañeros anotados a mano (tarjeta en Resumen) =====
+var _coin={nom:'',y:null,m:null};
+function coinNombres(){
+  var mp={};
+  Object.keys(shifts).forEach(function(k){ if(!/^\d{4}-\d{2}-\d{2}$/.test(k)) return; var s=shifts[k]; if(!s) return;
+    [].concat(s.companeros||[],s.compM||[],s.compN||[]).forEach(function(n){ n=String(n).trim(); if(!n) return; var l=n.toLowerCase(); if(!mp[l]) mp[l]=n; }); });
+  return Object.keys(mp).sort().map(function(l){ return mp[l]; });
+}
+function coinDias(nom,y,m){
+  var l=nom.toLowerCase(), nd=new Date(y,m+1,0).getDate(), out=[];
+  for(var d=1;d<=nd;d++){ var k=dStr(y,m,d), s=shifts[k]; if(!s||!s.t) continue;
+    var all=[].concat(s.companeros||[],s.compM||[],s.compN||[]).map(function(x){ return String(x).trim().toLowerCase(); });
+    if(all.indexOf(l)>=0) out.push([d,s.t]); }
+  return out;
+}
+function coinMes(n){ var v=_coin; v.m+=n; if(v.m<0){ v.m=11; v.y--; } if(v.m>11){ v.m=0; v.y++; } coinRender(); }
+function coinSel(v){ _coin.nom=v; coinRender(); }
+function coinRender(){
+  var box=document.getElementById('coinContent'); if(!box) return;
+  if(_coin.y==null){ _coin.y=year; _coin.m=month; }
+  var noms=coinNombres();
+  if(!noms.length){ box.innerHTML='<div style="font-size:12px;color:#94a3b8">Aún no has anotado compañeros en ningún día.</div>'; return; }
+  if(noms.indexOf(_coin.nom)<0) _coin.nom=noms[0];
+  var DS=['dom','lun','mar','mié','jue','vie','sáb'], lis=coinDias(_coin.nom,_coin.y,_coin.m), tot=0;
+  for(var mm=0;mm<12;mm++) tot+=coinDias(_coin.nom,_coin.y,mm).length;
+  var h='<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><button onclick="coinMes(-1)" style="border:none;background:#e2e8f0;border-radius:50%;width:32px;height:32px;font-size:17px;cursor:pointer;color:#334155">‹</button><span style="flex:1;text-align:center;font-weight:700;font-size:13px">'+MESES[_coin.m]+' '+_coin.y+'</span><button onclick="coinMes(1)" style="border:none;background:#e2e8f0;border-radius:50%;width:32px;height:32px;font-size:17px;cursor:pointer;color:#334155">›</button></div>'
+   +'<select onchange="coinSel(this.value)" style="width:100%;margin-bottom:8px">'+noms.map(function(n){ return '<option value="'+diEsc(n)+'"'+(n===_coin.nom?' selected':'')+'>'+diEsc(n)+'</option>'; }).join('')+'</select>'
+   +'<div style="font-weight:800;font-size:13px;margin-bottom:6px">'+diEsc(_coin.nom)+': '+lis.length+(lis.length===1?' día':' días')+' este mes</div>';
+  if(lis.length){ h+='<div style="display:flex;flex-wrap:wrap;gap:5px">'+lis.map(function(x){ var i=TURNOS[x[1]]||{}, dw=DS[new Date(_coin.y,_coin.m,x[0]).getDay()]; return '<span style="background:'+(i.bg||'#e2e8f0')+';color:'+(i.color||'#334155')+';border-radius:8px;padding:4px 8px;font-size:12px;font-weight:700">'+dw+' '+x[0]+' · '+x[1]+'</span>'; }).join('')+'</div>'; }
+  h+='<div style="font-size:11px;color:#64748b;margin-top:8px">Total en '+_coin.y+': '+tot+' días. Solo cuenta lo que has anotado a mano en cada día.</div>';
+  box.innerHTML=h;
+}
+(function(){ var o=calcQuickStats; calcQuickStats=function(){ var r=o.apply(this,arguments); try{ _coin.y=null; coinRender(); }catch(e){} return r; }; })();
 </script>
 </body>
 </html>
