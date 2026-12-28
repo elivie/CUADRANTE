@@ -1189,6 +1189,10 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     <div class="divider"></div>
     <button class="danger-btn" onclick="borrarAnio()">🗑️ Borrar datos del año actual</button>
     </details>
+    <details class="ajustes-acc" id="accGrupo" ontoggle="if(this.open){ grRenderAjustes(); if(grActivo()) grActualizar(); }"><summary><span class="acc-t">👥 Cuadrante de grupo<small class="acc-sub">Ve con quién coincides y quién trabaja cada día.</small></span></summary>
+      <div id="grBox"></div>
+      <div style="height:12px"></div>
+    </details>
     <details class="ajustes-acc" id="accCompartir" ontoggle="cfgCompRender()"><summary><span class="acc-t">🤝 Compartir mi configuración<small class="acc-sub">Pásale tus ajustes a un compañero de confianza.</small></span></summary>
       <div class="info-box" style="margin-bottom:8px">Genera un enlace con tus ajustes (horarios, compañeros, cuantías de nómina, cadencia…) para que un compañero los cargue sin escribirlos uno a uno. <strong>No incluye</strong> tu nombre, tu antigüedad, tu IRPF ni tus turnos. Los datos van dentro del enlace, no se guardan en ningún servidor: <strong>mándalo solo a gente de confianza</strong>.</div>
       <div id="cfgCompGrupos" style="margin-bottom:8px"></div>
@@ -1461,7 +1465,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 28/12/2026 18:33)</span> · Todos los derechos reservados ·
+  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 28/12/2026 20:08)</span> · Todos los derechos reservados ·
   <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button> ·
   <a class="license-link" href="mailto:elivie@outlook.es">Contacto: elivie@outlook.es</a>
 </footer>
@@ -1627,6 +1631,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
           <p><strong>10.</strong> <strong>Turno fijo: progreso del cuatrimestre.</strong> Barra de avance, horas que te faltan, previsión al cierre siguiendo tu cadencia y contador de servicios adicionales.</p>
           <p><strong>11.</strong> <strong>Instalar en el móvil.</strong> Aviso azul (solo si aún no la tienes instalada) con una guía para añadirla a la pantalla de inicio. También en Ayuda.</p>
           <p><strong>12.</strong> <strong>Nueva pestaña Dietas</strong> (en desarrollo). Calculadora y registro de comisiones indemnizables: nacional y extranjero, gastos de viaje, residencia eventual, traslado y asistencias. Guarda el estado (pendiente, tramitada, cobrada), calcula la parte exenta de IRPF y la muestra en la nómina del mes en que la cobras y en Datos fiscales. Recuerda: sin orden de comisión de servicio no hay dieta.</p>
+          <p><strong>13.</strong> <strong>Cuadrante de grupo</strong> (beta, solo en la app online, no en la APK). En Ajustes puedes crear o unirte a un grupo de compañeros con código y contraseña. Compartes <u>solo tu turno de cada día</u> (cifrado): verás con quién coincides en cada casilla, quién trabaja cada día al pulsarlo y el cuadrante de cada compañero en solo lectura. Vacaciones y AP se pueden ocultar; bajas y permisos salen como «No disponible».</p>
     </div>
     <div class="modal-btns"><button type="button" class="btn-ok" onclick="cerrarNovedades()">Aceptar</button></div>
   </div>
@@ -1695,6 +1700,21 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <button class="btn-ok" onclick="diEdSave()">Guardar</button>
     </div>
     <button id="diEdDel" onclick="diEdDelete()" style="display:none;width:100%;margin-top:8px;background:#fee2e2;color:#b91c1c;border:none;border-radius:10px;padding:10px;font-weight:700;cursor:pointer;font-family:inherit">🗑️ Eliminar registro</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="grDiaOverlay" onclick="if(event.target.id==='grDiaOverlay')this.classList.remove('open')">
+  <div class="modal" style="border-radius:20px;max-width:460px;padding:18px 14px 22px">
+    <h3 id="grDiaTitulo">👥 Quién trabaja</h3>
+    <div id="grDiaBody"></div>
+    <div class="modal-btns"><button class="btn-cancel" style="flex:1" onclick="document.getElementById('grDiaOverlay').classList.remove('open')">Cerrar</button></div>
+  </div>
+</div>
+<div class="modal-overlay" id="grVerOverlay" onclick="if(event.target.id==='grVerOverlay')this.classList.remove('open')">
+  <div class="modal" style="border-radius:20px;max-width:500px;padding:18px 12px 22px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><button onclick="grVistaMes(-1)" style="border:none;background:#e2e8f0;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer">‹</button><h3 id="grVerTitulo" style="flex:1;margin:0">Cuadrante</h3><button onclick="grVistaMes(1)" style="border:none;background:#e2e8f0;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer">›</button></div>
+    <div id="grVerBody"></div>
+    <div class="modal-btns"><button class="btn-cancel" style="flex:1" onclick="document.getElementById('grVerOverlay').classList.remove('open')">Cerrar</button></div>
   </div>
 </div>
 
@@ -3582,6 +3602,7 @@ function renderCalendar(){
       cell.appendChild(dBadge);
     }
 
+    try{ if(s.t && grActivo()){ var man=((s.companeros||[]).concat(s.compM||[],s.compN||[])).map(function(x){return String(x).trim().toLowerCase();}); var gc=grCoincide(key,s.t).filter(function(x){return man.indexOf(x.trim().toLowerCase())<0;}); if(gc.length){ var gd=document.createElement('div'); gd.className='ccomp'; gd.style.pointerEvents='none'; gd.innerText='👥 '+gc.join(', '); cell.appendChild(gd); } } }catch(e){}
     cell.onclick=(function(k){
       return function(){
         if(isReadOnly()){ alert('👁️ Modo solo lectura: este dispositivo no puede editar el cuadrante.'); return; }
@@ -3603,6 +3624,7 @@ function renderCalendar(){
           openModal(k);
         } else {
           selectedDay=k;
+          try{ grAlSeleccionar(k); }catch(e){}
           // Si tiene usuarios o nota, mostrar popup rapido
           var s2=shifts[k];
           var hasComp = s2 && ((s2.companeros&&s2.companeros.length>0)||(s2.compM&&s2.compM.length>0)||(s2.compN&&s2.compN.length>0));
@@ -8186,7 +8208,7 @@ function varEdit(t,i,k,val){ var v=varArr(t)[i]; if(!v) return; v[k]=(k==='e')?S
 function varAdd(t){ var d=TURNO_HORAS_DEF[t]||{}; varArr(t).push({id:'v'+Date.now(),n:'',e:'',ini:d.ini||'07:00',fin:d.fin||'14:30'}); saveCfg(); renderVariantesUI(); }
 function varDel(t,i){ if(!confirm('¿Eliminar esta variante? Los días ya grabados conservan su horario.')) return; varArr(t).splice(i,1); saveCfg(); renderVariantesUI(); if(typeof renderAll==='function') renderAll(); }
 
-var APP_VERSION_NOVEDADES='2.6.1';
+var APP_VERSION_NOVEDADES='2.6.2';
 function mostrarNovedadesSiProcede(){
   try{ if(localStorage.getItem('cuadrante_novedades_visto')===APP_VERSION_NOVEDADES) return; }catch(e){ /* sin almacenamiento: se muestra igualmente */ }
   var ov=document.getElementById('novedadesOverlay'); if(ov) ov.classList.add('open');
@@ -9468,6 +9490,176 @@ function diFiscalAnio(y){
    +'<div style="font-size:10px;opacity:.65;margin-top:4px;line-height:1.4">Va aparte del bruto y del IRPF de las nóminas. Estimación con los límites del art. 9 del Reglamento del IRPF; no sustituye a tu certificado de retenciones.</div>';
  }catch(e){} }; })();
 (function(){ var o=calcNomina; calcNomina=function(a){ var r=o(a); try{ diNominaRender(); }catch(e){} return r; }; })();
+
+</script>
+<script>
+// ===========================================================================
+// CUADRANTE DE GRUPO (fase A): publicas solo fecha -> turno, cifrado con la
+// contraseña del grupo. Cada uno escribe solo en su propio nodo.
+// Nada de esto va en cfg/shifts: no se sincroniza por PIN ni se exporta.
+// ===========================================================================
+var GR_KEY='cuadrante_grupo', GR_CACHE='cuadrante_grupo_cache';
+var _gr=null, _grCache={ts:0,m:{}}, _grTimer=null, _grVista={k:null,y:0,m:0};
+var GR_TRAB={M:1,T:1,N:1,D:1,ESS:1,DASR:1,DFR:1,CS:1};
+var GR_ORDEN=['M','T','N','D','ESS','DASR','DFR','CS','L','S','V','AP','X'];
+function grLoad(){
+  try{ _gr=JSON.parse(localStorage.getItem(GR_KEY)||'null'); }catch(e){ _gr=null; }
+  try{ _grCache=JSON.parse(localStorage.getItem(GR_CACHE)||'null')||{ts:0,m:{}}; }catch(e){ _grCache={ts:0,m:{}}; }
+}
+function grSave(){ try{ if(_gr) localStorage.setItem(GR_KEY,JSON.stringify(_gr)); else localStorage.removeItem(GR_KEY); }catch(e){} }
+function grCacheSave(){ try{ localStorage.setItem(GR_CACHE,JSON.stringify(_grCache)); }catch(e){} }
+function grActivo(){ return !!(_gr&&_gr.id&&_gr.pass&&_gr.me&&cryptoDisponible()); }
+function grRand(n){ var a=new Uint8Array(n), s='', abc='abcdefghjkmnpqrstuvwxyz23456789'; crypto.getRandomValues(a); for(var i=0;i<n;i++) s+=abc[a[i]%abc.length]; return s; }
+function grInfo(c){ return c==='X'?{label:'No disponible',icon:'⛔',color:'#64748b',bg:'#f1f5f9'}:(TURNOS[c]||{label:c,icon:'',color:'#334155',bg:'#e2e8f0'}); }
+// Qué se publica de cada día: turnos de servicio, libre, vacaciones/AP (si quieres) y "no disponible" para el resto (bajas, permisos…)
+function grCodigo(t){
+  if(!t) return '';
+  if(GR_TRAB[t]) return t;
+  if(t==='S') return 'S';
+  if(t==='L'||t==='DA'||t==='DF'||t==='DSJ') return 'L';
+  if(t==='V'||t==='AP') return (_gr&&_gr.showVac===false)?'X':t;
+  return 'X';
+}
+function grPayload(){
+  var ini=diAddDias(diHoy(),-45), fin=diAddDias(diHoy(),400), d={};
+  Object.keys(shifts).forEach(function(k){ if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||k<ini||k>fin) return; var s=shifts[k]; if(!s||!s.t) return; var c=grCodigo(s.t); if(c) d[k]=c; });
+  return {v:1,name:_gr.name,ts:new Date().toISOString(),d:d};
+}
+function grEstado(t,err){ var e=document.getElementById('grEstado'); if(e){ e.textContent=t; e.style.color=err?'#b91c1c':'#047857'; } }
+async function grPush(){
+  if(!grActivo()||isReadOnly()) return false;
+  try{
+    var enc=await encryptGistPayload(grPayload(),_gr.pass);
+    var r=await fetch(FIREBASE_URL+'/grupo/'+_gr.id+'/'+_gr.me+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(enc)});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    _gr.lastPush=Date.now(); grSave(); grEstado('✅ Publicado a las '+new Date().toLocaleTimeString().slice(0,5));
+    return true;
+  }catch(e){ grEstado('⚠️ No se pudo publicar: '+e.message,true); return false; }
+}
+function grSchedulePush(){ if(!grActivo()) return; clearTimeout(_grTimer); _grTimer=setTimeout(grPush,4000); }
+async function grLeer(id,pass){
+  var r=await fetch(FIREBASE_URL+'/grupo/'+id+'.json'); if(!r.ok) throw new Error('HTTP '+r.status);
+  var o=await r.json(), m={}, n=0, ok=0;
+  if(o){
+    await Promise.all(Object.keys(o).map(async function(k){ n++; try{ var p=await decryptGistPayload(o[k],pass); if(p&&p.d){ m[k]={name:p.name||'?',ts:p.ts,d:p.d}; ok++; } }catch(e){} }));
+  }
+  return {m:m,n:n,ok:ok};
+}
+async function grPull(silent){
+  if(!grActivo()) return false;
+  try{ var res=await grLeer(_gr.id,_gr.pass); _grCache={ts:Date.now(),m:res.m}; grCacheSave(); return true; }
+  catch(e){ if(!silent) grEstado('⚠️ No se pudo actualizar: '+e.message,true); return false; }
+}
+function grOtros(){ var o=[]; Object.keys(_grCache.m||{}).forEach(function(k){ if(_gr&&k===_gr.me) return; o.push({k:k,name:_grCache.m[k].name,ts:_grCache.m[k].ts,d:_grCache.m[k].d}); }); o.sort(function(a,b){ return a.name.localeCompare(b.name); }); return o; }
+function grCoincide(key,t){ if(!grActivo()||!t||!GR_TRAB[t]) return []; return grOtros().filter(function(x){ return x.d[key]===t; }).map(function(x){ return x.name; }); }
+
+// ----- Crear / unirse / salir -----
+async function grCrear(){
+  var nombre=(document.getElementById('grNombre')||{}).value.trim(), pass=(document.getElementById('grPass')||{}).value||'';
+  if(!nombre){ alert('Escribe el nombre con el que saldrás en el grupo.'); return; }
+  if(pass.length<8){ alert('La contraseña del grupo debe tener al menos 8 caracteres.'); return; }
+  if(!cryptoDisponible()){ alert('Este navegador no permite el cifrado necesario.'); return; }
+  _gr={id:grRand(20),pass:pass,me:grRand(12),name:nombre,showVac:true,lastPush:0}; grSave();
+  grEstado('Creando…'); if(await grPush()){ await grPull(true); showToast('Grupo creado'); } grRenderAjustes();
+}
+async function grUnirme(){
+  var id=(document.getElementById('grCodigo')||{}).value.trim().toLowerCase().replace(/\s+/g,''), nombre=(document.getElementById('grNombre2')||{}).value.trim(), pass=(document.getElementById('grPass2')||{}).value||'';
+  if(!id||!nombre||pass.length<8){ alert('Rellena el código del grupo, tu nombre y la contraseña (mínimo 8 caracteres).'); return; }
+  try{
+    var res=await grLeer(id,pass);
+    if(!res.n){ alert('No encuentro ese grupo. Revisa el código.'); return; }
+    if(!res.ok){ alert('La contraseña no es correcta.'); return; }
+  }catch(e){ alert('No se pudo comprobar el grupo: '+e.message); return; }
+  _gr={id:id,pass:pass,me:grRand(12),name:nombre,showVac:true,lastPush:0}; grSave();
+  if(await grPush()){ await grPull(true); showToast('Te has unido al grupo'); }
+  grRenderAjustes(); try{ renderCalendar(); }catch(e){}
+}
+async function grSalir(){
+  if(!_gr||!confirm('¿Salir del grupo en este dispositivo? Tu cuadrante dejará de verse para los demás.')) return;
+  try{ await fetch(FIREBASE_URL+'/grupo/'+_gr.id+'/'+_gr.me+'.json',{method:'DELETE'}); }catch(e){}
+  _gr=null; grSave(); _grCache={ts:0,m:{}}; grCacheSave(); grRenderAjustes(); try{ renderCalendar(); }catch(e){}
+}
+function grSetNombre(v){ if(!_gr) return; _gr.name=(v||'').trim()||_gr.name; grSave(); grSchedulePush(); }
+function grSetVac(c){ if(!_gr) return; _gr.showVac=!!c; grSave(); grSchedulePush(); }
+async function grActualizar(){ grEstado('Actualizando…'); var ok=await grPull(); if(ok){ grEstado('✅ Actualizado'); grRenderAjustes(); try{ renderCalendar(); }catch(e){} } }
+function grCopiarCodigo(){ if(!_gr) return; var t='Grupo de CUADRANTE. Código: '+_gr.id+' (la contraseña te la paso aparte)'; try{ navigator.clipboard.writeText(t); showToast('Código copiado'); }catch(e){ prompt('Copia el código:',t); } }
+
+// ----- Ajustes -----
+function grRenderAjustes(){
+  var box=document.getElementById('grBox'); if(!box) return;
+  if(!grActivo()){
+    box.innerHTML='<div class="info-box" style="margin-top:8px">Comparte <strong>solo tu turno de cada día</strong> con compañeros de tu unidad: verás con quién coincides y quién trabaja cada día. No se comparte nómina, IRPF, dietas ni nada personal. Todo va cifrado con la contraseña del grupo.</div>'
+     +'<div style="font-weight:800;font-size:13px;margin:6px 0">Crear un grupo nuevo</div>'
+     +'<div class="ig"><label class="il">Tu nombre en el grupo</label><input type="text" id="grNombre" placeholder="Ej. Iván"></div>'
+     +'<div class="ig"><label class="il">Contraseña del grupo (mínimo 8, se la pasas a los demás aparte)</label><input type="password" id="grPass"></div>'
+     +'<button class="btn-ok" style="width:100%" onclick="grCrear()">Crear grupo</button>'
+     +'<div style="font-weight:800;font-size:13px;margin:16px 0 6px">Unirme a un grupo</div>'
+     +'<div class="ig"><label class="il">Código del grupo</label><input type="text" id="grCodigo" autocapitalize="off" autocomplete="off"></div>'
+     +'<div class="ig2"><div class="ig"><label class="il">Tu nombre</label><input type="text" id="grNombre2"></div><div class="ig"><label class="il">Contraseña</label><input type="password" id="grPass2"></div></div>'
+     +'<button class="btn-ok" style="width:100%;background:#334155" onclick="grUnirme()">Unirme</button>'
+     +'<div style="font-size:11px;color:#64748b;margin-top:8px">⚠️ Quien tenga el código y la contraseña puede ver los turnos de todo el grupo. Si alguien deja la unidad, crea un grupo nuevo con otra contraseña.</div>';
+    return;
+  }
+  var o=grOtros(), h='<div style="margin-top:8px;font-size:12px">Código del grupo: <strong style="font-family:monospace;word-break:break-all">'+diEsc(_gr.id)+'</strong> <button onclick="grCopiarCodigo()" style="border:none;background:#e2e8f0;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:700;cursor:pointer;color:#334155">Copiar</button></div>'
+   +'<div class="ig" style="margin-top:8px"><label class="il">Tu nombre en el grupo</label><input type="text" id="grNom" value="'+diEsc(_gr.name)+'" oninput="grSetNombre(this.value)"></div>'
+   +'<label style="display:flex;gap:7px;align-items:center;font-size:13px;margin-bottom:8px"><input type="checkbox" '+(_gr.showVac!==false?'checked ':'')+'onchange="grSetVac(this.checked)"> Mostrar mis vacaciones y AP al grupo</label>'
+   +'<div style="font-size:11px;color:#64748b;margin-bottom:8px">Bajas y permisos personales salen como “No disponible”.</div>';
+  h+='<div style="font-weight:800;font-size:13px;margin:6px 0">Compañeros ('+o.length+')</div>';
+  if(!o.length) h+='<div style="font-size:12px;color:#94a3b8;margin-bottom:6px">Todavía no hay nadie más. Pasa el código y la contraseña.</div>';
+  o.forEach(function(x){ var f=x.ts?new Date(x.ts).toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit'}):'?'; h+='<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(128,128,128,.2)"><span style="flex:1;font-size:13px;font-weight:700">'+diEsc(x.name)+'<small style="font-weight:400;color:#64748b"> · act. '+f+'</small></span><button onclick="grVerCuadrante(\''+x.k+'\')" style="border:none;background:#0f766e;color:#fff;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer">Ver cuadrante</button></div>'; });
+  h+='<div style="display:flex;gap:8px;margin-top:10px"><button class="btn-ok" style="padding:10px" onclick="grActualizar()">🔄 Actualizar</button><button class="btn-cancel" style="padding:10px" onclick="grPush()">Publicar ahora</button></div>'
+   +'<div id="grEstado" style="font-size:12px;margin-top:6px;min-height:16px"></div>'
+   +'<button onclick="grSalir()" style="margin-top:8px;width:100%;background:#fee2e2;color:#b91c1c;border:none;border-radius:10px;padding:9px;font-weight:700;cursor:pointer;font-family:inherit">Salir del grupo</button>';
+  box.innerHTML=h;
+}
+
+// ----- Quién trabaja un día -----
+function grListaDiaHtml(k){
+  var L=grOtros(), g={}, sin=[], h='';
+  L.forEach(function(x){ var c=x.d[k]; if(!c){ sin.push(x); return; } (g[c]=g[c]||[]).push(x.name); });
+  var mio=shifts[k]&&shifts[k].t?grInfo(grCodigo(shifts[k].t)):null;
+  if(mio) h+='<div style="font-size:12px;margin-bottom:6px">Tú: <strong>'+mio.icon+' '+mio.label+'</strong></div>';
+  GR_ORDEN.forEach(function(c){ if(!g[c]) return; var i=grInfo(c); h+='<div style="display:flex;gap:8px;align-items:flex-start;background:'+i.bg+';color:'+i.color+';border-radius:9px;padding:7px 10px;margin-bottom:5px;font-size:13px"><span style="font-weight:800;min-width:96px">'+i.icon+' '+i.label+'</span><span style="font-weight:700">'+g[c].map(diEsc).join(', ')+'</span></div>'; });
+  if(sin.length) h+='<div style="font-size:11px;color:#64748b;margin-top:4px">Sin datos de este día: '+sin.map(function(x){ return diEsc(x.name); }).join(', ')+'</div>';
+  if(!L.length) h+='<div style="font-size:12px;color:#94a3b8">Todavía no hay otros compañeros en el grupo.</div>';
+  else if(!Object.keys(g).length) h+='<div style="font-size:12px;color:#94a3b8">Nadie ha publicado datos de este día.</div>';
+  return h;
+}
+function grAbrirDia(k){
+  var p=k.split('-'); document.getElementById('grDiaTitulo').textContent='👥 '+p[2]+'/'+p[1]+'/'+p[0]+' · quién trabaja';
+  document.getElementById('grDiaBody').innerHTML=grListaDiaHtml(k)+'<div style="font-size:10px;color:#94a3b8;margin-top:8px">Orientativo: depende de que cada uno tenga su cuadrante al día'+(_grCache.ts?' · actualizado '+new Date(_grCache.ts).toLocaleTimeString().slice(0,5):'')+'.</div>';
+  document.getElementById('grDiaOverlay').classList.add('open');
+}
+function grAlSeleccionar(k){
+  if(!grActivo()) return;
+  var s2=shifts[k], hasComp=s2&&((s2.companeros&&s2.companeros.length>0)||(s2.compM&&s2.compM.length>0)||(s2.compN&&s2.compN.length>0)), hasNota=s2&&s2.nota&&s2.nota.trim()!=='';
+  if(typeof editMode!=='undefined'&&editMode){
+    setTimeout(function(){ var h=document.getElementById('selHint'); if(h&&selectedDay===k&&h.innerHTML.indexOf('data-gr')<0){ var t=grOtros().filter(function(x){ return GR_TRAB[x.d[k]]; }).map(function(x){ return diEsc(x.name)+' ('+x.d[k]+')'; }); if(t.length) h.innerHTML+=' · <span data-gr="1" style="color:#0f766e;font-weight:700">👥 '+t.join(', ')+'</span>'; } },0);
+    return;
+  }
+  if(hasComp||hasNota) return; // lo muestra el popup rápido
+  grAbrirDia(k);
+}
+(function(){ var o=openQuickPopup; openQuickPopup=function(k){ o.apply(this,arguments); try{ if(grActivo()){ var b=document.getElementById('compModalBody'), d=document.createElement('div'); d.style.cssText='margin-top:10px;border-top:1px solid #e2e8f0;padding-top:8px'; d.innerHTML='<div style="font-size:11px;font-weight:800;color:#555;margin-bottom:5px">👥 Quién trabaja</div>'+grListaDiaHtml(k); b.appendChild(d); } }catch(e){} }; })();
+
+// ----- Ver el cuadrante de un compañero (solo lectura) -----
+function grVerCuadrante(k){ var h=new Date(); _grVista={k:k,y:h.getFullYear(),m:h.getMonth()}; grRenderVista(); document.getElementById('grVerOverlay').classList.add('open'); }
+function grVistaMes(n){ var v=_grVista; v.m+=n; if(v.m<0){ v.m=11; v.y--; } if(v.m>11){ v.m=0; v.y++; } grRenderVista(); }
+function grRenderVista(){
+  var v=_grVista, mem=(_grCache.m||{})[v.k]; if(!mem) return;
+  document.getElementById('grVerTitulo').textContent=mem.name+' · '+MESES[v.m]+' '+v.y;
+  var first=new Date(v.y,v.m,1), off=(first.getDay()+6)%7, nd=new Date(v.y,v.m+1,0).getDate(), h='';
+  ['L','M','X','J','V','S','D'].forEach(function(x){ h+='<div style="text-align:center;font-size:10px;color:#64748b;font-weight:700">'+x+'</div>'; });
+  for(var i=0;i<off;i++) h+='<div></div>';
+  for(var d=1;d<=nd;d++){ var key=dStr(v.y,v.m,d), c=mem.d[key], i2=c?grInfo(c):null;
+    h+='<div style="border-radius:7px;padding:3px 1px;text-align:center;min-height:44px;'+(i2?'background:'+i2.bg+';color:'+i2.color:'border:1px dashed rgba(128,128,128,.3);color:#94a3b8')+'"><div style="font-size:10px;font-weight:700">'+d+'</div><div style="font-size:13px">'+(i2?i2.icon:'')+'</div><div style="font-size:8px;font-weight:700">'+(c||'')+'</div></div>'; }
+  document.getElementById('grVerBody').innerHTML='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">'+h+'</div><div style="font-size:10px;color:#94a3b8;margin-top:8px">Actualizado '+(mem.ts?new Date(mem.ts).toLocaleString('es-ES'):'?')+'. Los días en blanco no están publicados.</div>';
+}
+
+// ----- Enganches -----
+(function(){ var o=save; save=function(){ var r=o.apply(this,arguments); try{ grSchedulePush(); }catch(e){} return r; }; })();
+grLoad();
+if(grActivo()){ try{ renderCalendar(); }catch(e){} grPull(true).then(function(ok){ if(ok){ try{ renderCalendar(); }catch(e){} } }); }
 
 </script>
 </body>
