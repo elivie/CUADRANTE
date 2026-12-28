@@ -124,6 +124,10 @@ main{max-width:700px;margin:0 auto;padding:14px 10px 60px;}
 .il{font-size:11px;color:#666;font-weight:600;}
 input[type=number],input[type=text],input[type=password],input[type=time],select{border:2px solid #ddd;border-radius:9px;padding:9px 11px;font-size:14px;font-weight:700;color:var(--texto);outline:none;width:100%;background:#fff;-webkit-appearance:none;appearance:none;font-family:inherit;}
 input:focus,select:focus{border-color:var(--verde);}
+#diEdOverlay input[type=date],#diEdOverlay input[type=month],#diEdOverlay input[type=datetime-local],#diBusca{border:2px solid #ddd;border-radius:9px;padding:9px 11px;font-size:14px;font-weight:700;color:var(--texto);outline:none;width:100%;box-sizing:border-box;background:#fff;-webkit-appearance:none;appearance:none;min-height:44px;font-family:inherit}
+#diEdOverlay input[type=date]:focus,#diEdOverlay input[type=month]:focus,#diEdOverlay input[type=datetime-local]:focus,#diBusca:focus{border-color:var(--verde)}
+#diEdOverlay input[type=text],#diEdOverlay input[type=number],#diEdOverlay select{box-sizing:border-box;min-height:44px}
+#diEdOverlay input::-webkit-date-and-time-value{text-align:left;min-height:1.2em}
 .ig2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
 .ig3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
 
@@ -676,6 +680,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     <button class="active" onclick="showView('cuadrante',this)">📅 Cuadrante</button>
     <button onclick="showView('resumen',this)">📊 Resumen</button>
     <button onclick="showView('nomina',this)">💰 Nómina</button>
+    <button onclick="showView('dietas',this)">🧾 Dietas</button>
     <button onclick="showView('ajustes',this)">⚙️ Ajustes</button>
     <button onclick="showView('ayuda',this)">❓ Ayuda</button>
   </nav>
@@ -766,6 +771,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <span style="font-size:11px;color:#64748b">Se suman al bruto y llevan el IRPF de este mes.</span>
     </div>
     <div id="nominaCard"></div>
+    <div id="nominaDietasBox" class="bal-card" style="display:none"></div>
     <div class="bal-card"><h3>⚡ Detalle INCENTIVOS del mes</h3><div id="nominaIncentivosDetail"></div></div>
     <div class="info-box">Variables mes a mes: <strong>ICRES</strong> (nocturnos, festivos y demás servicios computables; también se estima en turno fijo) + <strong>ICREM</strong> (modificaciones HMPS/HMNS, calculado por separado), <strong>CREX</strong> (régimen general: exceso hasta 40h/período, ≥30 min = 1h × 12 €; en <strong>turno fijo/cadencia</strong> no se liquida mes a mes: solo se calcula al cierre del cuatrimestre de devengo, <strong>mayo, septiembre o enero</strong>), <strong>SERVICIOS EXTRAORDINARIOS</strong> DAS/DF remunerados/ESS (96 €/servicio). El exceso sobre 40h genera <strong>DSJ</strong>. ERG3 es fija.</div>
 
@@ -783,6 +789,32 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
         <button id="btnAddMod" style="background:#0f766e;color:#fff;border:none;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px;font-weight:700">+ Añadir</button>
       </div>
     </div>
+  </div>
+
+  <div id="vDietas" style="display:none">
+    <div class="sec-title">🧾 Dietas e indemnizaciones</div>
+    <div style="background:#fef3c7;border:1px solid #f59e0b;border-radius:10px;padding:8px 11px;margin-bottom:10px;font-size:12px;color:#78350f"><strong>🚧 En desarrollo.</strong> Esta sección es nueva y puede tener fallos. Contrasta siempre los importes con tu liquidación oficial.</div>
+    <div class="info-box">⚠️ <strong>Sin orden de comisión de servicio (OCS) previa no hay dieta.</strong> Solo cuenta si el servicio es fuera del <em>término municipal</em> de tu residencia oficial (no vale salir de tu demarcación si sigues en tu municipio). Importes del RD 462/2002; orientativo, la liquidación oficial la hace tu unidad.</div>
+    <div class="bal-card">
+      <div class="ig" style="margin-bottom:8px"><label class="il">Mi grupo indemnizatorio</label>
+        <select id="diGrupo" onchange="diSetGrupo(this.value)"><option value="3">Grupo 3 · Cabos y guardias</option><option value="2">Grupo 2 · Oficiales y suboficiales</option><option value="1">Grupo 1 · Oficiales generales</option></select>
+        <div style="font-size:11px;color:#64748b">Si no estás seguro, aparece como “grupo indemnizatorio” en la Declaración de una comisión. Cada registro guarda el grupo vigente el día del servicio.</div></div>
+      <div id="diResumen"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn-ok" onclick="diNueva()">➕ Nueva comisión / calculadora</button></div>
+    <input type="search" id="diBusca" placeholder="🔍 Buscar por nombre, destino, país, nº de OCS o nota" oninput="diRender()" style="width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;margin-bottom:8px;font-family:inherit">
+    <div id="diFiltros" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
+    <div id="diLista"></div>
+    <details class="bal-card"><summary style="font-weight:800;cursor:pointer;font-size:13px">💶 Importes vigentes (editables)</summary><div id="diTarifas" style="margin-top:8px"></div></details>
+    <details class="bal-card"><summary style="font-weight:800;cursor:pointer;font-size:13px">📘 Normas resumidas</summary>
+      <div style="font-size:12px;line-height:1.5;margin-top:8px">
+        <p><strong>Devengo (nacional).</strong> Dentro de un día natural: solo media manutención si dura 5 h o más, empiezas antes de las 14:00 y terminas después de las 16:00. Con dos o más días: alojamiento con factura (hasta el máximo) y manutención. Día de salida: 100 % si sales antes de las 14:00, 50 % entre 14:00 y 22:00, nada después. Días intermedios 100 %. Día de regreso: 50 % si terminas después de las 14:00. Regreso después de las 22:00 con cena fuera, si consta en la orden y hay factura: otro 50 %.</p>
+        <p><strong>Comisión.</strong> Máximo 1 mes en territorio nacional y 3 en el extranjero; más allá es residencia eventual (máx. 1 año, hasta el 80 % de la dieta entera).</p>
+        <p><strong>Viaje.</strong> Avión clase turista. Alta velocidad: grupo 1 preferente, grupos 2 y 3 turista. Convencional: grupos 1 y 2 primera, grupo 3 segunda. Coche propio solo si lo autoriza la orden (0,26 €/km; moto 0,106). Taxi, aparcamiento y peajes con justificante y autorización.</p>
+        <p><strong>Plazos.</strong> La Declaración se presenta en 10 días desde el fin de la comisión, certificada por el jefe de unidad. Se paga por transferencia a la cuenta de haberes, aparte de la nómina.</p>
+        <p><strong>IRPF.</strong> Están exentas de tributación las dietas de manutención hasta 53,34 €/día en España con pernocta (26,67 € sin pernocta) y 91,35 €/día en el extranjero (48,08 € sin pernocta). El alojamiento, por lo justificado, y el kilometraje hasta 0,26 €/km más peajes y aparcamiento justificados. La manutención de grupo 3 (28,21 €) queda dentro del límite. La app no calcula retenciones.</p>
+        <p><strong>Traslado forzoso.</strong> Tres dietas por titular y familiar, viaje y mudanza (24 m³ + 6 por familiar, máx. 78 m³). Caduca al año.</p>
+      </div></details>
   </div>
 
   <div id="vAjustes" style="display:none">
@@ -1429,7 +1461,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 26/12/2026 19:09)</span> · Todos los derechos reservados ·
+  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 28/12/2026 18:33)</span> · Todos los derechos reservados ·
   <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button> ·
   <a class="license-link" href="mailto:elivie@outlook.es">Contacto: elivie@outlook.es</a>
 </footer>
@@ -1594,6 +1626,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
           <p><strong>9.</strong> <strong>Funciona sin conexión.</strong> Si abres la app con cobertura después de actualizar, queda guardada en el móvil y se abre aunque no tengas cobertura. Con red sigue cogiendo siempre la última versión. La sincronización se retoma sola al volver la red.</p>
           <p><strong>10.</strong> <strong>Turno fijo: progreso del cuatrimestre.</strong> Barra de avance, horas que te faltan, previsión al cierre siguiendo tu cadencia y contador de servicios adicionales.</p>
           <p><strong>11.</strong> <strong>Instalar en el móvil.</strong> Aviso azul (solo si aún no la tienes instalada) con una guía para añadirla a la pantalla de inicio. También en Ayuda.</p>
+          <p><strong>12.</strong> <strong>Nueva pestaña Dietas</strong> (en desarrollo). Calculadora y registro de comisiones indemnizables: nacional y extranjero, gastos de viaje, residencia eventual, traslado y asistencias. Guarda el estado (pendiente, tramitada, cobrada), calcula la parte exenta de IRPF y la muestra en la nómina del mes en que la cobras y en Datos fiscales. Recuerda: sin orden de comisión de servicio no hay dieta.</p>
     </div>
     <div class="modal-btns"><button type="button" class="btn-ok" onclick="cerrarNovedades()">Aceptar</button></div>
   </div>
@@ -1635,6 +1668,14 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <label class="il">Horas por día de comisión</label>
       <input type="number" id="csRangeHoras" value="7.5" step="0.5" min="0" max="24" oninput="previewCsRange()">
     </div>
+    <details style="margin-top:8px"><summary style="font-size:12px;font-weight:700;cursor:pointer">💶 ¿Con derecho a indemnización? (crear registro en Dietas)</summary>
+      <div style="margin-top:6px;display:flex;flex-direction:column;gap:6px;font-size:13px">
+        <label style="display:flex;gap:7px;align-items:center"><input type="checkbox" id="csDietaOn"> Crear también el registro en Dietas</label>
+        <div class="ig2"><div class="ig"><label class="il">Hora de salida (1.er día)</label><input type="time" id="csDietaHi" value="07:00"></div><div class="ig"><label class="il">Hora de regreso (último día)</label><input type="time" id="csDietaHf" value="15:00"></div></div>
+        <div class="ig"><label class="il">Título (opcional)</label><input type="text" id="csDietaTit" placeholder="Ej. Operativo Madrid"></div>
+        <label style="display:flex;gap:7px;align-items:center"><input type="checkbox" id="csDietaOcs"> Tengo la orden de comisión (OCS)</label>
+      </div>
+    </details>
     <div id="csRangePreview" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:9px 11px;font-size:12px;color:#334155;margin-top:4px"></div>
     <div class="modal-btns" style="margin-top:14px;gap:8px">
       <button class="btn-cancel" onclick="closeCsRangeModal()">Cancelar</button>
@@ -1643,6 +1684,19 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
   </div>
 </div>
 
+
+<div class="modal-overlay" id="diEdOverlay">
+  <div class="modal" style="border-radius:20px;max-width:560px;padding:18px 14px 24px">
+    <h3 id="diEdTitulo">Comisión</h3>
+    <div id="diEdBody"></div>
+    <div id="diEdRes"></div>
+    <div class="modal-btns" style="gap:8px">
+      <button class="btn-cancel" onclick="diEdClose()">Cerrar</button>
+      <button class="btn-ok" onclick="diEdSave()">Guardar</button>
+    </div>
+    <button id="diEdDel" onclick="diEdDelete()" style="display:none;width:100%;margin-top:8px;background:#fee2e2;color:#b91c1c;border:none;border-radius:10px;padding:10px;font-weight:700;cursor:pointer;font-family:inherit">🗑️ Eliminar registro</button>
+  </div>
+</div>
 
 <div class="modal-overlay" id="apTipoOverlay" onclick="closeApTipoOutside(event)">
   <div class="modal" style="border-radius:20px;max-width:420px;padding:20px 16px 24px">
@@ -3212,12 +3266,13 @@ function loadTheme(){
 // VISTAS Y NAVEGACIÓN
 // ==========================================
 function showView(v, btn){
-  ['vCuadrante','vResumen','vNomina','vAjustes','vAyuda'].forEach(function(id){
+  ['vCuadrante','vResumen','vNomina','vDietas','vAjustes','vAyuda'].forEach(function(id){
     document.getElementById(id).style.display='none';
   });
   if(v==='cuadrante') document.getElementById('vCuadrante').style.display='block';
   if(v==='resumen') { document.getElementById('vResumen').style.display='block'; calcResumen(); }
   if(v==='nomina') { document.getElementById('vNomina').style.display='block'; nominaMesOffset=0; actualizarPeriodoNominaPago(); loadIrpfMes(); loadSocorrosMes(); loadAtrasosMes(); loadProdEstructural(); actualizarVisibilidadNomina(); calcNomina(); renderModificaciones(); }
+  if(v==='dietas') { document.getElementById('vDietas').style.display='block'; diRender(); }
   if(v==='ajustes') { document.getElementById('vAjustes').style.display='block'; renderRegimenCards(); syncBloquesRegimen(); actualizarContadoresAjustes(); renderFestPanel(); }
   if(v==='ayuda') document.getElementById('vAyuda').style.display='block';
   
@@ -3357,7 +3412,7 @@ function renderCalendar(){
     // Highlight festivos laborables (potential DF) in teal if not assigned
     var esFestLab = isFestNac(key) && !isWeekend(key);
     dn.style.color=(fest||esp)?'var(--rojo)':(esFestLab&&!s.t?'#0f766e':'var(--texto)');
-    dn.innerHTML=cur.getDate()+(esp?' <span class="dn-ic">🎄</span>':'')+(esFestLab&&!s.t?' <span class="dn-ic">🏛️</span>':'');
+    dn.innerHTML=cur.getDate()+(esp?' <span class="dn-ic">🎄</span>':'')+(esFestLab&&!s.t?' <span class="dn-ic">🏛️</span>':'')+(diDiaMarca(key)?' <span style="font-size:9px" title="Comisión con dietas">💶</span>':'');
     cell.appendChild(dn);
     if(key===_hoyKey()) cell.classList.add('today');
 
@@ -4616,9 +4671,10 @@ function aplicarComisionRangoDesdeModal(){
   var tipo=(document.getElementById('csRangeTipo')||{}).value||'deducible';
   if(!inicioStr || !hastaStr){ alert('Indica fecha de inicio y fin de la comisión.'); return; }
   if(hastaStr < inicioStr){ alert('La fecha fin no puede ser anterior a la fecha de inicio.'); return; }
+  var nPrev=0; Object.keys(shifts).forEach(function(kk){ if(/^\d{4}-\d{2}-\d{2}$/.test(kk) && kk>=inicioStr && kk<=hastaStr && shifts[kk] && shifts[kk].t) nPrev++; });
   var aviso='Se aplicará comisión de servicio del '+fmtFechaES(inicioStr)+' al '+fmtFechaES(hastaStr)+'.\n\n'
     + (tipo==='deducible' ? 'Comisión deducible: no se computan todos los días naturales; en semanas completas se aplica la referencia semanal y en semanas parciales solo días computables.\n\n' : '')
-    + 'Se sobrescribirán los turnos existentes dentro de ese rango. ¿Continuar?';
+    + (nPrev ? 'Se sobrescribirán '+nPrev+' día'+(nPrev===1?'':'s')+' con turno ya asignado (podrás usar ↶ Deshacer). ' : 'No hay turnos asignados en ese rango. ')+'¿Continuar?';
   if(!confirm(aviso)) return;
   var fijo=(cfg.regimen||'general')==='fijo';
   var inicio=new Date(inicioStr+'T12:00:00'), hasta=new Date(hastaStr+'T12:00:00');
@@ -4651,6 +4707,7 @@ function aplicarComisionRangoDesdeModal(){
     shifts[k]={t:t, ini:def?def.ini:'', fin:def?def.fin:'', h:Math.round(h*10)/10, companeros:[], nota:nota, csTipo:tipo};
     runner.setDate(runner.getDate()+1);
   }
+  try{ diDesdeModalCS(inicioStr,hastaStr); }catch(e){}
   save(); renderAll(); closeCsRangeModal();
   showToast('Comisión aplicada · '+computan+' días computables');
 }
@@ -8129,7 +8186,7 @@ function varEdit(t,i,k,val){ var v=varArr(t)[i]; if(!v) return; v[k]=(k==='e')?S
 function varAdd(t){ var d=TURNO_HORAS_DEF[t]||{}; varArr(t).push({id:'v'+Date.now(),n:'',e:'',ini:d.ini||'07:00',fin:d.fin||'14:30'}); saveCfg(); renderVariantesUI(); }
 function varDel(t,i){ if(!confirm('¿Eliminar esta variante? Los días ya grabados conservan su horario.')) return; varArr(t).splice(i,1); saveCfg(); renderVariantesUI(); if(typeof renderAll==='function') renderAll(); }
 
-var APP_VERSION_NOVEDADES='2.6';
+var APP_VERSION_NOVEDADES='2.6.1';
 function mostrarNovedadesSiProcede(){
   try{ if(localStorage.getItem('cuadrante_novedades_visto')===APP_VERSION_NOVEDADES) return; }catch(e){ /* sin almacenamiento: se muestra igualmente */ }
   var ov=document.getElementById('novedadesOverlay'); if(ov) ov.classList.add('open');
@@ -9054,5 +9111,364 @@ try {
 
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f531e34aae6e442592054ac8ddecb7c3"}'></script><!-- End Cloudflare Web Analytics -->
+<script>
+var DIETAS_PAISES=[["Alemania",155.66,68.52,132.82,59.5,117.2,56.5],["Andorra",54.69,44.47,46.88,37.86,41.47,34.86],["Angola",158.67,66.71,135.23,59.5,119.0,55.89],["Arabia Saudita",86.55,60.7,73.92,54.09,64.91,50.49],["Argelia",119.0,51.09,101.57,44.47,89.55,42.07],["Argentina",130.42,64.91,111.19,55.29,97.96,50.49],["Australia",94.96,57.1,81.14,51.09,71.52,48.08],["Austria",112.39,66.11,95.56,58.9,84.74,55.29],["Bolivia",60.1,42.67,51.09,36.66,45.08,33.66],["Bosnia-Herzegovina",85.34,57.7,72.72,49.88,64.31,45.68],["Brasil",150.25,91.35,128.02,79.33,112.99,74.53],["Bulgaria",62.51,44.47,53.49,37.86,46.88,35.46],["Bélgica",174.29,91.35,148.45,82.94,131.02,78.73],["Camerún",103.37,55.29,88.35,48.68,77.53,45.68],["Canadá",110.59,58.3,94.36,51.69,82.94,48.68],["Chile",120.2,57.7,102.17,50.49,90.15,46.88],["China",84.14,51.69,71.52,46.28,63.11,43.27],["Colombia",145.44,90.15,123.81,78.13,109.38,73.32],["Congo / Zaire (Rep. Dem. Congo)",119.0,60.7,101.57,54.09,89.55,51.69],["Corea",120.2,62.51,102.17,55.29,90.15,52.89],["Costa de Marfil",72.12,55.89,61.3,49.28,54.09,46.28],["Costa Rica",76.93,52.29,65.51,44.47,57.7,40.87],["Croacia",85.34,57.7,72.72,49.88,64.31,45.68],["Cuba",66.11,38.46,56.5,33.06,49.88,29.45],["Dinamarca",144.24,72.12,122.61,64.91,108.18,62.51],["Ecuador",75.73,50.49,64.91,43.27,57.1,39.67],["Egipto",106.98,44.47,91.35,39.07,80.54,36.66],["El Salvador",77.53,50.49,66.11,43.27,58.3,39.67],["Emiratos Árabes Unidos",119.0,63.71,101.57,56.5,89.55,52.89],["Eslovaquia",88.95,49.88,75.73,43.27,66.71,40.87],["Estados Unidos",168.28,77.53,143.04,69.72,126.21,66.11],["Etiopía",140.04,43.87,119.6,37.86,105.18,34.86],["Filipinas",84.14,45.08,71.52,39.67,63.11,36.66],["Finlandia",134.63,72.72,114.79,65.51,100.97,62.51],["Francia",144.24,72.72,122.61,65.51,108.18,61.9],["Gabón",117.8,59.5,100.37,52.89,88.35,49.28],["Ghana",78.13,42.67,66.71,37.26,58.9,34.26],["Grecia",81.14,45.08,69.12,39.07,61.3,36.66],["Guatemala",105.18,49.28,89.55,42.67,79.33,39.67],["Guinea Ecuatorial",102.77,56.5,87.75,50.49,77.53,47.48],["Haití",52.89,43.87,45.08,37.86,39.67,34.26],["Honduras",81.74,49.28,69.72,42.07,61.3,38.46],["Hong Kong",142.44,57.7,121.4,51.69,106.98,48.68],["Hungría",135.23,52.89,115.39,46.28,101.57,42.67],["India",117.2,44.47,99.77,38.46,88.35,36.06],["Indonesia",120.2,48.68,102.17,42.67,90.15,39.67],["Irak",77.53,44.47,66.11,39.07,58.3,36.66],["Irlanda",109.38,54.09,93.16,48.08,82.34,44.47],["Irán",94.36,51.69,80.54,44.47,70.92,40.87],["Israel",108.78,63.71,92.56,56.5,81.74,52.29],["Italia",153.86,69.72,131.02,63.11,115.39,59.5],["Jamaica",90.15,51.69,76.93,46.28,67.91,43.87],["Japón",187.52,108.18,159.87,96.76,140.64,92.56],["Jordania",109.38,48.68,93.16,42.67,82.34,39.67],["Kenia",96.76,45.08,82.34,39.67,72.72,36.66],["Kuwait",144.24,50.49,122.61,44.47,108.18,41.47],["Libia",119.6,62.51,102.17,54.69,90.15,51.69],["Luxemburgo",159.27,63.11,135.83,55.89,119.6,53.49],["Líbano",135.23,40.87,115.39,34.86,101.57,33.06],["Malasia",108.18,39.67,91.95,34.26,81.14,31.25],["Malta",54.09,37.26,46.28,31.85,40.87,28.25],["Marruecos",116.6,45.68,99.17,39.67,87.75,36.06],["Mauritania",57.7,45.08,49.28,39.07,43.27,36.06],["Mozambique",78.73,48.08,67.31,42.67,59.5,40.27],["México",96.16,49.88,81.74,43.27,72.12,39.07],["Nicaragua",110.59,61.9,94.36,52.89,82.94,48.08],["Nigeria",138.23,51.69,117.8,46.88,103.98,43.87],["Noruega",156.26,89.55,132.82,80.54,117.2,76.93],["Nueva Zelanda",76.93,46.28,65.51,40.27,57.7,37.26],["Pakistán",68.52,43.27,58.3,37.26,51.69,34.86],["Panamá",75.73,42.07,64.91,36.66,57.1,33.66],["Paraguay",53.49,38.46,45.68,33.06,40.27,30.05],["Países Bajos",149.05,71.52,126.81,64.31,111.79,61.9],["Perú",93.76,50.49,79.93,43.27,70.32,39.07],["Polonia",117.2,48.68,99.77,42.67,88.35,39.67],["Portugal",114.19,51.09,97.36,43.87,85.94,41.47],["Reino Unido",183.91,91.35,156.86,82.94,138.23,79.33],["República Checa",119.0,49.88,101.57,43.27,89.55,40.87],["República Dominicana",75.13,42.07,64.31,36.66,56.5,34.26],["Rumania",149.05,44.47,126.81,38.46,111.79,35.46],["Rusia",267.45,83.54,227.78,73.32,200.74,68.52],["Senegal",79.33,51.09,67.91,45.08,59.5,42.07],["Singapur",99.77,54.09,85.34,48.08,75.13,45.08],["Siria",97.96,52.29,83.54,46.28,73.92,43.87],["Sudáfrica",75.13,55.89,64.31,48.08,56.5,43.87],["Suecia",173.09,82.34,147.25,75.13,129.82,69.72],["Suiza",174.29,69.12,148.45,61.3,131.02,57.7],["Tailandia",81.14,45.08,69.12,39.07,61.3,36.66],["Taiwán",96.16,54.09,81.74,48.68,72.12,45.68],["Tanzania",90.15,34.86,76.93,30.05,67.91,26.44],["Turquía",72.12,45.08,61.3,39.07,54.09,36.06],["Túnez",60.7,54.09,51.69,46.28,45.68,42.07],["Uruguay",67.31,48.69,57.7,41.47,50.49,37.86],["Venezuela",91.35,42.07,78.13,36.06,68.52,33.66],["Yemen",156.26,49.28,132.82,43.27,117.2,40.27],["Yugoslavia (Serbia, Montenegro…)",115.39,57.7,98.57,49.88,86.55,45.68],["Zimbabue",90.15,45.08,76.93,39.07,67.91,36.06],["Resto del mundo",127.41,46.88,108.78,40.87,95.56,37.26]];
+// ===========================================================================
+// DIETAS E INDEMNIZACIONES POR RAZÓN DEL SERVICIO (RD 462/2002)
+// Datos en shifts['zz_dietas'] -> se sincronizan/copian como el resto.
+// ===========================================================================
+var DI_KEY='zz_dietas';
+var DI_NAC_DEF={1:[102.56,53.34],2:[65.97,37.40],3:[48.92,28.21]};
+var DI_ASIST={1:[45.89,42.83],2:[42.83,39.78],3:[39.78,36.72]};
+var DI_TIPOS={com:'Comisión de servicio',ire:'Residencia eventual',tras:'Traslado de residencia',asis:'Asistencias (tribunales)',mun:'Desplazamiento en el término municipal'};
+var DI_EST={pend:['Pendiente de tramitar','#b45309','#fef3c7'],tram:['Tramitada','#1d4ed8','#dbeafe'],cobr:['Cobrada','#047857','#d1fae5']};
+var DI_GASTOS={tren:['Tren','v'],avion:['Avión','v'],barco:['Barco / ferry','v'],bus:['Autobús','v'],taxi:['Taxi','v'],apar:['Aparcamiento','v'],peaje:['Peajes','v'],llam:['Llamadas oficiales','o'],lav:['Lavado / planchado (comisión >4 días)','o'],otro:['Otros justificados','o']};
+var _diEd=null, _diFiltro='todas';
+
+function diEsc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function diStore(){ var s=shifts[DI_KEY]; if(!s||typeof s!=='object'||!Array.isArray(s.com)){ s=shifts[DI_KEY]={com:[],tar:null,red:'arriba'}; } return s; }
+function diTar(){ var s=diStore(), t=s.tar||{}; return {nac:t.nac||DI_NAC_DEF, kmC:t.kmC!=null?t.kmC:0.26, kmM:t.kmM!=null?t.kmM:0.106, red:s.red||'arriba'}; }
+function diGrupo(){ var g=parseInt(cfg.dietasGrupo,10); return (g>=1&&g<=3)?g:3; }
+function diNum(v){ var n=parseNumeroFlexible(v); return isFinite(n)?n:0; }
+function diR(n){ return Math.round(n*100)/100; }
+function diEur(n){ return (Math.round((n||0)*100)/100).toFixed(2).replace('.',',')+' €'; }
+function diHalf(m){ var c=Math.round(m*100); return (diTar().red==='abajo'?Math.floor(c/2):Math.ceil(c/2))/100; }
+function diDias(a,b){ return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/86400000); }
+function diMin(t){ var p=(t||'00:00').split(':'); return (+p[0])*60+(+p[1]); }
+function diSplit(dt){ var p=(dt||'').split('T'); return {d:p[0]||'',t:(p[1]||'00:00').slice(0,5)}; }
+function diId(){ return 'd'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function diFecha(s){ return s?fmtFechaES(s):''; }
+function diAddDias(s,n){ var d=new Date(s+'T12:00:00'); d.setDate(d.getDate()+n); return dStr(d.getFullYear(),d.getMonth(),d.getDate()); }
+function diHoy(){ var d=new Date(); return dStr(d.getFullYear(),d.getMonth(),d.getDate()); }
+function diPersist(){ save(); }
+
+function diTarifa(r){
+  var g=r.g||3;
+  if(r.amb==='ext' && (r.tipo==='com'||r.tipo==='ire')){
+    var p=null; for(var i=0;i<DIETAS_PAISES.length;i++){ if(DIETAS_PAISES[i][0]===r.pais){p=DIETAS_PAISES[i];break;} }
+    if(!p) p=DIETAS_PAISES[DIETAS_PAISES.length-1];
+    return [p[1+(g-1)*2], p[2+(g-1)*2]];
+  }
+  var n=diTar().nac[g]||DI_NAC_DEF[3]; return [n[0],n[1]];
+}
+
+// Motor de cálculo. Devuelve líneas, avisos y totales.
+function diCalc(r){
+  var L=[], av=[], dietas=0, viaje=0, otros=0, bloq=false, mT=0, mD=0, aT=0, kmEx=0, pern=false;
+  function add(txt,imp,k){ imp=diR(imp); L.push({t:txt,i:imp}); if(k==='d')dietas+=imp; else if(k==='v')viaje+=imp; else otros+=imp; }
+  var tp=r.tipo||'com', tf=diTarifa(r), AL=tf[0], MA=tf[1], ENT=diR(AL+MA);
+  if(tp==='com'||tp==='ire'){
+    if(!r.ocs){ bloq=true; av.push('Sin orden de comisión de servicio (OCS) no hay derecho a indemnización.'); }
+    if(!r.fuera){ bloq=true; av.push('Solo hay comisión indemnizable si el servicio es fuera del término municipal de tu residencia oficial.'); }
+    var a=diSplit(r.ini), b=diSplit(r.fin);
+    if(!a.d||!b.d||(a.d+a.t)>(b.d+b.t)){ av.push('Indica inicio y fin válidos.'); }
+    else{
+      var nd=diDias(a.d,b.d), tI=diMin(a.t), tF=diMin(b.t), dur=(new Date(b.d+'T'+b.t)-new Date(a.d+'T'+a.t))/3600000;
+      if(tp==='com'){
+        var d100=0,d50=0;
+        if(r.amb==='ext'){
+          d100=Math.max(0,nd-(tI>=1320?1:0));
+          av.push('Extranjero: se cuentan los días desde la salida del territorio nacional hasta el día anterior al regreso. Confirma el día de regreso con tu unidad (hay ajuste manual).');
+        } else if(nd===0){
+          if(dur>=5&&tI<840&&tF>960) d50++;
+          if(r.cena&&tF>1320) d50++;
+        } else {
+          if(tI<840) d100++; else if(tI<1320) d50++;
+          d100+=nd-1;
+          if(tF>840) d50++;
+          if(r.cena&&tF>1320) d50++;
+        }
+        d100+=Math.floor(d50/2); d50=d50%2;
+        if(r.m100!==''&&r.m100!=null||r.m50!==''&&r.m50!=null){ d100=diNum(r.m100); d50=diNum(r.m50); av.push('Manutención con ajuste manual de días.'); }
+        if(!r.manEst){
+          var mt=d100*MA+d50*diHalf(MA);
+          mT=mt; mD=d100+d50; pern=nd>0;
+          if(mt>0) add('Manutención: '+d100+' día(s) completo(s) × '+diEur(MA)+(d50?' + '+d50+' medio(s) × '+diEur(diHalf(MA)):''),mt,'d');
+          else if(nd===0) av.push('Un servicio dentro de un mismo día solo da media manutención si dura 5 h o más, empieza antes de las 14:00 y termina después de las 16:00.');
+        } else av.push('Manutención facilitada por el Estado: no se indemniza.');
+        var fac=r.fac||[], sn=0, sa=0;
+        fac.forEach(function(f){ var n=Math.max(1,parseInt(f.n,10)||1), i=diNum(f.i); sn+=n; sa+=Math.min(i/n,AL)*n; if(i/n>AL) av.push('Una factura supera el máximo de alojamiento ('+diEur(AL)+'/noche): se abona el máximo.'); });
+        if(!r.alojEst){
+          aT=sa;
+          if(sa>0) add('Alojamiento: '+sn+' noche(s) con factura (máx. '+diEur(AL)+'/noche)',sa,'d');
+          if(nd>0&&sn!==nd) av.push('Noches de la comisión: '+nd+'. Noches facturadas: '+sn+'.');
+        } else av.push('Alojamiento facilitado por el Estado: no se indemniza.');
+        if(r.amb!=='ext' && nd===0 && r.cena && tF<=1320) av.push('La cena de regreso solo cuenta si terminas después de las 22:00.');
+      } else {
+        var dias=r.ireDias!==''&&r.ireDias!=null?diNum(r.ireDias):nd+1, pct=r.pct||80;
+        add('Residencia eventual: '+pct+' % × dieta entera '+diEur(ENT)+' × '+dias+' día(s)',ENT*pct/100*dias,'d');
+        av.push('La residencia eventual la fija la autoridad en la orden (máx. 80 % de la dieta entera, sin justificar).');
+      }
+    }
+  }
+  if(tp==='tras'){
+    var per=1+(parseInt(r.fam,10)||0);
+    if(r.amb==='ext'){
+      var dv=diNum(r.dev), pc=per<=2?8:(per<=4?10:12);
+      if(dv>0) add('Gastos de instalación: '+pc+' % de '+diEur(dv)+' de devengos anuales',dv*pc/100,'o');
+      av.push('Traslado al extranjero: indemnización según arts. 24-26 del RD; aquí solo se calcula la instalación. Añade viaje y mudanza abajo.');
+    } else {
+      add('Traslado: 3 dietas enteras × '+per+' persona(s) × '+diEur(ENT),3*ENT*per,'d');
+    }
+    var mu=diNum(r.mud); if(mu>0) add('Transporte de mobiliario (presupuesto aprobado)',mu,'o');
+    av.push('Mobiliario: 24 m³ el titular + 6 m³ por familiar, máx. 78 m³, con tres presupuestos. El derecho caduca al año.');
+  }
+  if(tp==='asis'){
+    var u=DI_ASIST[r.cat||1][r.fun==='v'?1:0], ns=parseInt(r.ns,10)||0, nf=parseInt(r.nf,10)||0;
+    if(ns) add('Asistencias: '+ns+' sesión(es) × '+diEur(u),ns*u,'o');
+    if(nf) add('Sábados/festivos: '+nf+' sesión(es) × '+diEur(u*1.5)+' (+50 %)',nf*u*1.5,'o');
+    av.push('Tope anual de tribunales: 20 % de las retribuciones del puesto principal.');
+  }
+  if(tp!=='asis'){
+    (r.viaje||[]).forEach(function(g){ var im=diNum(g.i); if(im<=0) return; var d=DI_GASTOS[g.k]||DI_GASTOS.otro; add(d[0]+(g.d?' ('+g.d+')':''),im,d[1]); });
+    var km=diNum(r.km);
+    if(km>0){ var rt=r.veh==='moto'?diTar().kmM:diTar().kmC; kmEx=Math.max(0,km*(rt-0.26)); add('Vehículo particular: '+km+' km × '+String(rt).replace('.',',')+' €',km*rt,'v'); av.push('El vehículo particular solo se indemniza si la orden lo autoriza.'); }
+  }
+  var teorico=diR(dietas+viaje+otros);
+  var total=(bloq&&(tp==='com'||tp==='ire'))?0:teorico;
+  var ant=diNum(r.ant), fx=0, fs=0, fn=0;
+  if(total>0){
+    if(tp==='com'){ var lim=(r.amb==='ext'?(pern?91.35:48.08):(pern?53.34:26.67)), exM=Math.min(mT,lim*mD); fx=exM+aT+(viaje+otros-kmEx); fs=(mT-exM)+kmEx; }
+    else if(tp==='mun'){ fx=viaje+otros-kmEx; fs=kmEx; }
+    else if(tp==='asis'){ fs=total; }
+    else { fn=total; }
+  }
+  return {fx:diR(fx),fs:diR(fs),fn:diR(fn),L:L,av:av,bloq:bloq&&(tp==='com'||tp==='ire'),dietas:diR(dietas),viaje:diR(viaje),otros:diR(otros),teorico:teorico,total:total,ant:ant,pend:diR(total-ant)};
+}
+
+// --------------------------- Vista principal ---------------------------
+function diSetGrupo(v){ cfg.dietasGrupo=parseInt(v,10)||3; try{ localStorage.setItem('cuadrante_cfg',JSON.stringify(cfg)); }catch(e){} try{ scheduleGistPush(); schedulePinPush(); }catch(e){} diRender(); }
+function diSetFiltro(f){ _diFiltro=f; diRender(); }
+
+function diRender(){
+  var box=document.getElementById('diLista'); if(!box) return;
+  var gs=document.getElementById('diGrupo'); if(gs) gs.value=String(diGrupo());
+  var st=diStore(), com=st.com.slice().sort(function(a,b){ return (b.ini||'').localeCompare(a.ini||''); });
+  var pend=0,tram=0,cobY=0, hoyY=String(new Date().getFullYear());
+  com.forEach(function(r){ var c=diCalc(r); if(r.est==='pend') pend+=c.pend; else if(r.est==='tram') tram+=c.pend; else if(r.est==='cobr' && (r.fcobro||r.mesNom||'').slice(0,4)===hoyY) cobY+=c.total; });
+  var res=document.getElementById('diResumen');
+  if(res) res.innerHTML='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center">'
+    +'<div style="background:#fef3c7;border-radius:10px;padding:8px 4px"><div style="font-size:10px;color:#92400e;font-weight:700">Por tramitar</div><div style="font-size:15px;font-weight:800;color:#92400e">'+diEur(pend)+'</div></div>'
+    +'<div style="background:#dbeafe;border-radius:10px;padding:8px 4px"><div style="font-size:10px;color:#1e40af;font-weight:700">Tramitadas</div><div style="font-size:15px;font-weight:800;color:#1e40af">'+diEur(tram)+'</div></div>'
+    +'<div style="background:#d1fae5;border-radius:10px;padding:8px 4px"><div style="font-size:10px;color:#065f46;font-weight:700">Cobrado '+hoyY+'</div><div style="font-size:15px;font-weight:800;color:#065f46">'+diEur(cobY)+'</div></div></div>';
+  var fl=document.getElementById('diFiltros');
+  if(fl){ var h=''; [['todas','Todas'],['pend','Pendientes'],['tram','Tramitadas'],['cobr','Cobradas']].forEach(function(f){ var on=_diFiltro===f[0]; h+='<button onclick="diSetFiltro(\''+f[0]+'\')" style="border:1px solid '+(on?'#0f766e':'#cbd5e1')+';background:'+(on?'#0f766e':'transparent')+';color:'+(on?'#fff':'inherit')+';border-radius:16px;padding:4px 11px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">'+f[1]+'</button>'; }); fl.innerHTML=h; }
+  var q=((document.getElementById('diBusca')||{}).value||'').trim().toLowerCase();
+  var lista=com.filter(function(r){ if(_diFiltro!=='todas'&&r.est!==_diFiltro) return false; if(!q) return true; return [r.tit,r.dest,r.pais,r.ocsN,r.nota,DI_TIPOS[r.tipo]].join(' ').toLowerCase().indexOf(q)>-1; });
+  if(!lista.length){ box.innerHTML='<div style="color:#94a3b8;font-size:13px;text-align:center;padding:18px 6px">'+(com.length?'No hay registros que coincidan.':'Aún no hay registros. Pulsa “Nueva” para calcular una comisión o añadirla.')+'</div>'; }
+  else box.innerHTML=lista.map(diCard).join('');
+  diTarRender();
+}
+
+function diCard(r){
+  var c=diCalc(r), e=DI_EST[r.est]||DI_EST.pend, a=diSplit(r.ini), b=diSplit(r.fin);
+  var fechas=a.d?(diFecha(a.d)+(b.d&&b.d!==a.d?' → '+diFecha(b.d):'')):'';
+  var plazo='';
+  if((r.tipo==='com'||r.tipo==='ire')&&r.est==='pend'&&b.d){
+    var lim=diAddDias(b.d,10), q=diDias(diHoy(),lim);
+    plazo='<div style="font-size:11px;margin-top:4px;color:'+(q<0?'#b91c1c':'#92400e')+';font-weight:700">'+(q<0?'⏰ Plazo de 10 días para la Declaración vencido hace '+(-q)+' día(s)':'⏳ Declaración: hasta el '+diFecha(lim)+' (quedan '+q+' día(s))')+'</div>';
+  }
+  var cob=(r.est==='cobr'&&(r.fcobro||r.mesNom))?'<div style="font-size:11px;color:#047857;margin-top:3px">Cobrada'+(r.fcobro?' el '+diFecha(r.fcobro):'')+(r.mesNom?' · nómina de '+diMes(r.mesNom):'')+'</div>':'';
+  return '<div class="bal-card" style="margin-bottom:9px;cursor:pointer" onclick="diEditar(\''+r.id+'\')">'
+   +'<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="min-width:0"><div style="font-weight:800;font-size:14px">'+diEsc(r.tit||DI_TIPOS[r.tipo]||'Comisión')+'</div>'
+   +'<div style="font-size:11px;color:#64748b">'+diEsc(DI_TIPOS[r.tipo]||'')+(r.dest?' · '+diEsc(r.dest):'')+(r.amb==='ext'&&r.pais?' · '+diEsc(r.pais):'')+' · G'+(r.g||3)+'</div>'
+   +(fechas?'<div style="font-size:11px;color:#64748b">'+fechas+'</div>':'')+'</div>'
+   +'<div style="text-align:right;flex-shrink:0"><div style="font-weight:800;font-size:15px">'+diEur(c.total)+'</div><span style="font-size:10px;font-weight:800;padding:2px 7px;border-radius:9px;background:'+e[2]+';color:'+e[1]+'">'+e[0]+'</span></div></div>'
+   +(c.bloq?'<div style="font-size:11px;color:#b91c1c;margin-top:4px">⚠️ Sin derecho a indemnización (revisa OCS / término municipal). Teórico: '+diEur(c.teorico)+'</div>':'')
+   +(c.ant>0?'<div style="font-size:11px;color:#64748b;margin-top:3px">Anticipo '+diEur(c.ant)+' · Resto '+diEur(c.pend)+'</div>':'')
+   +plazo+cob+'</div>';
+}
+function diMes(ym){ var p=(ym||'').split('-'); return p.length===2?MESES[parseInt(p[1],10)-1]+' '+p[0]:''; }
+
+// --------------------------- Editor ---------------------------
+function diNueva(){
+  if(isReadOnly()){ showToast('Modo solo lectura'); return; }
+  _diEd={id:diId(),nuevo:true,tipo:'com',tit:'',dest:'',g:diGrupo(),amb:'nac',pais:'Alemania',ini:'',fin:'',ocs:false,ocsN:'',fuera:true,alojEst:false,manEst:false,cena:false,m100:'',m50:'',fac:[],pct:80,ireDias:'',viaje:[],km:'',veh:'coche',ant:'',est:'pend',fcobro:'',mesNom:'',nota:'',fam:0,mud:'',dev:'',cat:1,fun:'p',ns:'',nf:''};
+  diEdOpen();
+}
+function diEditar(id){
+  var r=diStore().com.filter(function(x){return x.id===id;})[0]; if(!r) return;
+  _diEd=JSON.parse(JSON.stringify(r)); _diEd.nuevo=false; diEdOpen();
+}
+function diEdOpen(){ document.getElementById('diEdOverlay').classList.add('open'); diEdRender(); }
+function diEdClose(){ document.getElementById('diEdOverlay').classList.remove('open'); _diEd=null; }
+
+function diOpts(map,sel){ var h=''; for(var k in map){ var lab=Array.isArray(map[k])?map[k][0]:map[k]; h+='<option value="'+k+'"'+(String(sel)===k?' selected':'')+'>'+diEsc(lab)+'</option>'; } return h; }
+function diEdRender(){
+  var r=_diEd; if(!r) return;
+  document.getElementById('diEdTitulo').textContent=(r.nuevo?'Nueva: ':'')+DI_TIPOS[r.tipo];
+  var com=(r.tipo==='com'||r.tipo==='ire'), h='';
+  h+='<div class="ig"><label class="il">Tipo</label><select id="di_tipo" onchange="diEdChange(true)">'+diOpts(DI_TIPOS,r.tipo)+'</select></div>';
+  h+='<div class="ig2"><div class="ig"><label class="il">Título</label><input type="text" id="di_tit" value="'+diEsc(r.tit)+'" placeholder="Ej. Vuelta Ciclista a España" oninput="diEdChange()"></div>'
+    +'<div class="ig"><label class="il">Destino / lugar</label><input type="text" id="di_dest" value="'+diEsc(r.dest)+'" oninput="diEdChange()"></div></div>';
+  h+='<div class="ig2"><div class="ig"><label class="il">Grupo (el vigente el día del servicio)</label><select id="di_g" onchange="diEdChange()"><option value="3"'+(r.g===3?' selected':'')+'>Grupo 3 · Cabos y guardias</option><option value="2"'+(r.g===2?' selected':'')+'>Grupo 2 · Oficiales y suboficiales</option><option value="1"'+(r.g===1?' selected':'')+'>Grupo 1 · Oficiales generales</option></select></div>';
+  if(com||r.tipo==='tras') h+='<div class="ig"><label class="il">Ámbito</label><select id="di_amb" onchange="diEdChange(true)"><option value="nac"'+(r.amb==='nac'?' selected':'')+'>Nacional</option><option value="ext"'+(r.amb==='ext'?' selected':'')+'>Extranjero</option></select></div>';
+  h+='</div>';
+  if(com&&r.amb==='ext'){ h+='<div class="ig"><label class="il">País (Anexo III)</label><select id="di_pais" onchange="diEdChange()">'+DIETAS_PAISES.map(function(p){return '<option'+(p[0]===r.pais?' selected':'')+'>'+diEsc(p[0])+'</option>';}).join('')+'</select></div>'; }
+  if(com){
+    h+='<div class="ig2"><div class="ig"><label class="il">Inicio (salida de la residencia oficial)</label><input type="datetime-local" id="di_ini" value="'+diEsc(r.ini)+'" oninput="diEdChange()"></div>'
+      +'<div class="ig"><label class="il">Fin (regreso)</label><input type="datetime-local" id="di_fin" value="'+diEsc(r.fin)+'" oninput="diEdChange()"></div></div>';
+    h+='<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;font-size:13px">'
+      +'<label style="display:flex;gap:7px;align-items:center"><input type="checkbox" id="di_ocs"'+(r.ocs?' checked':'')+' onchange="diEdChange()"> Tengo la orden de comisión (OCS) <input type="text" id="di_ocsN" value="'+diEsc(r.ocsN)+'" placeholder="nº" style="width:80px;margin-left:auto" oninput="diEdChange()"></label>'
+      +'<label style="display:flex;gap:7px;align-items:center"><input type="checkbox" id="di_fuera"'+(r.fuera?' checked':'')+' onchange="diEdChange()"> Fuera del término municipal de mi residencia oficial</label>';
+    if(r.tipo==='com') h+='<label style="display:flex;gap:7px;align-items:center"><input type="checkbox" id="di_cena"'+(r.cena?' checked':'')+' onchange="diEdChange()"> Regreso después de las 22:00 con cena fuera (consta en la orden, con factura)</label>'
+      +'<label style="display:flex;gap:7px;align-items:center"><input type="checkbox" id="di_alojEst"'+(r.alojEst?' checked':'')+' onchange="diEdChange()"> Alojamiento facilitado por el Estado</label>'
+      +'<label style="display:flex;gap:7px;align-items:center"><input type="checkbox" id="di_manEst"'+(r.manEst?' checked':'')+' onchange="diEdChange()"> Manutención facilitada por el Estado</label>';
+    h+='</div>';
+  }
+  if(r.tipo==='com'){
+    h+='<div class="il" style="margin-bottom:4px">Alojamiento: facturas (importe y noches de cada una)</div>';
+    (r.fac||[]).forEach(function(f,i){ h+='<div style="display:flex;gap:6px;margin-bottom:6px"><input type="text" inputmode="decimal" id="di_facI'+i+'" value="'+diEsc(f.i)+'" placeholder="Importe €" oninput="diEdChange()" style="flex:2"><input type="number" id="di_facN'+i+'" value="'+diEsc(f.n)+'" min="1" placeholder="Noches" oninput="diEdChange()" style="flex:1"><button onclick="diFacDel('+i+')" style="background:#fee2e2;border:none;border-radius:8px;padding:0 10px;color:#dc2626;cursor:pointer">x</button></div>'; });
+    h+='<button onclick="diFacAdd()" style="background:#e2e8f0;border:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;margin-bottom:10px;font-family:inherit;color:#334155">+ Factura de alojamiento</button>';
+    h+='<details style="margin-bottom:10px"><summary style="font-size:12px;font-weight:700;cursor:pointer">Ajuste manual de manutención (opcional)</summary><div class="ig2" style="margin-top:6px"><div class="ig"><label class="il">Días al 100 %</label><input type="text" inputmode="decimal" id="di_m100" value="'+diEsc(r.m100)+'" oninput="diEdChange()"></div><div class="ig"><label class="il">Días al 50 %</label><input type="text" inputmode="decimal" id="di_m50" value="'+diEsc(r.m50)+'" oninput="diEdChange()"></div></div><div style="font-size:11px;color:#64748b">Si rellenas alguno, sustituye al cálculo automático.</div></details>';
+  }
+  if(r.tipo==='ire'){
+    h+='<div class="ig2"><div class="ig"><label class="il">Porcentaje (según la orden)</label><select id="di_pct" onchange="diEdChange()">'+[80,70,40,25].map(function(p){return '<option value="'+p+'"'+(r.pct===p?' selected':'')+'>'+p+' %</option>';}).join('')+'</select></div><div class="ig"><label class="il">Días (vacío = automático)</label><input type="text" inputmode="decimal" id="di_ireDias" value="'+diEsc(r.ireDias)+'" oninput="diEdChange()"></div></div>';
+  }
+  if(r.tipo==='tras'){
+    h+='<div class="ig2"><div class="ig"><label class="il">Familiares que se trasladan</label><input type="number" id="di_fam" min="0" value="'+(r.fam||0)+'" oninput="diEdChange()"></div><div class="ig"><label class="il">Mudanza (presupuesto aprobado €)</label><input type="text" inputmode="decimal" id="di_mud" value="'+diEsc(r.mud)+'" oninput="diEdChange()"></div></div>';
+    if(r.amb==='ext') h+='<div class="ig"><label class="il">Devengos anuales (€) para gastos de instalación</label><input type="text" inputmode="decimal" id="di_dev" value="'+diEsc(r.dev)+'" oninput="diEdChange()"></div>';
+  }
+  if(r.tipo==='asis'){
+    h+='<div class="ig2"><div class="ig"><label class="il">Categoría del tribunal</label><select id="di_cat" onchange="diEdChange()"><option value="1"'+(r.cat==1?' selected':'')+'>Primera</option><option value="2"'+(r.cat==2?' selected':'')+'>Segunda</option><option value="3"'+(r.cat==3?' selected':'')+'>Tercera</option></select></div><div class="ig"><label class="il">Función</label><select id="di_fun" onchange="diEdChange()"><option value="p"'+(r.fun==='p'?' selected':'')+'>Presidente / secretario</option><option value="v"'+(r.fun==='v'?' selected':'')+'>Vocal</option></select></div></div>'
+      +'<div class="ig2"><div class="ig"><label class="il">Sesiones</label><input type="number" id="di_ns" min="0" value="'+diEsc(r.ns)+'" oninput="diEdChange()"></div><div class="ig"><label class="il">Sesiones en sábado/festivo</label><input type="number" id="di_nf" min="0" value="'+diEsc(r.nf)+'" oninput="diEdChange()"></div></div>';
+  }
+  if(r.tipo!=='asis'){
+    h+='<div class="il" style="margin:4px 0">Billetes y otros gastos: avión, tren (AVE), barco, taxi, peajes… (con justificante)</div>';
+    (r.viaje||[]).forEach(function(g,i){ h+='<div style="display:flex;gap:6px;margin-bottom:6px"><select id="di_gk'+i+'" onchange="diEdChange()" style="flex:2">'+diOpts(DI_GASTOS,g.k)+'</select><input type="text" id="di_gd'+i+'" value="'+diEsc(g.d)+'" placeholder="Detalle" oninput="diEdChange()" style="flex:2"><input type="text" inputmode="decimal" id="di_gi'+i+'" value="'+diEsc(g.i)+'" placeholder="€" oninput="diEdChange()" style="flex:1;min-width:0"><button onclick="diGasDel('+i+')" style="background:#fee2e2;border:none;border-radius:8px;padding:0 10px;color:#dc2626;cursor:pointer">x</button></div>'; });
+    h+='<button onclick="diGasAdd()" style="background:#e2e8f0;border:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;margin-bottom:10px;font-family:inherit;color:#334155">+ Añadir billete o gasto</button>';
+    h+='<div class="ig2"><div class="ig"><label class="il">Km en vehículo particular</label><input type="text" inputmode="decimal" id="di_km" value="'+diEsc(r.km)+'" oninput="diEdChange()"></div><div class="ig"><label class="il">Tipo de vehículo</label><select id="di_veh" onchange="diEdChange()"><option value="coche"'+(r.veh==='coche'?' selected':'')+'>Coche · '+String(diTar().kmC).replace('.',',')+' €/km</option><option value="moto"'+(r.veh==='moto'?' selected':'')+'>Moto · '+String(diTar().kmM).replace('.',',')+' €/km</option></select></div></div>';
+    var cl=diClases(r.g); h+='<div style="font-size:11px;color:#64748b;margin:-4px 0 10px">El vehículo particular solo se paga si la orden lo autoriza. Clase de billete que te corresponde (grupo '+r.g+'): '+cl+'</div>';
+  }
+  h+='<div class="ig"><label class="il">Anticipo recibido (€)</label><input type="text" inputmode="decimal" id="di_ant" value="'+diEsc(r.ant)+'" oninput="diEdChange()"></div>';
+  h+='<div class="ig2"><div class="ig"><label class="il">Estado</label><select id="di_est" onchange="diEdChange(true)">'+diOpts(DI_EST,r.est)+'</select></div>';
+  if(r.est==='cobr') h+='<div class="ig"><label class="il">Fecha de cobro</label><input type="date" id="di_fcobro" value="'+diEsc(r.fcobro)+'" oninput="diEdChange()"></div>'; else h+='<div></div>';
+  h+='</div>';
+  if(r.est==='cobr') h+='<div class="ig"><label class="il">Mes de nómina en el que lo cobras (si lo dejas vacío se usa el mes de la fecha de cobro)</label><input type="month" id="di_mesNom" value="'+diEsc(r.mesNom)+'" oninput="diEdChange()"></div>';
+  h+='<div class="ig"><label class="il">Nota</label><input type="text" id="di_nota" value="'+diEsc(r.nota)+'" oninput="diEdChange()"></div>';
+  if(com) h+='<button onclick="diMarcar()" style="background:#334155;color:#fff;border:none;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;width:100%;margin-bottom:8px">🧳 Marcar estos días en el cuadrante</button>';
+  document.getElementById('diEdBody').innerHTML=h;
+  diEdRes();
+  var del=document.getElementById('diEdDel'); if(del) del.style.display=r.nuevo?'none':'block';
+}
+function diClases(g){
+  if(g===1) return 'avión turista · AVE preferente · tren de día primera/preferente · nocturno cama preferente';
+  if(g===2) return 'avión turista · AVE turista · tren de día primera/preferente · nocturno cama turista o litera';
+  return 'avión turista · AVE turista · tren de día segunda/turista · nocturno cama turista o litera';
+}
+function diEdRead(){
+  var r=_diEd; if(!r) return;
+  var g=function(id){ var e=document.getElementById(id); return e?e.value:null; }, c=function(id){ var e=document.getElementById(id); return e?e.checked:null; };
+  var sT=['tipo','tit','dest','amb','pais','ini','fin','ocsN','m100','m50','ireDias','km','veh','ant','est','fcobro','mesNom','nota','mud','dev','fun','ns','nf','fam'];
+  sT.forEach(function(k){ var v=g('di_'+k); if(v!==null) r[k]=v; });
+  ['ocs','fuera','cena','alojEst','manEst'].forEach(function(k){ var v=c('di_'+k); if(v!==null) r[k]=v; });
+  var v;
+  if((v=g('di_g'))!==null) r.g=parseInt(v,10); if((v=g('di_pct'))!==null) r.pct=parseInt(v,10); if((v=g('di_cat'))!==null) r.cat=parseInt(v,10);
+  (r.fac||[]).forEach(function(f,i){ var a=g('di_facI'+i), b=g('di_facN'+i); if(a!==null) f.i=a; if(b!==null) f.n=b; });
+  (r.viaje||[]).forEach(function(x,i){ var a=g('di_gk'+i), b=g('di_gd'+i), d=g('di_gi'+i); if(a!==null) x.k=a; if(b!==null) x.d=b; if(d!==null) x.i=d; });
+}
+function diEdChange(rerender){ diEdRead(); if(rerender) diEdRender(); else diEdRes(); }
+function diFacAdd(){ diEdRead(); _diEd.fac.push({i:'',n:1}); diEdRender(); }
+function diFacDel(i){ diEdRead(); _diEd.fac.splice(i,1); diEdRender(); }
+function diGasAdd(){ diEdRead(); _diEd.viaje.push({k:'tren',d:'',i:''}); diEdRender(); }
+function diGasDel(i){ diEdRead(); _diEd.viaje.splice(i,1); diEdRender(); }
+function diEdRes(){
+  var r=_diEd, box=document.getElementById('diEdRes'); if(!r||!box) return;
+  var c=diCalc(r), h='<div class="bal-card" style="margin:10px 0 0;border:1px solid #99f6e4"><h3>Resultado</h3>';
+  if(c.L.length) h+=c.L.map(function(l){ return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:2px 0"><span>'+diEsc(l.t)+'</span><strong style="white-space:nowrap">'+diEur(l.i)+'</strong></div>'; }).join('');
+  else h+='<div style="font-size:12px;color:#94a3b8">Sin importes todavía.</div>';
+  if(c.bloq) h+='<div style="margin-top:6px;font-size:12px;color:#b91c1c;font-weight:700">Importe teórico con OCS y servicio fuera del municipio: '+diEur(c.teorico)+'</div>';
+  h+='<div style="display:flex;justify-content:space-between;border-top:1px solid #e2e8f0;margin-top:6px;padding-top:6px;font-size:15px;font-weight:800"><span>Total a percibir</span><span>'+diEur(c.total)+'</span></div>';
+  if(c.ant>0) h+='<div style="display:flex;justify-content:space-between;font-size:12px;color:#64748b"><span>Menos anticipo</span><span>'+diEur(c.ant)+'</span></div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700"><span>Pendiente de cobrar</span><span>'+diEur(c.pend)+'</span></div>';
+  if(c.total>0) h+='<div style="margin-top:6px;font-size:11px;color:#475569">IRPF (estimación): exento '+diEur(c.fx)+(c.fs>0?' · sujeto '+diEur(c.fs):'')+(c.fn>0?' · sin clasificar '+diEur(c.fn)+' (consulta su tributación)':'')+'</div>';
+  if(c.av.length) h+='<div style="margin-top:6px;font-size:11px;color:#92400e">'+c.av.map(function(a){return '⚠️ '+diEsc(a);}).join('<br>')+'</div>';
+  box.innerHTML=h+'</div>';
+}
+function diEdSave(silent){
+  if(isReadOnly()){ showToast('Modo solo lectura'); return false; }
+  diEdRead(); var r=_diEd; if(!r) return false;
+  if(r.est!=='cobr'){ r.fcobro=''; r.mesNom=''; }
+  else if(!r.mesNom && r.fcobro) r.mesNom=r.fcobro.slice(0,7);
+  var st=diStore(), nuevo=r.nuevo; delete r.nuevo;
+  var i=-1; st.com.forEach(function(x,j){ if(x.id===r.id) i=j; });
+  if(i>=0) st.com[i]=r; else st.com.push(r);
+  _diEd=r; r.nuevo=false;
+  diPersist(); if(!silent){ diEdClose(); showToast('Guardado'); } diRender(); try{ renderCalendar(); }catch(e){} diNominaRender();
+  return true;
+}
+function diEdDelete(){
+  if(!_diEd||!confirm('¿Eliminar este registro?')) return;
+  var st=diStore(); st.com=st.com.filter(function(x){ return x.id!==_diEd.id; });
+  diPersist(); diEdClose(); diRender(); try{ renderCalendar(); }catch(e){} diNominaRender();
+}
+function diMarcar(){
+  diEdRead(); var r=_diEd, a=diSplit(r.ini).d, b=diSplit(r.fin).d;
+  if(!a||!b){ alert('Indica inicio y fin para marcar los días.'); return; }
+  if(!diEdSave(true)) return;
+  diEdClose();
+  document.getElementById('csRangeInicio').value=a; document.getElementById('csRangeFin').value=b;
+  var tp=document.getElementById('csRangeTipo'); if(tp) tp.value='deducible';
+  onCsTipoChange(); previewCsRange();
+  document.getElementById('csRangeOverlay').classList.add('open');
+}
+// ¿hay una comisión/residencia eventual ese día? (marca 💶 en el calendario)
+function diDiaMarca(key){
+  var st=shifts[DI_KEY]; if(!st||!st.com) return false;
+  for(var i=0;i<st.com.length;i++){ var r=st.com[i]; if(r.tipo!=='com'&&r.tipo!=='ire') continue; var a=(r.ini||'').slice(0,10), b=(r.fin||'').slice(0,10); if(a&&key>=a&&key<=(b||a)) return true; }
+  return false;
+}
+// Desde el modal "Aplicar comisión de servicio"
+function diDesdeModalCS(ini,fin){
+  var on=document.getElementById('csDietaOn'); if(!on||!on.checked) return;
+  var hi=(document.getElementById('csDietaHi')||{}).value||'07:00', hf=(document.getElementById('csDietaHf')||{}).value||'15:00';
+  var r={id:diId(),tipo:'com',tit:(document.getElementById('csDietaTit')||{}).value||'',dest:'',g:diGrupo(),amb:'nac',pais:'Alemania',ini:ini+'T'+hi,fin:fin+'T'+hf,ocs:!!(document.getElementById('csDietaOcs')||{}).checked,ocsN:'',fuera:true,alojEst:false,manEst:false,cena:false,m100:'',m50:'',fac:[],pct:80,ireDias:'',viaje:[],km:'',veh:'coche',ant:'',est:'pend',fcobro:'',mesNom:'',nota:'',fam:0,mud:'',dev:'',cat:1,fun:'p',ns:'',nf:''};
+  diStore().com.push(r); on.checked=false; diRender();
+  showToast('Registro creado en Dietas');
+}
+
+// --------------------------- Importes vigentes ---------------------------
+function diTarRender(){
+  var box=document.getElementById('diTarifas'); if(!box) return; if(box.getAttribute('data-open')==='0'&&false) return;
+  var t=diTar(), h='<div style="font-size:11px;color:#64748b;margin-bottom:6px">Importes diarios del Anexo II del RD 462/2002 (sin cambios desde 2005). Si se actualizan, edítalos aquí.</div><table style="width:100%;font-size:12px;border-collapse:collapse"><tr style="text-align:left;color:#64748b"><th>Grupo</th><th>Alojamiento</th><th>Manutención</th><th>Entera</th></tr>';
+  [1,2,3].forEach(function(g){ h+='<tr><td>'+g+'</td><td><input type="text" inputmode="decimal" id="di_ta'+g+'" value="'+formatNumeroInput(t.nac[g][0])+'" style="width:78px"></td><td><input type="text" inputmode="decimal" id="di_tm'+g+'" value="'+formatNumeroInput(t.nac[g][1])+'" style="width:78px"></td><td>'+diEur(t.nac[g][0]+t.nac[g][1])+'</td></tr>'; });
+  h+='</table><div class="ig2" style="margin-top:8px"><div class="ig"><label class="il">€/km coche</label><input type="text" inputmode="decimal" id="di_tkc" value="'+formatNumeroInput(t.kmC)+'"></div><div class="ig"><label class="il">€/km moto</label><input type="text" inputmode="decimal" id="di_tkm" value="'+formatNumeroInput(t.kmM)+'"></div></div>'
+   +'<div class="ig"><label class="il">Redondeo de la media manutención (14,105 €)</label><select id="di_tred"><option value="arriba"'+(t.red==='arriba'?' selected':'')+'>Al alza (14,11 €)</option><option value="abajo"'+(t.red==='abajo'?' selected':'')+'>A la baja (14,10 €)</option></select></div>'
+   +'<div style="display:flex;gap:8px"><button class="btn-ok" style="padding:9px" onclick="diTarSave()">Guardar importes</button><button class="btn-cancel" style="padding:9px" onclick="diTarReset()">Restaurar</button></div>';
+  box.innerHTML=h;
+}
+function diTarSave(){
+  var nac={}; [1,2,3].forEach(function(g){ nac[g]=[diNum(document.getElementById('di_ta'+g).value),diNum(document.getElementById('di_tm'+g).value)]; });
+  var st=diStore(); st.tar={nac:nac,kmC:diNum(document.getElementById('di_tkc').value),kmM:diNum(document.getElementById('di_tkm').value)}; st.red=document.getElementById('di_tred').value;
+  diPersist(); diRender(); showToast('Importes guardados');
+}
+function diTarReset(){ if(!confirm('¿Restaurar los importes oficiales de 2005?')) return; var st=diStore(); st.tar=null; st.red='arriba'; diPersist(); diRender(); }
+
+// --------------------------- Nómina: dietas cobradas ese mes ---------------------------
+function diNominaRender(){
+  var box=document.getElementById('nominaDietasBox'); if(!box) return;
+  var p=actualizarPeriodoNominaPago(), ym=p.year+'-'+pad2(p.month+1);
+  var l=diStore().com.filter(function(r){ return r.est==='cobr'&&r.mesNom===ym; });
+  if(!l.length){ box.style.display='none'; box.innerHTML=''; return; }
+  var tot=0; var rows=l.map(function(r){ var c=diCalc(r); tot+=c.pend; return '<div style="display:flex;justify-content:space-between;font-size:12px"><span>'+diEsc(r.tit||DI_TIPOS[r.tipo])+'</span><strong>'+diEur(c.pend)+'</strong></div>'; }).join('');
+  box.style.display='block';
+  box.innerHTML='<div style="font-weight:800;font-size:13px;color:#0f766e;margin-bottom:4px">🧾 Dietas e indemnizaciones cobradas con esta nómina</div>'+rows+'<div style="display:flex;justify-content:space-between;border-top:1px solid #cbd5e1;margin-top:4px;padding-top:4px;font-weight:800"><span>Total</span><span>'+diEur(tot)+'</span></div><div style="font-size:10px;color:#64748b;margin-top:3px">Informativo: no suma al bruto ni al IRPF de arriba. Se cobran por transferencia aparte.</div>';
+}
+function diFiscalAnio(y){
+  var t={cob:0,fx:0,fs:0,fn:0,n:0};
+  diStore().com.forEach(function(r){ if(r.est!=='cobr') return; var ref=(r.mesNom||r.fcobro||(r.ini||'').slice(0,7)||'').slice(0,4); if(String(ref)!==String(y)) return; var c=diCalc(r); t.cob+=c.pend>0?c.total:c.total; t.fx+=c.fx; t.fs+=c.fs; t.fn+=c.fn; t.n++; });
+  return t;
+}
+(function(){ var of=renderFiscal; renderFiscal=function(){ of.apply(this,arguments); try{
+  var box=document.getElementById('fiscContent'); if(!box) return; var t=diFiscalAnio(year); if(!t.n) return;
+  box.innerHTML+='<div style="border-top:2px solid rgba(128,128,128,.4);margin:10px 0 6px"></div><div style="font-weight:800;font-size:13px">🧾 Dietas e indemnizaciones cobradas en '+year+' ('+t.n+')</div>'
+   +'<div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0"><span>Total cobrado</span><strong>'+diEur(t.cob)+'</strong></div>'
+   +'<div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0;color:#16a34a"><span>Exento de IRPF (estimación)</span><strong>'+diEur(t.fx)+'</strong></div>'
+   +(t.fs>0?'<div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0;color:#dc2626"><span>Sujeto a IRPF</span><strong>'+diEur(t.fs)+'</strong></div>':'')
+   +(t.fn>0?'<div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0;color:#b45309"><span>Sin clasificar (residencia eventual / traslado)</span><strong>'+diEur(t.fn)+'</strong></div>':'')
+   +'<div style="font-size:10px;opacity:.65;margin-top:4px;line-height:1.4">Va aparte del bruto y del IRPF de las nóminas. Estimación con los límites del art. 9 del Reglamento del IRPF; no sustituye a tu certificado de retenciones.</div>';
+ }catch(e){} }; })();
+(function(){ var o=calcNomina; calcNomina=function(a){ var r=o(a); try{ diNominaRender(); }catch(e){} return r; }; })();
+
+</script>
 </body>
 </html>
