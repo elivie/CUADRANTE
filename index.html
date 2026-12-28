@@ -836,6 +836,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <label class="il">Lista de Compañeros (separados por comas)</label>
       <input type="text" id="cfgCompaneros" placeholder="Pérez, Gómez, Rodríguez, Martínez" oninput="saveCompaneros()">
     </div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:4px 0 8px"><input type="checkbox" id="cfgPickerDia" onchange="setPickerDia(this.checked)"> Al pulsar un día vacío, ofrecer elegir turno</label>
     <div class="divider"></div>
         <button type="button" class="btn-import" style="margin:14px 0 0" onclick="abrirGuiaInicio(true)">Ver guía de inicio (3 pasos)</button>
     <div class="ajustes-grupo"><b>Empieza por aquí</b><span>Con esto la app ya funciona: tu jornada, tus horarios y tus días libres.</span></div>
@@ -1259,11 +1260,32 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     <div class="sec-title" style="font-size:14px">📅 Cuadrante</div>
     <div class="rule-card" style="margin-bottom:10px">
       <div class="rule-row"><span>Selecciona un día</span><strong>Toca una celda del calendario</strong></div>
-      <div class="rule-row"><span>Asignar turno</span><strong>Toca el botón del turno arriba</strong></div>
+      <div class="rule-row"><span>Poner turno en un día vacío</span><strong>Toca el día y elige el turno en la ventana. «Más opciones» abre horario, compañeros y nota</strong></div>
+      <div class="rule-row"><span>Cambiar o quitar un turno</span><strong>Toca el día (lo selecciona) y toca de nuevo para editar detalles. Con «Editar cuadrante» tienes la barra de turnos arriba</strong></div>
+      <div class="rule-row"><span>Desactivar la ventana de turnos</span><strong>Ajustes → «Al pulsar un día vacío, ofrecer elegir turno»</strong></div>
       <div class="rule-row"><span>Editar detalles</span><strong>Toca dos veces el mismo día</strong></div>
       <div class="rule-row"><span>Celda roja 🚨</span><strong>Día con nota especial</strong></div>
       <div class="rule-row"><span>Celda gris "Saliente"</span><strong>Día después de Noche o Doblete · 0h</strong></div>
       <div class="rule-row"><span>🏛️ en la celda</span><strong>Festivo laborable (genera DF)</strong></div>
+    </div>
+
+    <div class="sec-title" style="font-size:14px">👥 Cuadrante de grupo (beta, solo app online)</div>
+    <div class="rule-card" style="margin-bottom:10px">
+      <div class="rule-row"><span>Crear grupo</span><strong>Ajustes → Cuadrante de grupo → tu nombre y una contraseña (mín. 8). Te da un código</strong></div>
+      <div class="rule-row"><span>Unirse</span><strong>Código + tu nombre + contraseña, que te pasa quien creó el grupo</strong></div>
+      <div class="rule-row"><span>Qué se comparte</span><strong>Solo fecha y turno, cifrado. Nunca nómina, IRPF, dietas ni datos personales</strong></div>
+      <div class="rule-row"><span>Bajas y permisos personales</span><strong>Salen como «No disponible». Vacaciones y AP se pueden ocultar con el interruptor</strong></div>
+      <div class="rule-row"><span>Coincidencias</span><strong>Si un compañero tiene tu mismo turno, sale su nombre en la casilla</strong></div>
+      <div class="rule-row"><span>Quién trabaja un día</span><strong>Toca el día: lista de compañeros y turno</strong></div>
+      <div class="rule-row"><span>Ver su cuadrante</span><strong>Ajustes → Cuadrante de grupo → «Ver cuadrante». Solo lectura, con los días que coincidís</strong></div>
+      <div class="rule-row"><span>Si alguien deja la unidad</span><strong>Crea un grupo nuevo con otra contraseña</strong></div>
+    </div>
+
+    <div class="sec-title" style="font-size:14px">🤝 Coincidencias con compañeros</div>
+    <div class="rule-card" style="margin-bottom:10px">
+      <div class="rule-row"><span>Dónde</span><strong>Resumen → «Coincidencias con compañeros»</strong></div>
+      <div class="rule-row"><span>Qué cuenta</span><strong>Los días en que anotaste al compañero a mano y las coincidencias del grupo (marcadas con «G»)</strong></div>
+      <div class="rule-row"><span>Nombres</span><strong>Salen los de tu lista de Ajustes, los que has anotado y los del grupo. Escríbelos igual en todos sitios</strong></div>
     </div>
 
     <div class="sec-title" style="font-size:14px" id="ayudaCalendario">📲 Añadir turnos al calendario del iPhone</div>
@@ -1466,7 +1488,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 28/12/2026 20:55)</span> · Todos los derechos reservados ·
+  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 28/12/2026 21:17)</span> · Todos los derechos reservados ·
   <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button> ·
   <a class="license-link" href="mailto:elivie@outlook.es">Contacto: elivie@outlook.es</a>
 </footer>
@@ -1633,6 +1655,8 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
           <p><strong>11.</strong> <strong>Instalar en el móvil.</strong> Aviso azul (solo si aún no la tienes instalada) con una guía para añadirla a la pantalla de inicio. También en Ayuda.</p>
           <p><strong>12.</strong> <strong>Nueva pestaña Dietas</strong> (en desarrollo). Calculadora y registro de comisiones indemnizables: nacional y extranjero, gastos de viaje, residencia eventual, traslado y asistencias. Guarda el estado (pendiente, tramitada, cobrada), calcula la parte exenta de IRPF y la muestra en la nómina del mes en que la cobras y en Datos fiscales. Recuerda: sin orden de comisión de servicio no hay dieta.</p>
           <p><strong>13.</strong> <strong>Cuadrante de grupo</strong> (beta, solo en la app online, no en la APK). En Ajustes puedes crear o unirte a un grupo de compañeros con código y contraseña. Compartes <u>solo tu turno de cada día</u> (cifrado): verás con quién coincides en cada casilla, quién trabaja cada día al pulsarlo y el cuadrante de cada compañero en solo lectura. Vacaciones y AP se pueden ocultar; bajas y permisos salen como «No disponible».</p>
+          <p><strong>14.</strong> <strong>Elegir turno con un toque.</strong> Al pulsar un día vacío del calendario sale una ventana con los turnos (mañana, tarde, noche, libre, vacaciones…): eliges uno y queda grabado. Los días con turno funcionan como siempre. Si no te gusta, se desactiva en Ajustes («Al pulsar un día vacío, ofrecer elegir turno»).</p>
+          <p><strong>15.</strong> <strong>Coincidencias con compañeros</strong> (Resumen). Elige un compañero y mira qué días coincidís en el mes, con el turno de cada día y el total del año. Cuenta los compañeros que has anotado a mano y, si usas el cuadrante de grupo, también sus coincidencias. En «Ver cuadrante» de cada compañero del grupo también ves los días que coincidís.</p>
     </div>
     <div class="modal-btns"><button type="button" class="btn-ok" onclick="cerrarNovedades()">Aceptar</button></div>
   </div>
@@ -1719,6 +1743,14 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
   </div>
 </div>
 
+<div class="modal-overlay" id="pickerOverlay" onclick="if(event.target.id==='pickerOverlay')cerrarPicker()">
+  <div class="modal" style="border-radius:20px;max-width:460px;padding:18px 14px 20px;max-height:88vh;overflow-y:auto">
+    <h3 id="pkTitulo" style="margin-bottom:10px">Día</h3>
+    <div id="pkGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px"></div>
+    <div id="pkGrupo"></div>
+    <div class="modal-btns" style="margin-top:14px;gap:8px"><button class="btn-cancel" style="flex:1" onclick="cerrarPicker()">Cancelar</button><button class="btn-cancel" style="flex:1" onclick="pickerMas()">Más opciones</button></div>
+  </div>
+</div>
 <div class="modal-overlay" id="apTipoOverlay" onclick="closeApTipoOutside(event)">
   <div class="modal" style="border-radius:20px;max-width:420px;padding:20px 16px 24px">
     <h3>📋 ¿Qué tipo de AP es?</h3>
@@ -2512,6 +2544,7 @@ function applyConfig(){
   if(fiEl) fiEl.value = cfg.fechaIngreso || '';
   updateAntiguedadInfo();
   document.getElementById('cfgCompaneros').value = cfg.companeros || '';
+  var _pk=document.getElementById('cfgPickerDia'); if(_pk) _pk.checked=(cfg.pickerDia!==false);
   document.getElementById('cfgBase').value=cfg.base;
   document.getElementById('cfgDestino').value=cfg.destino;
   document.getElementById('cfgEspG').value=cfg.espG;
@@ -3625,6 +3658,8 @@ function renderCalendar(){
           openModal(k);
         } else {
           selectedDay=k;
+          var _s0=shifts[k];
+          if(!editMode && pickerActivo() && !(_s0&&_s0.t)){ renderCalendar(); abrirPicker(k); return; }
           try{ grAlSeleccionar(k); }catch(e){}
           // Si tiene usuarios o nota, mostrar popup rapido
           var s2=shifts[k];
@@ -8209,7 +8244,7 @@ function varEdit(t,i,k,val){ var v=varArr(t)[i]; if(!v) return; v[k]=(k==='e')?S
 function varAdd(t){ var d=TURNO_HORAS_DEF[t]||{}; varArr(t).push({id:'v'+Date.now(),n:'',e:'',ini:d.ini||'07:00',fin:d.fin||'14:30'}); saveCfg(); renderVariantesUI(); }
 function varDel(t,i){ if(!confirm('¿Eliminar esta variante? Los días ya grabados conservan su horario.')) return; varArr(t).splice(i,1); saveCfg(); renderVariantesUI(); if(typeof renderAll==='function') renderAll(); }
 
-var APP_VERSION_NOVEDADES='2.6.2';
+var APP_VERSION_NOVEDADES='2.6.3';
 function mostrarNovedadesSiProcede(){
   try{ if(localStorage.getItem('cuadrante_novedades_visto')===APP_VERSION_NOVEDADES) return; }catch(e){ /* sin almacenamiento: se muestra igualmente */ }
   var ov=document.getElementById('novedadesOverlay'); if(ov) ov.classList.add('open');
@@ -9704,6 +9739,35 @@ function coinRender(){
   box.innerHTML=h;
 }
 (function(){ var o=calcQuickStats; calcQuickStats=function(){ var r=o.apply(this,arguments); try{ _coin.y=null; coinRender(); }catch(e){} return r; }; })();
+</script>
+<script>
+// ===== Selector rápido de turno al pulsar un día vacío =====
+var _pickK=null;
+function pickerActivo(){ return !cfg||cfg.pickerDia!==false; }
+function setPickerDia(c){ cfg.pickerDia=!!c; try{ localStorage.setItem('cuadrante_cfg',JSON.stringify(cfg)); }catch(e){} scheduleGistPush(); schedulePinPush(); }
+function abrirPicker(k){
+  _pickK=k; var p=k.split('-'), DS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  document.getElementById('pkTitulo').textContent=DS[new Date(+p[0],+p[1]-1,+p[2]).getDay()]+' '+(+p[2])+' de '+MESES[+p[1]-1];
+  var h='';
+  TURNO_BAR_ORDER.forEach(function(t){ var T=TURNOS[t]; if(!T) return;
+    h+='<div onclick="pickerElegir(\''+t+'\')" style="border:2px solid '+T.color+';color:'+T.color+';border-radius:12px;padding:0 4px;height:46px;display:flex;align-items:center;justify-content:center;gap:5px;text-align:center;font-weight:800;font-size:13px;cursor:pointer">'+(T.icon?'<span style="font-size:15px">'+T.icon+'</span>':'')+'<span>'+T.label+'</span></div>'; });
+  document.getElementById('pkGrid').innerHTML=h;
+  var g='';
+  try{ if(grActivo()) g='<div style="border-top:1px solid rgba(128,128,128,.25);margin-top:12px;padding-top:8px"><div style="font-size:11px;font-weight:800;margin-bottom:5px">Quién trabaja este día (grupo)</div>'+grListaDiaHtml(k)+'</div>'; }catch(e){}
+  document.getElementById('pkGrupo').innerHTML=g;
+  document.getElementById('pickerOverlay').classList.add('open');
+}
+function cerrarPicker(){ document.getElementById('pickerOverlay').classList.remove('open'); }
+function pickerMas(){ var k=_pickK; cerrarPicker(); selectedDay=k; openModal(k); }
+function pickerElegir(t){
+  var k=_pickK; cerrarPicker(); selectedDay=k;
+  if(t==='V') openVacRangeModal(k);
+  else if(t==='CS') openCsRangeModal(k);
+  else if(t==='PSSNAV') openPermSubPicker(k);
+  else if(t==='PU') openPermUrgRangeModal(k);
+  else assignSelected(t);
+  try{ renderCalendar(); }catch(e){}
+}
 </script>
 </body>
 </html>
