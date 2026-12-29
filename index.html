@@ -1284,6 +1284,15 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <div class="rule-row"><span>Si alguien deja la unidad</span><strong>Crea un grupo nuevo con otra contraseña</strong></div>
     </div>
 
+    <div class="sec-title" style="font-size:14px">🕒 Tiempo sin vacaciones</div>
+    <div class="rule-card" style="margin-bottom:10px">
+      <div class="rule-row"><span>Dónde</span><strong>Resumen → Vacaciones y AP, tarjeta «Tiempo sin vacaciones»</strong></div>
+      <div class="rule-row"><span>Para qué</span><strong>Fuera del verano tiene preferencia quien más tiempo lleva sin vacaciones (art. 11 OG 1/2016)</strong></div>
+      <div class="rule-row"><span>Qué cuenta</span><strong>Desde el último día de vacaciones fuera del 15/06–15/09 hasta hoy. Los AP no cuentan</strong></div>
+      <div class="rule-row"><span>Bajas</span><strong>No se cuentan las continuadas de más de un mes ni las alternas de más de dos meses por periodo anual (feb–ene), salvo accidente en acto de servicio: márcalo en «Bajas del tramo»</strong></div>
+      <div class="rule-row"><span>Verano distinto</span><strong>Se puede cambiar el día/mes de inicio y fin en la misma tarjeta</strong></div>
+    </div>
+
     <div class="sec-title" style="font-size:14px">🤝 Coincidencias con compañeros</div>
     <div class="rule-card" style="margin-bottom:10px">
       <div class="rule-row"><span>Dónde</span><strong>Resumen → «Coincidencias con compañeros»</strong></div>
@@ -1491,7 +1500,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 29/12/2026 22:13)</span> · Todos los derechos reservados ·
+  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 29/12/2026 22:49)</span> · Todos los derechos reservados ·
   <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button> ·
   <a class="license-link" href="mailto:elivie@outlook.es">Contacto: elivie@outlook.es</a>
 </footer>
@@ -1660,6 +1669,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
           <p><strong>13.</strong> <strong>Cuadrante de grupo</strong> (beta, solo en la app online, no en la APK). En Ajustes puedes crear o unirte a un grupo de compañeros con código y contraseña. Compartes <u>solo tu turno de cada día</u> (cifrado): verás con quién coincides en cada casilla, quién trabaja cada día al pulsarlo y el cuadrante de cada compañero en solo lectura. Vacaciones y AP se pueden ocultar; bajas y permisos salen como «No disponible».</p>
           <p><strong>14.</strong> <strong>Elegir turno con un toque.</strong> Al pulsar un día vacío del calendario sale una ventana con los turnos (mañana, tarde, noche, libre, vacaciones…): eliges uno y queda grabado. Los días con turno funcionan como siempre. Si no te gusta, se desactiva en Ajustes («Al pulsar un día vacío, ofrecer elegir turno»).</p>
           <p><strong>15.</strong> <strong>Coincidencias con compañeros</strong> (Resumen). Elige un compañero y mira qué días coincidís en el mes, con el turno de cada día y el total del año. Cuenta los compañeros que has anotado a mano y, si usas el cuadrante de grupo, también sus coincidencias. En «Ver cuadrante» de cada compañero del grupo también ves los días que coincidís.</p>
+          <p><strong>16.</strong> <strong>Tiempo sin vacaciones</strong> (Resumen → Vacaciones y AP). Muestra la última vez que disfrutaste vacaciones fuera del verano y cuánto tiempo llevas sin ellas, que es el criterio de preferencia del art. 11 de la OG 1/2016. Descuenta las bajas largas como indica la norma (con casilla de accidente en acto de servicio) y el periodo de verano se puede editar. Es orientativo.</p>
     </div>
     <div class="modal-btns"><button type="button" class="btn-ok" onclick="cerrarNovedades()">Aceptar</button></div>
   </div>
@@ -8247,7 +8257,7 @@ function varEdit(t,i,k,val){ var v=varArr(t)[i]; if(!v) return; v[k]=(k==='e')?S
 function varAdd(t){ var d=TURNO_HORAS_DEF[t]||{}; varArr(t).push({id:'v'+Date.now(),n:'',e:'',ini:d.ini||'07:00',fin:d.fin||'14:30'}); saveCfg(); renderVariantesUI(); }
 function varDel(t,i){ if(!confirm('¿Eliminar esta variante? Los días ya grabados conservan su horario.')) return; varArr(t).splice(i,1); saveCfg(); renderVariantesUI(); if(typeof renderAll==='function') renderAll(); }
 
-var APP_VERSION_NOVEDADES='2.6.3';
+var APP_VERSION_NOVEDADES='2.6.4';
 function mostrarNovedadesSiProcede(){
   try{ if(localStorage.getItem('cuadrante_novedades_visto')===APP_VERSION_NOVEDADES) return; }catch(e){ /* sin almacenamiento: se muestra igualmente */ }
   var ov=document.getElementById('novedadesOverlay'); if(ov) ov.classList.add('open');
@@ -9771,6 +9781,62 @@ function pickerElegir(t){
   else assignSelected(t);
   try{ renderCalendar(); }catch(e){}
 }
+</script>
+<script>
+// ===== Última vez de vacaciones (fuera de verano) y tiempo sin disfrutarlas · art. 11 OG 1/2016 =====
+var _vuRuns=[];
+function vuFmt(k){ var p=k.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
+function vuDias(a,b){ return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5); }
+function vuVerano(){ return {ini:(cfg.verIni||'06-15'), fin:(cfg.verFin||'09-15')}; }
+function vuEnVerano(md){ var v=vuVerano(); return v.ini<=v.fin ? (md>=v.ini&&md<=v.fin) : (md>=v.ini||md<=v.fin); }
+function vuCalc(){
+  var hoy=diHoy(), keys=Object.keys(shifts).filter(function(k){ return /^\d{4}-\d{2}-\d{2}$/.test(k); }).sort(), last=null, next=null;
+  keys.forEach(function(k){ var s=shifts[k]; if(!s||s.t!=='V'||vuEnVerano(k.slice(5))) return; if(k<=hoy) last=k; else if(!next) next=k; });
+  var r={hoy:hoy,last:last,next:next,runs:[],desc:0,n:0};
+  if(!last) return r;
+  r.n=vuDias(last,hoy);
+  var bs=keys.filter(function(k){ return k>last&&k<=hoy&&shifts[k]&&shifts[k].t==='B'; }), runs=[];
+  bs.forEach(function(k){ var c=runs[runs.length-1]; if(c&&diAddDias(c.fin,1)===k){ c.fin=k; c.dias.push(k); } else runs.push({ini:k,fin:k,dias:[k]}); });
+  runs.forEach(function(x){ x.acto=x.dias.some(function(k){ return shifts[k].actoServicio; }); x.estado=x.acto?'acto':(x.dias.length>30?'larga':'corta'); });
+  var porAnio={};
+  runs.forEach(function(x){ if(x.estado!=='corta') return; x.dias.forEach(function(k){ var a=getAnioVacacional(k); porAnio[a]=(porAnio[a]||0)+1; }); });
+  runs.forEach(function(x){
+    if(x.estado==='corta'){ var excede=x.dias.some(function(k){ return porAnio[getAnioVacacional(k)]>60; }); if(excede) x.estado='alternas'; }
+    x.desc=(x.estado==='larga'||x.estado==='alternas')?x.dias.length:0; r.desc+=x.desc;
+  });
+  r.runs=runs; return r;
+}
+function vuTexto(n){ var m=Math.floor(n/30.4375), d=Math.round(n-m*30.4375); if(d>=30){ m++; d=0; } return (m?m+(m===1?' mes':' meses'):'')+(m&&d?' y ':'')+((d||!m)?d+(d===1?' día':' días'):''); }
+function vuRender(){
+  var box=document.getElementById('vuCard'); if(!box) return;
+  var r=vuCalc(), v=vuVerano(), h='';
+  h+='<div class="saldo-permiso" style="border-left:4px solid #0f766e;border-radius:8px;padding:8px 10px;margin-bottom:8px"><div style="font-weight:800;font-size:13px;color:#0f766e;margin-bottom:5px">🕒 Tiempo sin vacaciones (art. 11 OG 1/2016)</div>';
+  if(!r.last){ h+='<div style="font-size:13px">Sin vacaciones fuera de verano en tus datos.</div>'; }
+  else {
+    var neto=Math.max(0,r.n-r.desc);
+    h+='<div style="display:flex;justify-content:space-between;font-size:13px;padding:2px 0"><span>Última vez (sin contar verano):</span><strong>'+vuFmt(r.last)+'</strong></div>'
+     +'<div style="display:flex;justify-content:space-between;font-size:13px;padding:2px 0"><span>Tiempo sin vacaciones:</span><strong>'+vuTexto(neto)+' ('+neto+' días)</strong></div>';
+    if(r.desc>0) h+='<div style="font-size:11px;color:#64748b">Natural: '+r.n+' días · descontados '+r.desc+' de baja</div>';
+  }
+  if(r.next) h+='<div style="font-size:11px;color:#64748b;margin-top:4px">Próximas vacaciones fuera de verano grabadas: '+vuFmt(r.next)+'</div>';
+  h+='<details style="margin-top:6px"><summary style="font-size:12px;font-weight:700;cursor:pointer">Bajas del tramo y periodo de verano</summary><div style="margin-top:6px">';
+  _vuRuns=r.runs;
+  if(r.runs.length){
+    var ET={larga:'descontada (continuada de más de un mes)',alternas:'descontada (alternas de más de dos meses en el periodo anual)',corta:'cuenta como tiempo sin vacaciones',acto:'cuenta (acto de servicio)'};
+    r.runs.forEach(function(x,i){ h+='<div style="font-size:12px;padding:4px 0;border-bottom:1px solid rgba(128,128,128,.2)"><strong>'+vuFmt(x.ini)+(x.ini!==x.fin?' – '+vuFmt(x.fin):'')+'</strong> · '+x.dias.length+' d · '+ET[x.estado]+'<label style="display:flex;gap:6px;align-items:center;margin-top:3px"><input type="checkbox" '+(x.acto?'checked ':'')+'onchange="vuActo('+i+',this.checked)"> Accidente en acto de servicio</label></div>'; });
+  } else h+='<div style="font-size:12px;color:#94a3b8">No hay bajas grabadas desde tu última vacación.</div>';
+  h+='<div style="font-size:12px;font-weight:700;margin-top:8px">Verano (día/mes)</div><div style="display:flex;gap:8px;align-items:center;margin-top:4px"><input type="text" id="vuIni" value="'+v.ini.slice(3)+'/'+v.ini.slice(0,2)+'" style="width:80px;text-align:center" onchange="vuSetVer()"> <span>a</span> <input type="text" id="vuFin" value="'+v.fin.slice(3)+'/'+v.fin.slice(0,2)+'" style="width:80px;text-align:center" onchange="vuSetVer()"></div>'
+   +'<div style="font-size:11px;color:#64748b;margin-top:4px">Por defecto 15/06 a 15/09 (art. 9). Las vacaciones dentro de ese tramo no cuentan.</div></div></details>'
+   +'<div style="font-size:10px;color:#94a3b8;margin-top:6px">Orientativo: solo ve lo grabado en la app. Baja continuada: más de 30 días seguidos grabados como baja. No descuenta licencias sin sueldo ni excedencias.</div></div>';
+  box.innerHTML=h;
+}
+function vuActo(i,c){ var x=_vuRuns[i]; if(!x) return; x.dias.forEach(function(k){ if(c) shifts[k].actoServicio=true; else delete shifts[k].actoServicio; }); save(); vuRender(); }
+function vuSetVer(){
+  function p(id){ var m=(document.getElementById(id).value||'').trim().match(/^(\d{1,2})[\/\-](\d{1,2})$/); if(!m) return null; var d=+m[1], mo=+m[2]; if(mo<1||mo>12||d<1||d>31) return null; return pad2(mo)+'-'+pad2(d); }
+  var a=p('vuIni'), b=p('vuFin'); if(!a||!b){ alert('Escribe las fechas como día/mes, por ejemplo 15/06.'); vuRender(); return; }
+  cfg.verIni=a; cfg.verFin=b; try{ localStorage.setItem('cuadrante_cfg',JSON.stringify(cfg)); }catch(e){} scheduleGistPush(); schedulePinPush(); vuRender();
+}
+(function(){ var o=renderVacApContent; renderVacApContent=function(y){ o.apply(this,arguments); try{ var box=document.getElementById('vacApContent'); if(box){ var d=document.getElementById('vuCard'); if(!d){ d=document.createElement('div'); d.id='vuCard'; } box.appendChild(d); vuRender(); } }catch(e){} }; })();
 </script>
 </body>
 </html>
