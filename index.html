@@ -776,6 +776,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     </div>
     <div id="nominaCard"></div>
     <div id="nominaDietasBox" class="bal-card" style="display:none"></div>
+    <div id="nominaExtrasBox" class="bal-card" style="display:none"></div>
     <div class="bal-card"><h3>⚡ Detalle INCENTIVOS del mes</h3><div id="nominaIncentivosDetail"></div></div>
     <div class="info-box">Variables mes a mes: <strong>ICRES</strong> (nocturnos, festivos y demás servicios computables; también se estima en turno fijo) + <strong>ICREM</strong> (modificaciones HMPS/HMNS, calculado por separado), <strong>CREX</strong> (régimen general: exceso hasta 40h/período, ≥30 min = 1h × 12 €; en <strong>turno fijo/cadencia</strong> no se liquida mes a mes: solo se calcula al cierre del cuatrimestre de devengo, <strong>mayo, septiembre o enero</strong>), <strong>SERVICIOS EXTRAORDINARIOS</strong> DAS/DF remunerados/ESS (96 €/servicio). El exceso sobre 40h genera <strong>DSJ</strong>. ERG3 es fija.</div>
 
@@ -1293,6 +1294,14 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <div class="rule-row"><span>Verano distinto</span><strong>Se puede cambiar el día/mes de inicio y fin en la misma tarjeta</strong></div>
     </div>
 
+    <div class="sec-title" style="font-size:14px">💼 Pagos extra (incidencias y acción social)</div>
+    <div class="rule-card" style="margin-bottom:10px">
+      <div class="rule-row"><span>Dónde</span><strong>Pestaña Nómina, tarjeta «Pagos extra de este mes». Sale en diciembre y enero, o cuando ya tienes uno apuntado</strong></div>
+      <div class="rule-row"><span>Qué apuntar</span><strong>Tipo, mes de cobro, importes (O4, servicios extraordinarios, acción social, otros) y la retención de IRPF en %</strong></div>
+      <div class="rule-row"><span>Mes de cobro</span><strong>Diciembre por defecto. Si te lo pagan en enero, cámbialo: cuenta para el año en que lo cobras</strong></div>
+      <div class="rule-row"><span>Datos fiscales</span><strong>Se suma al bruto, IRPF y neto del mes de cobro, sin tocar la nómina ordinaria</strong></div>
+    </div>
+
     <div class="sec-title" style="font-size:14px">🤝 Coincidencias con compañeros</div>
     <div class="rule-card" style="margin-bottom:10px">
       <div class="rule-row"><span>Dónde</span><strong>Resumen → «Coincidencias con compañeros»</strong></div>
@@ -1500,7 +1509,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 29/12/2026 22:49)</span> · Todos los derechos reservados ·
+  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 31/12/2026 18:35)</span> · Todos los derechos reservados ·
   <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button> ·
   <a class="license-link" href="mailto:elivie@outlook.es">Contacto: elivie@outlook.es</a>
 </footer>
@@ -1670,6 +1679,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
           <p><strong>14.</strong> <strong>Elegir turno con un toque.</strong> Al pulsar un día vacío del calendario sale una ventana con los turnos (mañana, tarde, noche, libre, vacaciones…): eliges uno y queda grabado. Los días con turno funcionan como siempre. Si no te gusta, se desactiva en Ajustes («Al pulsar un día vacío, ofrecer elegir turno»).</p>
           <p><strong>15.</strong> <strong>Coincidencias con compañeros</strong> (Resumen). Elige un compañero y mira qué días coincidís en el mes, con el turno de cada día y el total del año. Cuenta los compañeros que has anotado a mano y, si usas el cuadrante de grupo, también sus coincidencias. En «Ver cuadrante» de cada compañero del grupo también ves los días que coincidís.</p>
           <p><strong>16.</strong> <strong>Tiempo sin vacaciones</strong> (Resumen → Vacaciones y AP). Muestra la última vez que disfrutaste vacaciones fuera del verano y cuánto tiempo llevas sin ellas, que es el criterio de preferencia del art. 11 de la OG 1/2016. Descuenta las bajas largas como indica la norma (con casilla de accidente en acto de servicio) y el periodo de verano se puede editar. Es orientativo.</p>
+          <p><strong>17.</strong> <strong>Pagos extra</strong> (pestaña Nómina). En diciembre puedes apuntar la nómina de incidencias (productividad O4, servicios extraordinarios y otros conceptos) y en enero la acción social, con su retención de IRPF en %. El mes de cobro es editable. Entra en Datos fiscales del año en que lo cobras y no altera tu nómina ordinaria.</p>
     </div>
     <div class="modal-btns"><button type="button" class="btn-ok" onclick="cerrarNovedades()">Aceptar</button></div>
   </div>
@@ -1762,6 +1772,13 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     <div id="pkGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px"></div>
     <div id="pkGrupo"></div>
     <div class="modal-btns" style="margin-top:14px;gap:8px"><button class="btn-cancel" style="flex:1" onclick="cerrarPicker()">Cancelar</button><button class="btn-cancel" style="flex:1" onclick="pickerMas()">Más opciones</button></div>
+  </div>
+</div>
+<div class="modal-overlay" id="exOverlay" onclick="if(event.target.id==='exOverlay')cerrarEx()">
+  <div class="modal" style="border-radius:20px;max-width:460px;padding:18px 14px 20px;max-height:90vh;overflow-y:auto">
+    <h3>💼 Pago extra</h3>
+    <div id="exBody"></div>
+    <div class="modal-btns" style="margin-top:12px;gap:8px"><button class="btn-cancel" id="exDel" style="flex:0 0 auto;background:#fee2e2;color:#b91c1c;display:none" onclick="exBorrar()">🗑</button><button class="btn-cancel" style="flex:1" onclick="cerrarEx()">Cancelar</button><button class="btn-ok" style="flex:1" onclick="exGuardar()">Guardar</button></div>
   </div>
 </div>
 <div class="modal-overlay" id="apTipoOverlay" onclick="closeApTipoOutside(event)">
@@ -8257,7 +8274,7 @@ function varEdit(t,i,k,val){ var v=varArr(t)[i]; if(!v) return; v[k]=(k==='e')?S
 function varAdd(t){ var d=TURNO_HORAS_DEF[t]||{}; varArr(t).push({id:'v'+Date.now(),n:'',e:'',ini:d.ini||'07:00',fin:d.fin||'14:30'}); saveCfg(); renderVariantesUI(); }
 function varDel(t,i){ if(!confirm('¿Eliminar esta variante? Los días ya grabados conservan su horario.')) return; varArr(t).splice(i,1); saveCfg(); renderVariantesUI(); if(typeof renderAll==='function') renderAll(); }
 
-var APP_VERSION_NOVEDADES='2.6.4';
+var APP_VERSION_NOVEDADES='2.6.5';
 function mostrarNovedadesSiProcede(){
   try{ if(localStorage.getItem('cuadrante_novedades_visto')===APP_VERSION_NOVEDADES) return; }catch(e){ /* sin almacenamiento: se muestra igualmente */ }
   var ov=document.getElementById('novedadesOverlay'); if(ov) ov.classList.add('open');
@@ -9837,6 +9854,75 @@ function vuSetVer(){
   cfg.verIni=a; cfg.verFin=b; try{ localStorage.setItem('cuadrante_cfg',JSON.stringify(cfg)); }catch(e){} scheduleGistPush(); schedulePinPush(); vuRender();
 }
 (function(){ var o=renderVacApContent; renderVacApContent=function(y){ o.apply(this,arguments); try{ var box=document.getElementById('vacApContent'); if(box){ var d=document.getElementById('vuCard'); if(!d){ d=document.createElement('div'); d.id='vuCard'; } box.appendChild(d); vuRender(); } }catch(e){} }; })();
+</script>
+<script>
+// ===== Pagos extra: nómina de incidencias (dic/ene) y acción social (ene) =====
+var EX_TIPOS={incid:'Nómina de incidencias',accion:'Acción social'};
+var _exEd=null;
+function exStore(){ if(!shifts.zz_extras||!Array.isArray(shifts.zz_extras.l)) shifts.zz_extras={l:[]}; return shifts.zz_extras.l; }
+function exCalc(e){ var b=0; (e.lin||[]).forEach(function(x){ b+=Number(x.i)||0; }); b=Math.round(b*100)/100; var r=Math.round(b*(Number(e.pct)||0))/100; return {bruto:b,ret:r,liq:Math.round((b-r)*100)/100}; }
+function exEsc(s){ return diEsc(s); }
+function exYm(){ var p=actualizarPeriodoNominaPago(); return p.year+'-'+pad2(p.month+1); }
+function exPctDef(ym){ try{ var p=ym.split('-'); return irpfDeMes(+p[0],+p[1]-1).val; }catch(e){ return cfg.irpf||0; } }
+function exRender(){
+  var box=document.getElementById('nominaExtrasBox'); if(!box) return;
+  var p=actualizarPeriodoNominaPago(), ym=exYm(), l=exStore().filter(function(e){ return e.ym===ym; });
+  var mostrar=(p.month===11||p.month===0||l.length>0);
+  if(!mostrar){ box.style.display='none'; box.innerHTML=''; return; }
+  var h='<div style="font-weight:800;font-size:13px;color:#7c3aed;margin-bottom:6px">💼 Pagos extra de este mes</div>';
+  if(!l.length) h+='<div style="font-size:12px;color:#94a3b8;margin-bottom:6px">'+(p.month===0?'En enero suele cobrarse la acción social y, si se retrasa, la nómina de incidencias.':'En diciembre suele cobrarse la nómina de incidencias (productividad O4 y servicios extraordinarios).')+'</div>';
+  l.forEach(function(e){ var c=exCalc(e);
+    h+='<div style="border-top:1px solid rgba(128,128,128,.25);padding:6px 0"><div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:13px">'+EX_TIPOS[e.tipo]+'</strong><button onclick="exAbrir(\''+e.id+'\')" style="border:none;background:#e2e8f0;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;color:#334155">Editar</button></div>'
+     +(e.lin||[]).filter(function(x){ return Number(x.i); }).map(function(x){ return '<div style="display:flex;justify-content:space-between;font-size:12px"><span>'+exEsc(x.c||'Otros')+'</span><span>'+_eur(Number(x.i))+'</span></div>'; }).join('')
+     +'<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-top:3px"><span>Íntegro</span><span>'+_eur(c.bruto)+'</span></div>'
+     +'<div style="display:flex;justify-content:space-between;font-size:12px;color:#dc2626"><span>Retención IRPF ('+_irpfTxt(e.pct)+' %)</span><span>−'+_eur(c.ret)+'</span></div>'
+     +'<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:#16a34a"><span>Líquido</span><span>'+_eur(c.liq)+'</span></div></div>'; });
+  h+='<button class="btn-ok" style="width:100%;margin-top:8px;background:#7c3aed" onclick="exAbrir()">➕ Añadir pago extra</button><div style="font-size:10px;color:#94a3b8;margin-top:6px">Va aparte de la nómina ordinaria. Entra en Datos fiscales del año en que lo cobras.</div>';
+  box.style.display='block'; box.innerHTML=h;
+}
+function exFilas(tipo){ return tipo==='accion'?['Ayuda de acción social','','']:['Productividad O4 (6O04)','Servicios extraordinarios (0701)','']; }
+function exAbrir(id){
+  var ym=exYm(), p=actualizarPeriodoNominaPago(), e=id?exStore().filter(function(x){ return x.id===id; })[0]:null;
+  if(!e){ var t=(p.month===0?'accion':'incid'); e={id:null,tipo:t,ym:ym,pct:exPctDef(ym),lin:exFilas(t).map(function(c){ return {c:c,i:''}; })}; }
+  _exEd=JSON.parse(JSON.stringify(e)); while(_exEd.lin.length<3) _exEd.lin.push({c:'',i:''});
+  exPintar(); document.getElementById('exOverlay').classList.add('open');
+}
+function exPintar(){
+  var e=_exEd, h='<div class="ig"><label class="il">Tipo</label><select onchange="exTipo(this.value)"><option value="incid"'+(e.tipo==='incid'?' selected':'')+'>Nómina de incidencias</option><option value="accion"'+(e.tipo==='accion'?' selected':'')+'>Acción social</option></select></div>'
+   +'<div class="ig"><label class="il">Mes de cobro</label><input type="month" id="exYm" value="'+e.ym+'" onchange="exLeer()"></div>';
+  e.lin.forEach(function(x,i){ h+='<div class="ig2"><div class="ig"><label class="il">'+(i===2?'Otros conceptos':'Concepto')+'</label><input type="text" id="exC'+i+'" value="'+exEsc(x.c)+'" placeholder="Concepto" oninput="exLeer()"></div><div class="ig"><label class="il">Importe (€)</label><input type="text" inputmode="decimal" id="exI'+i+'" value="'+(x.i===''?'':String(x.i).replace('.',','))+'" placeholder="0,00" oninput="exLeer()"></div></div>'; });
+  h+='<div class="ig"><label class="il">Retención IRPF (%)</label><input type="text" inputmode="decimal" id="exPct" value="'+String(e.pct).replace('.',',')+'" oninput="exLeer()"></div><div id="exRes"></div>';
+  document.getElementById('exBody').innerHTML=h; exLeer();
+}
+function exLeer(){
+  var e=_exEd; var y=document.getElementById('exYm'); if(y&&y.value) e.ym=y.value;
+  e.lin.forEach(function(x,i){ var c=document.getElementById('exC'+i), v=document.getElementById('exI'+i); if(c) x.c=c.value; if(v){ var n=parseNumeroFlexible(v.value); x.i=isNaN(n)?'':n; } });
+  var pc=document.getElementById('exPct'); if(pc){ var n=parseNumeroFlexible(pc.value); e.pct=isNaN(n)?0:n; }
+  var c=exCalc(e), r=document.getElementById('exRes');
+  if(r) r.innerHTML='<div class="info-box" style="margin-top:8px"><div style="display:flex;justify-content:space-between"><span>Íntegro</span><strong>'+_eur(c.bruto)+'</strong></div><div style="display:flex;justify-content:space-between;color:#dc2626"><span>Retención IRPF</span><strong>−'+_eur(c.ret)+'</strong></div><div style="display:flex;justify-content:space-between;color:#16a34a"><span>Líquido</span><strong>'+_eur(c.liq)+'</strong></div></div>';
+  document.getElementById('exDel').style.display=e.id?'':'none';
+}
+function exTipo(t){ exLeer(); var e=_exEd, vacio=e.lin.every(function(x){ return !x.i; }); e.tipo=t; if(vacio){ var f=exFilas(t); e.lin=f.map(function(c){ return {c:c,i:''}; }); } exPintar(); }
+function exGuardar(){
+  exLeer(); var e=_exEd, c=exCalc(e);
+  if(!/^\d{4}-\d{2}$/.test(e.ym)){ alert('Elige el mes de cobro.'); return; }
+  if(c.bruto<=0){ alert('Escribe al menos un importe.'); return; }
+  e.lin=e.lin.filter(function(x){ return Number(x.i); });
+  var s=exStore();
+  if(e.id){ for(var i=0;i<s.length;i++) if(s[i].id===e.id) s[i]=e; } else { e.id='x'+Date.now().toString(36); s.push(e); }
+  save(); cerrarEx(); try{ calcNomina(); }catch(er){} try{ renderFiscal(); }catch(er){} showToast('Pago extra guardado');
+}
+function exBorrar(){ var e=_exEd; if(!e||!e.id||!confirm('¿Borrar este pago extra?')) return; shifts.zz_extras.l=exStore().filter(function(x){ return x.id!==e.id; }); save(); cerrarEx(); try{ calcNomina(); }catch(er){} try{ renderFiscal(); }catch(er){} }
+function cerrarEx(){ document.getElementById('exOverlay').classList.remove('open'); }
+(function(){ var o=calcNomina; calcNomina=function(a){ var r=o(a); try{ exRender(); }catch(e){} return r; }; })();
+// Datos fiscales: los pagos extra se suman al mes de cobro (bruto, IRPF y neto)
+(function(){ var o=nominaDatosMes; nominaDatosMes=function(py,pm){ var r=o(py,pm); try{ if(r){ var ym=py+'-'+pad2(pm+1); exStore().forEach(function(e){ if(e.ym!==ym) return; var c=exCalc(e); r.bruto+=c.bruto; r.irpf+=c.ret; r.neto+=c.liq; }); } }catch(e){} return r; }; })();
+(function(){ var of=renderFiscal; renderFiscal=function(){ of.apply(this,arguments); try{
+  var box=document.getElementById('fiscContent'); if(!box) return; var hasta=(typeof _fiscHasta==='number'&&_fiscHasta!=null)?_fiscHasta:month, tb=0, tr=0, n=0;
+  exStore().forEach(function(e){ var p=e.ym.split('-'); if(+p[0]!==year||(+p[1]-1)>hasta) return; var c=exCalc(e); tb+=c.bruto; tr+=c.ret; n++; });
+  if(!n) return;
+  box.innerHTML+='<div style="font-size:11px;margin-top:8px;padding:6px 8px;border-radius:8px;background:rgba(124,58,237,.12)">💼 Incluidos en los totales de arriba: '+n+' pago'+(n>1?'s':'')+' extra (íntegro '+_eur(tb)+', retención '+_eur(tr)+').</div>';
+ }catch(e){} }; })();
 </script>
 </body>
 </html>
