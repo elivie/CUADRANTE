@@ -1518,7 +1518,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 02/01/2027 07:47)</span> · Todos los derechos reservados ·
+  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 02/01/2027 07:56)</span> · Todos los derechos reservados ·
   <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button> ·
   <a class="license-link" href="mailto:elivie@outlook.es">Contacto: elivie@outlook.es</a>
 </footer>
@@ -9945,7 +9945,7 @@ function cerrarEx(){ document.getElementById('exOverlay').classList.remove('open
 // ===== Balance del periodo (1 feb – 31 ene) =====
 var _bp=null;
 var BP_TRAB=['M','T','N','D','ESS','DASR','DFR','CS'];
-var BP_NO=[['S','Saliente'],['L','Libres'],['DA','DAS'],['DF','DF'],['DSJ','DSJ'],['V','Vacaciones'],['AP','AP'],['PSS','Perm. Semana Santa'],['PNV','Perm. Navidad'],['PU','Perm. urgente'],['B','Bajas']];
+var BP_NO=[['S','Salientes'],['L','Libres'],['DA','DAS'],['DF','DF'],['DSJ','DSJ'],['V','Vacaciones'],['AP','AP'],['PSS','Perm. Semana Santa'],['PNV','Perm. Navidad'],['PU','Perm. urgente'],['B','Bajas']];
 function bpAbrir(){ if(_bp==null) _bp=getAnioVacacional(dStr(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())); bpRender(); document.getElementById('bpOverlay').classList.add('open'); }
 function bpCerrar(){ document.getElementById('bpOverlay').classList.remove('open'); }
 function bpMov(n){ _bp+=n; bpRender(); }
@@ -9954,7 +9954,11 @@ function bpCalc(a){
   var d=new Date(a,1,1,12), fin=new Date(a+1,0,31,12);
   while(d<=fin){
     var k=dStr(d.getFullYear(),d.getMonth(),d.getDate()), s=shifts[k], t=s&&s.t;
-    if(!t){ r.sin++; }
+    if(!t){
+      var pd=new Date(d.getTime()-86400000), ps=shifts[dStr(pd.getFullYear(),pd.getMonth(),pd.getDate())];
+      if(ps&&(ps.t==='N'||ps.t==='D')){ r.cnt.S=(r.cnt.S||0)+1; r.no++; if(k>hoy) r.prev++; }
+      else r.sin++;
+    }
     else{
       r.cnt[t]=(r.cnt[t]||0)+1;
       if(BP_TRAB.indexOf(t)>=0){ r.trab++; if(t==='N'||t==='D') r.noc++; try{ if(isFestivo(k,t)) r.fest++; }catch(e){} }
