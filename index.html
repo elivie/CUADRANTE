@@ -742,6 +742,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     <div class="bal-card"><h3>🏛️ Días Festivos (DF) — Contador anual</h3><div id="dfContent"></div></div>
     <div class="bal-card"><h3>📅 Vacaciones y AP — Saldo disponible</h3><div id="vacApContent"></div></div>
     <div class="bal-card"><h3>🧭 Preferencias vacaciones / permisos</h3><div id="preferenciasContent"></div></div>
+    <button class="btn-ok" style="width:100%;margin:0 0 10px;background:#0f766e" onclick="bpAbrir()">📊 Balance del periodo (trabajados / no trabajados)</button>
     <div class="bal-card" id="coinCard"><h3>👥 Coincidencias con compañeros</h3><div id="coinContent"></div></div>
     <div class="bal-card" id="fiscCard"><h3>🏛️ Datos fiscales <span id="fiscAnio"></span></h3><div id="fiscContent"></div></div>
   </div>
@@ -1302,6 +1303,14 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
       <div class="rule-row"><span>Datos fiscales</span><strong>Se suma al bruto, IRPF y neto del mes de cobro, sin tocar la nómina ordinaria</strong></div>
     </div>
 
+    <div class="sec-title" style="font-size:14px">📊 Balance del periodo</div>
+    <div class="rule-card" style="margin-bottom:10px">
+      <div class="rule-row"><span>Dónde</span><strong>Pestaña Resumen, botón «Balance del periodo»</strong></div>
+      <div class="rule-row"><span>Trabajados</span><strong>M, T, N, D, ESS, DASR, DFR y CS</strong></div>
+      <div class="rule-row"><span>No trabajados</span><strong>S, libres, DAS, DF, DSJ, vacaciones, AP, permisos (S. Santa, Navidad, urgente) y bajas</strong></div>
+      <div class="rule-row"><span>Periodo</span><strong>Del 1 de febrero al 31 de enero completo; los días futuros ya marcados cuentan como previstos y los vacíos salen como «sin marcar». Con las flechas ves otros periodos</strong></div>
+    </div>
+
     <div class="sec-title" style="font-size:14px">🤝 Coincidencias con compañeros</div>
     <div class="rule-card" style="margin-bottom:10px">
       <div class="rule-row"><span>Dónde</span><strong>Resumen → «Coincidencias con compañeros»</strong></div>
@@ -1509,7 +1518,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
 
 
 <footer class="app-footer" aria-label="Autoría y licencia">
-  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 31/12/2026 18:35)</span> · Todos los derechos reservados ·
+  <strong>© 2026 elivie · CUADRANTE v2.6</strong> <span style="opacity:.65;white-space:nowrap">(compilación 02/01/2027 07:47)</span> · Todos los derechos reservados ·
   <button type="button" class="license-link" onclick="openLicenseModal()">Licencia de uso</button> ·
   <a class="license-link" href="mailto:elivie@outlook.es">Contacto: elivie@outlook.es</a>
 </footer>
@@ -1680,6 +1689,7 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
           <p><strong>15.</strong> <strong>Coincidencias con compañeros</strong> (Resumen). Elige un compañero y mira qué días coincidís en el mes, con el turno de cada día y el total del año. Cuenta los compañeros que has anotado a mano y, si usas el cuadrante de grupo, también sus coincidencias. En «Ver cuadrante» de cada compañero del grupo también ves los días que coincidís.</p>
           <p><strong>16.</strong> <strong>Tiempo sin vacaciones</strong> (Resumen → Vacaciones y AP). Muestra la última vez que disfrutaste vacaciones fuera del verano y cuánto tiempo llevas sin ellas, que es el criterio de preferencia del art. 11 de la OG 1/2016. Descuenta las bajas largas como indica la norma (con casilla de accidente en acto de servicio) y el periodo de verano se puede editar. Es orientativo.</p>
           <p><strong>17.</strong> <strong>Pagos extra</strong> (pestaña Nómina). En diciembre puedes apuntar la nómina de incidencias (productividad O4, servicios extraordinarios y otros conceptos) y en enero la acción social, con su retención de IRPF en %. El mes de cobro es editable. Entra en Datos fiscales del año en que lo cobras y no altera tu nómina ordinaria.</p>
+          <p><strong>18.</strong> <strong>Balance del periodo</strong> (botón en Resumen). Días trabajados y no trabajados del periodo 1 feb – 31 ene, con desglose por tipo, días sin marcar, noches, festivos y total de nóminas. Puedes ver periodos anteriores.</p>
     </div>
     <div class="modal-btns"><button type="button" class="btn-ok" onclick="cerrarNovedades()">Aceptar</button></div>
   </div>
@@ -1779,6 +1789,13 @@ body.dark-mode .theme-btn.active{background:#173326!important;color:#8ed4b1!impo
     <h3>💼 Pago extra</h3>
     <div id="exBody"></div>
     <div class="modal-btns" style="margin-top:12px;gap:8px"><button class="btn-cancel" id="exDel" style="flex:0 0 auto;background:#fee2e2;color:#b91c1c;display:none" onclick="exBorrar()">🗑</button><button class="btn-cancel" style="flex:1" onclick="cerrarEx()">Cancelar</button><button class="btn-ok" style="flex:1" onclick="exGuardar()">Guardar</button></div>
+  </div>
+</div>
+<div class="modal-overlay" id="bpOverlay" onclick="if(event.target.id==='bpOverlay')bpCerrar()">
+  <div class="modal" style="border-radius:20px;max-width:460px;padding:18px 14px 20px;max-height:90vh;overflow-y:auto">
+    <h3>📊 Balance del periodo</h3>
+    <div id="bpBody"></div>
+    <div class="modal-btns" style="margin-top:12px"><button class="btn-ok" style="width:100%" onclick="bpCerrar()">Cerrar</button></div>
   </div>
 </div>
 <div class="modal-overlay" id="apTipoOverlay" onclick="closeApTipoOutside(event)">
@@ -8274,7 +8291,7 @@ function varEdit(t,i,k,val){ var v=varArr(t)[i]; if(!v) return; v[k]=(k==='e')?S
 function varAdd(t){ var d=TURNO_HORAS_DEF[t]||{}; varArr(t).push({id:'v'+Date.now(),n:'',e:'',ini:d.ini||'07:00',fin:d.fin||'14:30'}); saveCfg(); renderVariantesUI(); }
 function varDel(t,i){ if(!confirm('¿Eliminar esta variante? Los días ya grabados conservan su horario.')) return; varArr(t).splice(i,1); saveCfg(); renderVariantesUI(); if(typeof renderAll==='function') renderAll(); }
 
-var APP_VERSION_NOVEDADES='2.6.5';
+var APP_VERSION_NOVEDADES='2.6.6';
 function mostrarNovedadesSiProcede(){
   try{ if(localStorage.getItem('cuadrante_novedades_visto')===APP_VERSION_NOVEDADES) return; }catch(e){ /* sin almacenamiento: se muestra igualmente */ }
   var ov=document.getElementById('novedadesOverlay'); if(ov) ov.classList.add('open');
@@ -9923,6 +9940,50 @@ function cerrarEx(){ document.getElementById('exOverlay').classList.remove('open
   if(!n) return;
   box.innerHTML+='<div style="font-size:11px;margin-top:8px;padding:6px 8px;border-radius:8px;background:rgba(124,58,237,.12)">💼 Incluidos en los totales de arriba: '+n+' pago'+(n>1?'s':'')+' extra (íntegro '+_eur(tb)+', retención '+_eur(tr)+').</div>';
  }catch(e){} }; })();
+</script>
+<script>
+// ===== Balance del periodo (1 feb – 31 ene) =====
+var _bp=null;
+var BP_TRAB=['M','T','N','D','ESS','DASR','DFR','CS'];
+var BP_NO=[['S','Saliente'],['L','Libres'],['DA','DAS'],['DF','DF'],['DSJ','DSJ'],['V','Vacaciones'],['AP','AP'],['PSS','Perm. Semana Santa'],['PNV','Perm. Navidad'],['PU','Perm. urgente'],['B','Bajas']];
+function bpAbrir(){ if(_bp==null) _bp=getAnioVacacional(dStr(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())); bpRender(); document.getElementById('bpOverlay').classList.add('open'); }
+function bpCerrar(){ document.getElementById('bpOverlay').classList.remove('open'); }
+function bpMov(n){ _bp+=n; bpRender(); }
+function bpCalc(a){
+  var r={cnt:{},trab:0,no:0,sin:0,prev:0,noc:0,fest:0,sinFut:0}, hoy=dStr(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());
+  var d=new Date(a,1,1,12), fin=new Date(a+1,0,31,12);
+  while(d<=fin){
+    var k=dStr(d.getFullYear(),d.getMonth(),d.getDate()), s=shifts[k], t=s&&s.t;
+    if(!t){ r.sin++; }
+    else{
+      r.cnt[t]=(r.cnt[t]||0)+1;
+      if(BP_TRAB.indexOf(t)>=0){ r.trab++; if(t==='N'||t==='D') r.noc++; try{ if(isFestivo(k,t)) r.fest++; }catch(e){} }
+      else r.no++;
+      if(k>hoy) r.prev++;
+    }
+    d.setDate(d.getDate()+1);
+  }
+  r.tot=r.trab+r.no+r.sin;
+  return r;
+}
+function bpRender(){
+  var a=_bp, r=bpCalc(a), hoy=dStr(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());
+  var row=function(l,v,c,b){ return '<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:13px;'+(b?'font-weight:800;':'')+(c?'color:'+c+';':'')+'"><span>'+l+'</span><span>'+v+'</span></div>'; };
+  var pc=function(x){ return r.tot?Math.round(x/r.tot*1000)/10+' %':''; };
+  var h='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><button class="btn-cancel" style="flex:0 0 auto;padding:6px 12px" onclick="bpMov(-1)">◀</button><div style="text-align:center;font-weight:800;font-size:14px">1 feb '+a+' – 31 ene '+(a+1)+'</div><button class="btn-cancel" style="flex:0 0 auto;padding:6px 12px" onclick="bpMov(1)">▶</button></div>';
+  h+='<div class="info-box" style="margin-bottom:8px"><strong>'+r.trab+'</strong> trabajados · <strong>'+r.no+'</strong> no trabajados · <strong>'+r.sin+'</strong> sin marcar'+(r.prev?'<br><span style="font-size:11px;opacity:.8">De los marcados, '+r.prev+' son previstos (posteriores a hoy).</span>':'')+'</div>';
+  h+='<div style="font-weight:800;font-size:13px;margin:8px 0 2px;color:#15803d">💼 Días trabajados: '+r.trab+' ('+pc(r.trab)+')</div>';
+  BP_TRAB.forEach(function(t){ if(r.cnt[t]) h+=row((TURNOS[t]?TURNOS[t].icon+' '+TURNOS[t].label:t),r.cnt[t]); });
+  h+=row('🌙 Con noche (N y D)',r.noc,'#4c1d95'); h+=row('🎉 En festivo / fin de semana',r.fest,'#dc2626');
+  h+='<div style="font-weight:800;font-size:13px;margin:10px 0 2px;color:#64748b">🛌 Días no trabajados: '+r.no+' ('+pc(r.no)+')</div>';
+  BP_NO.forEach(function(x){ if(r.cnt[x[0]]) h+=row(x[1],r.cnt[x[0]]); });
+  h+='<div style="font-weight:800;font-size:13px;margin:10px 0 2px">⬜ Sin marcar: '+r.sin+'</div>';
+  // Economía: nóminas pagadas de febrero a enero
+  var T={b:0,i:0,n:0,c:0}, y=a, m=1, i;
+  for(i=0;i<12;i++){ var d=null; try{ d=nominaDatosMes(y,m); }catch(e){} if(d){ T.b+=d.bruto; T.i+=d.irpf; T.n+=d.neto; T.c++; } m++; if(m>11){ m=0; y++; } }
+  if(T.c){ h+='<div style="font-weight:800;font-size:13px;margin:10px 0 2px">💶 Nóminas del periodo (feb–ene)</div>'+row('Bruto',_eur(T.b))+row('− IRPF','− '+_eur(T.i),'#dc2626')+row('Neto',_eur(T.n),'#16a34a',true)+'<div style="font-size:10px;opacity:.65;margin-top:4px">Suma de las nóminas ordinarias de febrero a enero con la misma fórmula de Datos fiscales; las futuras son estimadas. Los pagos extra se incluyen en el mes en que se cobran.</div>'; }
+  document.getElementById('bpBody').innerHTML=h;
+}
 </script>
 </body>
 </html>
